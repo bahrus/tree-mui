@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-text-field demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+        .row.m > tm-text-field { margin: 8px; width: 25ch; }
+        .themed {
+            --mui-palette-primary-main: #6a1b9a;
+            --mui-shape-borderRadius: 12px;
+        }
+        svg.icon { width: 24px; height: 24px; }
+        button.icon-btn { border: 0; background: none; padding: 8px; margin-right: -8px; border-radius: 50%; cursor: pointer; color: rgba(0,0,0,.54); display: inline-flex; }
+        button.icon-btn:hover { background: rgba(0,0,0,.04); }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <h1>tm-text-field</h1>
+
+    <h2>Basic TextField</h2>
+    <div class="row m" id=basic>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-text-field imp-h="tree-mui/text-field/root.html" id=outlined-basic label="Outlined" variant=outlined>
+            <script type=precede data-extends=el-maker src="tree-mui/text-field/el-maker.json"></script>
+        </tm-text-field>
+        <tm-text-field id=filled-basic label="Filled" variant=filled></tm-text-field>
+        <tm-text-field id=standard-basic label="Standard" variant=standard></tm-text-field>
+    </div>
+
+    <h2>Form props</h2>
+    <div class="row m" id=form-props>
+        <tm-text-field required id=outlined-required label="Required" value="Hello World"></tm-text-field>
+        <tm-text-field disabled id=outlined-disabled label="Disabled" value="Hello World"></tm-text-field>
+        <tm-text-field id=outlined-password-input label="Password" type=password autocomplete=current-password></tm-text-field>
+        <tm-text-field id=outlined-read-only-input label="Read Only" value="Hello World" readonly></tm-text-field>
+        <tm-text-field id=outlined-number label="Number" type=number shrink></tm-text-field>
+        <tm-text-field id=outlined-search label="Search field" type=search></tm-text-field>
+        <tm-text-field id=outlined-helperText label="Helper text" value="Default Value" helper-text="Some important text"></tm-text-field>
+    </div>
+    <div class="row m">
+        <tm-text-field required variant=filled label="Required" value="Hello World"></tm-text-field>
+        <tm-text-field disabled variant=filled label="Disabled" value="Hello World"></tm-text-field>
+        <tm-text-field variant=filled label="Helper text" value="Default Value" helper-text="Some important text"></tm-text-field>
+        <tm-text-field required variant=standard label="Required" value="Hello World"></tm-text-field>
+        <tm-text-field disabled variant=standard label="Disabled" value="Hello World"></tm-text-field>
+        <tm-text-field variant=standard label="Helper text" value="Default Value" helper-text="Some important text"></tm-text-field>
+    </div>
+
+    <h2>Validation</h2>
+    <div class="row m" id=validation>
+        <tm-text-field error id=outlined-error label="Error" value="Hello World"></tm-text-field>
+        <tm-text-field error id=outlined-error-helper-text label="Error" value="Hello World" helper-text="Incorrect entry."></tm-text-field>
+        <tm-text-field error variant=filled label="Error" value="Hello World" helper-text="Incorrect entry."></tm-text-field>
+        <tm-text-field error variant=standard label="Error" value="Hello World" helper-text="Incorrect entry."></tm-text-field>
+    </div>
+
+    <h2>Multiline</h2>
+    <div class="row m" id=multiline>
+        <tm-text-field id=multiline-max multiline label="Multiline" max-rows=4></tm-text-field>
+        <tm-text-field id=multiline-placeholder multiline label="Multiline Placeholder" placeholder="Placeholder"></tm-text-field>
+        <tm-text-field id=multiline-static multiline label="Multiline" rows=4 value="Default Value"></tm-text-field>
+        <tm-text-field multiline variant=filled label="Multiline" max-rows=4></tm-text-field>
+        <tm-text-field multiline variant=standard label="Multiline" max-rows=4></tm-text-field>
+    </div>
+
+    <h2>Input Adornments</h2>
+    <div class="row m" id=adornments>
+        <tm-text-field id=adornment-kg label="With normal TextField"><span slot=start-adornment>kg</span></tm-text-field>
+        <tm-text-field id=adornment-weight helper-text="Weight"><span slot=end-adornment>kg</span></tm-text-field>
+        <tm-text-field id=adornment-password label="Password" type=password>
+            <button slot=end-adornment class=icon-btn type=button aria-label="show the password"
+                onclick="const tf = this.closest('tm-text-field'); const show = tf.type === 'password'; tf.type = show ? 'text' : 'password'; this.ariaLabel = show ? 'hide the password' : 'show the password';">
+                <svg class=icon viewBox="0 0 24 24" aria-hidden=true><path fill=currentColor d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5M12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5m0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+            </button>
+        </tm-text-field>
+        <tm-text-field variant=filled label="Amount"><span slot=start-adornment>$</span></tm-text-field>
+        <tm-text-field variant=standard label="Amount"><span slot=start-adornment>$</span></tm-text-field>
+    </div>
+
+    <h2>Sizes</h2>
+    <div class="row m" id=sizes>
+        <tm-text-field label="Size" size=small value="Small"></tm-text-field>
+        <tm-text-field label="Size" value="Normal"></tm-text-field>
+        <tm-text-field label="Size" size=small variant=filled value="Small"></tm-text-field>
+        <tm-text-field label="Size" variant=filled value="Normal"></tm-text-field>
+        <tm-text-field label="Size" size=small variant=standard value="Small"></tm-text-field>
+        <tm-text-field label="Size" variant=standard value="Normal"></tm-text-field>
+    </div>
+
+    <h2>Margin</h2>
+    <div id=margin style="display:flex;flex-direction:column;max-width:300px;background:rgba(0,0,0,.04)">
+        <tm-text-field label="None" margin=none></tm-text-field>
+        <tm-text-field label="Dense" margin=dense></tm-text-field>
+        <tm-text-field label="Normal" margin=normal></tm-text-field>
+    </div>
+
+    <h2>Full width</h2>
+    <div id=full-width style="max-width:100%">
+        <tm-text-field full-width label="fullWidth" id=fullWidth></tm-text-field>
+    </div>
+
+    <h2>Color</h2>
+    <div class="row m" id=color>
+        <tm-text-field label="Outlined secondary" color=secondary autofocus></tm-text-field>
+        <tm-text-field label="Filled success" variant=filled color=success></tm-text-field>
+        <tm-text-field label="Standard warning" variant=standard color=warning></tm-text-field>
+    </div>
+
+    <h2>Theming with MUI CSS variables</h2>
+    <div class="row m themed" id=themed>
+        <tm-text-field label="Themed" value="--mui-palette-primary-main"></tm-text-field>
+    </div>
+
+    <h2>In a form</h2>
+    <form id=form>
+        <fieldset id=form-fieldset class="row m" style="border:0;padding:0;margin:0">
+            <tm-text-field id=first-name name=firstName label="First name" required></tm-text-field>
+            <tm-text-field id=last-name name=lastName label="Last name" value="Smith"></tm-text-field>
+            <tm-text-field id=email name=email label="Email" type=email></tm-text-field>
+        </fieldset>
+        <button type=submit>Submit</button>
+        <button type=reset>Reset</button>
+        <label><input type=checkbox onchange="document.getElementById('form-fieldset').disabled = this.checked"> Disable the fieldset</label>
+        <pre id=form-output></pre>
+    </form>
+    <script>
+        document.getElementById('form').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('form-output').textContent =
+                JSON.stringify(Object.fromEntries(new FormData(e.target)));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+{
+    "assignFeatures": {
+        "faceUp": {
+            "spawn": "tree-mui/shared/NativeControlFaceUp.js",
+            "customData": {
+                "integrateWithRoundabout": true
+            }
+        },
+        "truthSourcer": {
+            "spawn": "tree-mui/shared/TypedTruthSourcer.js",
+            "customData": {
+                "booleanAttributes": [
+                    "error",
+                    "shrink",
+                    "multiline",
+                    "disabled",
+                    "required"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "label",
+                        "helperText",
+                        "variant",
+                        "size",
+                        "margin",
+                        "color",
+                        "error",
+                        "fullWidth",
+                        "shrink",
+                        "readOnly",
+                        "type",
+                        "placeholder",
+                        "autoComplete",
+                        "autoFocus",
+                        "multiline",
+                        "rows",
+                        "minRows",
+                        "maxRows",
+                        "formDisabled"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "labelEl",
+                            "labelTextEl",
+                            "legendTextEl",
+                            "helperTextEl",
+                            "inputEl",
+                            "textareaEl",
+                            "startSlot",
+                            "endSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle",
+                            "toggleAttribute",
+                            "focus"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_startSlot_assign": {
+                            "?.adornedStart": "?.startSlot?.assignedElements"
+                        },
+                        "on_slotchange_of_endSlot_assign": {
+                            "?.adornedEnd": "?.endSlot?.assignedElements"
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.labelEl": "?.clone?.querySelector?..label",
+                                "?.labelTextEl": "?.clone?.querySelector?..label-text",
+                                "?.legendTextEl": "?.clone?.querySelector?..legend-text",
+                                "?.helperTextEl": "?.clone?.querySelector?..helper-text",
+                                "?.inputEl": "?.clone?.querySelector?.input",
+                                "?.textareaEl": "?.clone?.querySelector?.textarea",
+                                "?.startSlot": "?.clone?.querySelector?.[name=start-adornment]",
+                                "?.endSlot": "?.clone?.querySelector?.[name=end-adornment]"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "rootEl"
+                            ],
+                            "assign": {
+                                "?.adornedStart": "?.startSlot?.assignedElements",
+                                "?.adornedEnd": "?.endSlot?.assignedElements"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "label"
+                            ],
+                            "ifAllOf": [
+                                "labelTextEl"
+                            ],
+                            "assign": {
+                                "?.labelTextEl?.textContent": "?.label",
+                                "?.legendTextEl?.textContent": "?.label"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "helperText"
+                            ],
+                            "ifAllOf": [
+                                "helperTextEl"
+                            ],
+                            "assign": {
+                                "?.helperTextEl?.textContent": "?.helperText"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "value"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.value": "?.value",
+                                "?.textareaEl?.value": "?.value"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disabled",
+                                "formDisabled"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.disabled ?=": [
+                                    "?.disabled",
+                                    true,
+                                    "?.formDisabled"
+                                ],
+                                "?.textareaEl?.disabled ?=": [
+                                    "?.disabled",
+                                    true,
+                                    "?.formDisabled"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "required"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.required": "?.required",
+                                "?.textareaEl?.required": "?.required"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "readOnly"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.readOnly": "?.readOnly",
+                                "?.textareaEl?.readOnly": "?.readOnly"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "autoComplete"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.autocomplete": "?.autoComplete",
+                                "?.textareaEl?.autocomplete": "?.autoComplete"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "type"
+                            ],
+                            "ifAllOf": [
+                                "inputEl",
+                                "type"
+                            ],
+                            "assign": {
+                                "?.inputEl?.type": "?.type"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "placeholder"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.placeholder ?=": [
+                                    "?.placeholder",
+                                    "?.placeholder",
+                                    " "
+                                ],
+                                "?.textareaEl?.placeholder ?=": [
+                                    "?.placeholder",
+                                    "?.placeholder",
+                                    " "
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "multiline"
+                            ],
+                            "ifAllOf": [
+                                "labelEl"
+                            ],
+                            "assign": {
+                                "?.labelEl?.htmlFor ?=": [
+                                    "?.multiline",
+                                    "textarea",
+                                    "input"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "rows",
+                                "minRows",
+                                "maxRows"
+                            ],
+                            "ifAllOf": [
+                                "textareaEl"
+                            ],
+                            "assign": {
+                                "?.textareaEl?.rows ?=": [
+                                    "?.rows",
+                                    "?.rows",
+                                    "?.minRows"
+                                ],
+                                "?.textareaEl?.style?.minHeight =&": {
+                                    "join": [
+                                        "?.minRows",
+                                        "lh"
+                                    ]
+                                },
+                                "?.textareaEl?.style?.maxHeight =&": {
+                                    "join": [
+                                        "?.maxRows",
+                                        "lh"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "rootEl",
+                                "adornedStart",
+                                "adornedEnd",
+                                "rows"
+                            ],
+                            "ifAllOf": [
+                                "rootEl"
+                            ],
+                            "assign": {
+                                "?.rootEl?.classList?.toggle =*": [
+                                    [
+                                        "adorned-start",
+                                        "!!?.adornedStart?.length"
+                                    ],
+                                    [
+                                        "adorned-end",
+                                        "!!?.adornedEnd?.length"
+                                    ],
+                                    [
+                                        "fixed-rows",
+                                        "!!?.rows"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "fullWidth"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "full-width",
+                                        "!!?.fullWidth"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "delay": 0,
+                            "ifAllOf": [
+                                "autoFocus",
+                                "inputEl"
+                            ],
+                            "ifNoneOf": [
+                                "multiline"
+                            ],
+                            "assign": {
+                                "?.inputEl?.focus": {}
+                            }
+                        },
+                        {
+                            "delay": 0,
+                            "ifAllOf": [
+                                "autoFocus",
+                                "textareaEl",
+                                "multiline"
+                            ],
+                            "assign": {
+                                "?.textareaEl?.focus": {}
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "label": "",
+                        "helperText": "",
+                        "fullWidth": false,
+                        "readOnly": false,
+                        "type": "text",
+                        "placeholder": "",
+                        "autoComplete": "",
+                        "autoFocus": false,
+                        "minRows": 1
+                    }
+                }
+            },
+            "withAttrs": {
+                "label": "label",
+                "_label": {
+                    "mapsTo": "label"
+                },
+                "helperText": "helper-text",
+                "_helperText": {
+                    "mapsTo": "helperText"
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "outlined"
+                },
+                "size": "size",
+                "_size": {
+                    "mapsTo": "size",
+                    "sourceOfTruth": true,
+                    "valIfNull": "medium"
+                },
+                "margin": "margin",
+                "_margin": {
+                    "mapsTo": "margin",
+                    "sourceOfTruth": true,
+                    "valIfNull": "none"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "primary"
+                },
+                "error": "error",
+                "_error": {
+                    "mapsTo": "error",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "shrink": "shrink",
+                "_shrink": {
+                    "mapsTo": "shrink",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "multiline": "multiline",
+                "_multiline": {
+                    "mapsTo": "multiline",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "fullWidth": "full-width",
+                "_fullWidth": {
+                    "mapsTo": "fullWidth",
+                    "instanceOf": "Boolean"
+                },
+                "readOnly": "readonly",
+                "_readOnly": {
+                    "mapsTo": "readOnly",
+                    "instanceOf": "Boolean"
+                },
+                "autoFocus": "autofocus",
+                "_autoFocus": {
+                    "mapsTo": "autoFocus",
+                    "instanceOf": "Boolean"
+                },
+                "type": "type",
+                "_type": {
+                    "mapsTo": "type"
+                },
+                "placeholder": "placeholder",
+                "_placeholder": {
+                    "mapsTo": "placeholder"
+                },
+                "autoComplete": "autocomplete",
+                "_autoComplete": {
+                    "mapsTo": "autoComplete"
+                },
+                "rows": "rows",
+                "_rows": {
+                    "mapsTo": "rows",
+                    "instanceOf": "Number"
+                },
+                "minRows": "min-rows",
+                "_minRows": {
+                    "mapsTo": "minRows",
+                    "instanceOf": "Number"
+                },
+                "maxRows": "max-rows",
+                "_maxRows": {
+                    "mapsTo": "maxRows",
+                    "instanceOf": "Number"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

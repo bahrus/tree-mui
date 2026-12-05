@@ -1,0 +1,331 @@
+//@ts-check
+
+import { writeFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+
+/** @import { AP, Actions } from './types'; */
+/** @import { RoundaboutOptions, Merges } from '../types/roundabout/types' */
+/** @import { ElMakerConfig } from '../types/el-maker/types' */
+/** @import { AttrPatterns } from '../types/assign-gingerly/types' */
+
+/**
+ * Centralizes property names so a rename is a one-place change.
+ * @type {{ [K in keyof AP]: K }}
+ */
+const props = {
+    label: 'label',
+    helperText: 'helperText',
+    variant: 'variant',
+    size: 'size',
+    margin: 'margin',
+    color: 'color',
+    error: 'error',
+    fullWidth: 'fullWidth',
+    shrink: 'shrink',
+    value: 'value',
+    name: 'name',
+    disabled: 'disabled',
+    required: 'required',
+    readOnly: 'readOnly',
+    type: 'type',
+    placeholder: 'placeholder',
+    autoComplete: 'autoComplete',
+    autoFocus: 'autoFocus',
+    multiline: 'multiline',
+    rows: 'rows',
+    minRows: 'minRows',
+    maxRows: 'maxRows',
+    validationMessage: 'validationMessage',
+    formDisabled: 'formDisabled',
+    clone: 'clone',
+    rootEl: 'rootEl',
+    labelEl: 'labelEl',
+    labelTextEl: 'labelTextEl',
+    legendTextEl: 'legendTextEl',
+    helperTextEl: 'helperTextEl',
+    inputEl: 'inputEl',
+    textareaEl: 'textareaEl',
+    startSlot: 'startSlot',
+    endSlot: 'endSlot',
+    adornedStart: 'adornedStart',
+    adornedEnd: 'adornedEnd',
+};
+
+const elementRefs = [
+    props.rootEl, props.labelEl, props.labelTextEl, props.legendTextEl,
+    props.helperTextEl, props.inputEl, props.textareaEl, props.startSlot, props.endSlot,
+];
+
+/**
+ * Forward a host property to both native controls.  Only one of them is shown
+ * (`multiline` picks), but keeping both in step makes switching `multiline`
+ * at run time free.
+ * @param {keyof AP} prop
+ * @param {string} [controlProp]
+ * @returns {Merges<AP>[number]}
+ */
+const toBothControls = (prop, controlProp = prop) => ({
+    ifKeyIn: [prop],
+    ifAllOf: [props.inputEl],
+    assign: {
+        [`?.inputEl?.${controlProp}`]: `?.${prop}`,
+        [`?.textareaEl?.${controlProp}`]: `?.${prop}`,
+    }
+});
+
+/** @type {Merges<AP>} */
+const merges = [
+    {
+        // Capture the parts of the shadow DOM that the rules below update.
+        ifAllOf: [props.clone],
+        assign: {
+            '?.rootEl': '?.clone?.querySelector?..root',
+            '?.labelEl': '?.clone?.querySelector?..label',
+            '?.labelTextEl': '?.clone?.querySelector?..label-text',
+            '?.legendTextEl': '?.clone?.querySelector?..legend-text',
+            '?.helperTextEl': '?.clone?.querySelector?..helper-text',
+            '?.inputEl': '?.clone?.querySelector?.input',
+            '?.textareaEl': '?.clone?.querySelector?.textarea',
+            '?.startSlot': '?.clone?.querySelector?.[name=start-adornment]',
+            '?.endSlot': '?.clone?.querySelector?.[name=end-adornment]',
+        }
+    },
+    {
+        // Adornments already in the light DOM when the element upgrades.
+        // Later changes come through the slotchange compacts.
+        ifAllOf: [props.rootEl],
+        assign: {
+            '?.adornedStart': '?.startSlot?.assignedElements',
+            '?.adornedEnd': '?.endSlot?.assignedElements',
+        }
+    },
+    {
+        // The label is shown twice: in the <label>, and (invisibly) in the
+        // outlined border's <legend>, which sizes the notch.
+        ifKeyIn: [props.label],
+        ifAllOf: [props.labelTextEl],
+        assign: {
+            '?.labelTextEl?.textContent': '?.label',
+            '?.legendTextEl?.textContent': '?.label',
+        }
+    },
+    {
+        ifKeyIn: [props.helperText],
+        ifAllOf: [props.helperTextEl],
+        assign: {
+            '?.helperTextEl?.textContent': '?.helperText',
+        }
+    },
+    toBothControls(props.value),
+    {
+        // Disabled by its own attribute, or by a disabled <fieldset> (formDisabled).
+        ifKeyIn: [props.disabled, props.formDisabled],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.inputEl?.disabled ?=': ['?.disabled', true, '?.formDisabled'],
+            '?.textareaEl?.disabled ?=': ['?.disabled', true, '?.formDisabled'],
+        }
+    },
+    toBothControls(props.required),
+    toBothControls(props.readOnly),
+    toBothControls(props.autoComplete, 'autocomplete'),
+    {
+        ifKeyIn: [props.type],
+        ifAllOf: [props.inputEl, props.type],
+        assign: {
+            '?.inputEl?.type': '?.type',
+        }
+    },
+    {
+        // The label floats when the control's placeholder is not shown, so an
+        // empty control always carries a placeholder: the author's, or a space.
+        ifKeyIn: [props.placeholder],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.inputEl?.placeholder ?=': ['?.placeholder', '?.placeholder', ' '],
+            '?.textareaEl?.placeholder ?=': ['?.placeholder', '?.placeholder', ' '],
+        }
+    },
+    {
+        ifKeyIn: [props.multiline],
+        ifAllOf: [props.labelEl],
+        assign: {
+            '?.labelEl?.htmlFor ?=': ['?.multiline', 'textarea', 'input'],
+        }
+    },
+    {
+        ifKeyIn: [props.rows, props.minRows, props.maxRows],
+        ifAllOf: [props.textareaEl],
+        assign: {
+            '?.textareaEl?.rows ?=': ['?.rows', '?.rows', '?.minRows'],
+            '?.textareaEl?.style?.minHeight =&': { join: ['?.minRows', 'lh'] },
+            '?.textareaEl?.style?.maxHeight =&': { join: ['?.maxRows', 'lh'] },
+        }
+    },
+    {
+        // Presentation state that CSS keys off.
+        ifKeyIn: [props.rootEl, props.adornedStart, props.adornedEnd, props.rows],
+        ifAllOf: [props.rootEl],
+        assign: {
+            '?.rootEl?.classList?.toggle =*': [
+                ['adorned-start', '!!?.adornedStart?.length'],
+                ['adorned-end', '!!?.adornedEnd?.length'],
+                ['fixed-rows', '!!?.rows'],
+            ],
+        }
+    },
+    {
+        // `full-width` has a dash, so truth-sourcer can't reflect it; do it here.
+        ifKeyIn: [props.fullWidth],
+        assign: {
+            '?.toggleAttribute =*': [
+                ['full-width', '!!?.fullWidth'],
+            ],
+        }
+    },
+    {
+        delay: 0,
+        ifAllOf: [props.autoFocus, props.inputEl],
+        ifNoneOf: [props.multiline],
+        assign: {
+            '?.inputEl?.focus': {},
+        }
+    },
+    {
+        delay: 0,
+        ifAllOf: [props.autoFocus, props.textareaEl, props.multiline],
+        assign: {
+            '?.textareaEl?.focus': {},
+        }
+    },
+];
+
+/**
+ * @type {RoundaboutOptions<AP, Actions, AP, 'slotchange'>}
+ */
+const raConfig = {
+    propagate: [
+        props.label, props.helperText, props.variant, props.size, props.margin,
+        props.color, props.error, props.fullWidth, props.shrink, props.readOnly,
+        props.type, props.placeholder, props.autoComplete, props.autoFocus,
+        props.multiline, props.rows, props.minRows, props.maxRows, props.formDisabled,
+    ],
+    weakRef: {
+        properties: elementRefs,
+        logIfCollected: 'warn',
+    },
+    assignOptions: {
+        withMethods: ['querySelector', 'assignedElements', 'toggle', 'toggleAttribute', 'focus'],
+    },
+    // Typing reaches `value` through NativeControlFaceUp, synchronously.
+    // These read the slot refs from the view model, not `?.target` from the
+    // event: roundabout reads the event after an `await`, by which time the
+    // browser has cleared `target` on events from inside a shadow root.
+    compacts: {
+        on_slotchange_of_startSlot_assign: {
+            '?.adornedStart': '?.startSlot?.assignedElements',
+        },
+        on_slotchange_of_endSlot_assign: {
+            '?.adornedEnd': '?.endSlot?.assignedElements',
+        },
+    },
+    merges,
+    // Defaults for the attributes that truth-sourcer reflects (variant, size,
+    // margin, color, error, shrink, multiline) come from `valIfNull` in
+    // withAttrs instead.  A default set here races the reflection and can
+    // overwrite the author's attribute (variant=filled became outlined).
+    defaultPropVals: {
+        label: '',
+        helperText: '',
+        fullWidth: false,
+        readOnly: false,
+        type: 'text',
+        placeholder: '',
+        autoComplete: '',
+        autoFocus: false,
+        minRows: 1,
+    },
+};
+
+/**
+ * value, name, disabled, required and validation-message come from face-up.
+ * Single-word attributes are sources of truth, so setting the property also
+ * updates the attribute that the CSS keys off.
+ * @type {AttrPatterns<AP>}
+ */
+const withAttrs = {
+    [props.label]: 'label',
+    [`_${props.label}`]: { mapsTo: props.label },
+    [props.helperText]: 'helper-text',
+    [`_${props.helperText}`]: { mapsTo: props.helperText },
+    [props.variant]: 'variant',
+    [`_${props.variant}`]: { mapsTo: props.variant, sourceOfTruth: true, valIfNull: 'outlined' },
+    [props.size]: 'size',
+    [`_${props.size}`]: { mapsTo: props.size, sourceOfTruth: true, valIfNull: 'medium' },
+    [props.margin]: 'margin',
+    [`_${props.margin}`]: { mapsTo: props.margin, sourceOfTruth: true, valIfNull: 'none' },
+    [props.color]: 'color',
+    [`_${props.color}`]: { mapsTo: props.color, sourceOfTruth: true, valIfNull: 'primary' },
+    [props.error]: 'error',
+    [`_${props.error}`]: { mapsTo: props.error, instanceOf: 'Boolean', sourceOfTruth: true, valIfNull: false },
+    [props.shrink]: 'shrink',
+    [`_${props.shrink}`]: { mapsTo: props.shrink, instanceOf: 'Boolean', sourceOfTruth: true, valIfNull: false },
+    [props.multiline]: 'multiline',
+    [`_${props.multiline}`]: { mapsTo: props.multiline, instanceOf: 'Boolean', sourceOfTruth: true, valIfNull: false },
+    [props.fullWidth]: 'full-width',
+    [`_${props.fullWidth}`]: { mapsTo: props.fullWidth, instanceOf: 'Boolean' },
+    [props.readOnly]: 'readonly',
+    [`_${props.readOnly}`]: { mapsTo: props.readOnly, instanceOf: 'Boolean' },
+    [props.autoFocus]: 'autofocus',
+    [`_${props.autoFocus}`]: { mapsTo: props.autoFocus, instanceOf: 'Boolean' },
+    [props.type]: 'type',
+    [`_${props.type}`]: { mapsTo: props.type },
+    [props.placeholder]: 'placeholder',
+    [`_${props.placeholder}`]: { mapsTo: props.placeholder },
+    [props.autoComplete]: 'autocomplete',
+    [`_${props.autoComplete}`]: { mapsTo: props.autoComplete },
+    [props.rows]: 'rows',
+    [`_${props.rows}`]: { mapsTo: props.rows, instanceOf: 'Number' },
+    [props.minRows]: 'min-rows',
+    [`_${props.minRows}`]: { mapsTo: props.minRows, instanceOf: 'Number' },
+    [props.maxRows]: 'max-rows',
+    [`_${props.maxRows}`]: { mapsTo: props.maxRows, instanceOf: 'Number' },
+};
+
+/** @type {ElMakerConfig<AP>} */
+const features = {
+    assignFeatures: {
+        faceUp: {
+            // Package-local subclass ("penciled in"): keeps value in step with
+            // the native control synchronously, re-dispatches change, restores
+            // the default on form reset.  See shared/NativeControlFaceUp.js.
+            spawn: 'tree-mui/shared/NativeControlFaceUp.js',
+            customData: {
+                integrateWithRoundabout: true,
+            }
+        },
+        truthSourcer: {
+            // Package-local subclass ("penciled in"): types boolean attributes
+            // at upgrade time.  See shared/TypedTruthSourcer.js.
+            spawn: 'tree-mui/shared/TypedTruthSourcer.js',
+            customData: {
+                booleanAttributes: ['error', 'shrink', 'multiline', 'disabled', 'required'],
+            },
+        },
+        roundabout: {
+            customData: {
+                raConfig,
+            },
+            withAttrs,
+        },
+        templateMaker: {},
+    }
+};
+
+export function render() {
+    return JSON.stringify(features, null, 4);
+}
+
+const __filename = fileURLToPath(import.meta.url);
+const outputFile = __filename.replace(/\.mjs$/, '.json');
+writeFileSync(outputFile, render(), 'utf8');

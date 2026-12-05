@@ -136,3 +136,105 @@ I expect to hit these, so I'm flagging them now:
 2. Should the property API match MUI exactly (camelCase `helperText`, `fullWidth`), with attributes kebab-case? That's what the table above assumes.
 3. Should MUI's CSS-variable names be a goal, so existing MUI themes apply as-is?
 
+## Bruce's Response I
+
+> 1. Tag prefix: `tm-`
+
+Yes, tm-
+
+> 2. Should the property API match MUI exactly (camelCase `helperText`, `fullWidth`), with attributes kebab-case? That's what the table above assumes.
+
+Yes, perfect.
+
+> 3. Should MUI's CSS-variable names be a goal, so existing MUI themes apply as-is?
+
+Sounds good.
+
+Please proceed implementing and add your implementation notes below.
+
+## Claude's Implementation Notes I
+
+`<tm-text-field>` is built HTML-first, as planned. It covers phases 1–4 and the theming part of phase 5. `select` is still deferred. All 17 Playwright tests pass in Chromium 159 (three runs in a row).
+
+### Files
+
+| File | What it is |
+|---|---|
+| [text-field/root.html](../text-field/root.html) | Declarative shadow DOM: markup and all the MUI look and feel in CSS |
+| [text-field/el-maker.mjs](../text-field/el-maker.mjs) → `el-maker.json` | Roundabout merges, attribute parsing, feature wiring (`npm run build-text-field`) |
+| [text-field/types.d.ts](../text-field/types.d.ts) | `EndUserProps` (the MUI-named API), parts and slots |
+| [shared/NativeControlFaceUp.js](../shared/NativeControlFaceUp.js) | FaceUp subclass, penciled in (see gaps 3–6) |
+| [shared/TypedTruthSourcer.js](../shared/TypedTruthSourcer.js) | TruthSourcer subclass, penciled in (see gap 1) |
+| [demo/text-field.html](../demo/text-field.html) | Rebuilds the sections of MUI's TextField demo page |
+| [tests/text-field.spec.mjs](../tests/text-field.spec.mjs) | Playwright tests |
+
+The `shared/` folder is for the suite. Every form control that wraps a native control (Select, Checkbox, ...) will want `NativeControlFaceUp`.
+
+### What works
+
+- **Variants and sizes:** `outlined`, `filled` and `standard`, each in `small` and `medium`. The heights match MUI: 56/40, 56/48 and 48/45 px.
+- **Label:** floats on focus, when the field has a value, with a start adornment, or when `shrink` is set. The outlined notch opens with it.
+- **Placeholder:** hidden while the label sits on the input, as in MUI.
+- **States:** `error` (visual only, as in MUI, and it wins over focus color), `required` (asterisk and `valueMissing`), `disabled` (also from a disabled `<fieldset>`), and `readonly`.
+- **Layout and color:** `helper-text`, `full-width`, `margin=none|dense|normal`, and `color=primary|secondary|error|info|success|warning`.
+- **Native input props:** `type`, `placeholder`, `autocomplete`, `autofocus`, `name`.
+- **multiline:** grows with the content between `min-rows` and `max-rows`, using `field-sizing: content` and `lh` units. `rows` gives a fixed height (`rows=4` is 125px, the same as MUI).
+- **Adornments:** `start-adornment` and `end-adornment` slots. They can be added after the element has rendered.
+- **Forms:** form-associated. The value is submitted, `checkValidity()` respects `required`, form reset puts back the `value` attribute, and back/forward restore works.
+- **Events:** `input` reaches the host with `el.value` already updated, so it's the MUI `onChange` equivalent. `change` reaches the host too.
+- **Properties:** setting `variant`, `error`, `fullWidth`, etc. from JavaScript updates the attributes the CSS keys off. `label` and `helperText` update the text.
+- **Theming:** uses MUI CSS-variable names, with MUI's light-theme values as fallbacks:
+  - `--mui-palette-{primary,secondary,error,info,success,warning}-main`
+  - `--mui-palette-text-{primary,secondary,disabled}`
+  - `--mui-palette-common-onBackgroundChannel`
+  - `--mui-palette-FilledInput-{bg,hoverBg,disabledBg}`
+  - `--mui-palette-Input-bottomLine`
+  - `--mui-palette-action-{active,disabled}`
+  - `--mui-shape-borderRadius`
+
+### Where I deviated from the outline
+
+- **No `theme/tokens.css`.** Custom properties inherit into shadow roots, so the CSS reads `var(--mui-…, fallback)` directly. A page themes the element by setting the MUI variables anywhere above it, as the demo's "Theming" section does. That also removed outline gap 5 (no shared-stylesheet feature is needed for tokens).
+- **No be-bound.** The value goes to the native controls through a roundabout merge, and back to the host through `NativeControlFaceUp` (gap 4). That made switching the `multiline` control easy (outline gap 3). Both `<input>` and `<textarea>` are always in sync, and CSS shows one of them.
+- **No typed `attr()`.** It works in this Chromium, but `attr()` only reads the element's own attributes, and in the shadow DOM that isn't the host's. So `rows`, `min-rows` and `max-rows` go through merges (`style.minHeight =& [minRows, 'lh']`).
+- **Adornment detection needs JS.** Chromium 159 has no `:has-slotted`, and `:host(:has(> [slot=…]))` doesn't match. A merge reads `slot.assignedElements()` at connect, and a `slotchange` compact handles later changes. They toggle `adorned-start` and `adorned-end` classes.
+- **`label` and `helperText` are text only, with no slots.** The label is rendered twice (`<label>` and the notch's `<legend>`), and helper text hides when it's empty. Neither works with slotted content without more JS.
+- **No `delegatesFocus`** (gap 9). The native control fills the input box and the label is `for` it, so mouse and keyboard focus work. Only `host.focus()` from code does nothing. `autofocus` is handled by a merge.
+
+### Gaps found in the libraries
+
+These are the most valuable findings. Several affect the existing components too.
+
+1. **truth-sourcer turns boolean attributes into `""` on upgrade.** `attributeChangedCallback` fires before the property has a value. `#coerce` then infers "string" and sets `""`, which is falsy, and the withAttrs parse skips the property as already set. **This also hits face-up's own `required` and `disabled`.** I believe a `required` attribute on scratch-box, side-burger, etc. currently never makes the control invalid, and an inner control that gets `disabled` through a merge stays enabled. Workaround: [TypedTruthSourcer.js](../shared/TypedTruthSourcer.js) is given the boolean names in `customData.booleanAttributes`. Fix: truth-sourcer could take the types from withAttrs `instanceOf`.
+2. **A `defaultPropVals` entry for a source-of-truth property overwrites the author's attribute.** `variant=filled` came out as `outlined`. Use `valIfNull` instead. The new-element guides should say so.
+3. **assignFeatures only calls `onAssigned` if the spawn class defines it itself** (`Object.hasOwn` in `assignFeatures.js`). A penciled-in FaceUp subclass silently loses `formAssociated = true`, and every form API then throws. The subclass has to redeclare `static async onAssigned(...) { await super.onAssigned(...) }`. Worth a line in the "penciling in" docs, or `onAssigned` could be looked up through the prototype chain.
+4. **Roundabout's event compacts run after an `await import(...)`.** This has two effects:
+   - In `_assignFromEvent`, `?.target` is already `null` for events from inside a shadow root, because the browser clears it once dispatch ends.
+   - View-model updates land after the host's own listeners have run, so `el.value` was one keystroke behind in an `input` handler.
+
+   Workaround: the slot compacts use `_assign` with refs from the view model, and `NativeControlFaceUp` sets `value` from a capture-phase `input` listener on the host. Fix: load `assignFrom` in `makeRoundaboutReady` and call it synchronously.
+5. **face-up's form callbacks don't touch the host.** `formResetCallback` clears face-up's copy of the value but leaves the host `value` and the visible text, so the form then submits nothing. `formDisabledCallback` isn't exposed, so the inner control stays editable in a disabled `<fieldset>`. `formStateRestoreCallback` doesn't update the host. `NativeControlFaceUp` handles all three; it exposes the disabled state as `host.formDisabled`, which a merge ORs with `disabled`.
+6. **`change` isn't composed.** `NativeControlFaceUp` re-dispatches it from the host. I looked at be-dispatching first, but `of bubbling, composed event change on change` would recurse forever: the listener catches its own event. It would need a guard (a WeakSet of events it dispatched) or an option to dispatch from the host.
+7. **face-up can't mirror the inner control's validity.** It only knows `required` and `validationMessage`, so `type=email` with a bad address, `pattern`, and `minlength` aren't reported to the form. (MUI doesn't validate either, but native-like behavior would be nice.) This is still open. It would need a face-up option such as `validityFrom: <element ref>`.
+8. **face-up's `value` is a source of truth, so typing rewrites the `value` attribute.** For native inputs, the attribute is the default value. `NativeControlFaceUp` captures the default before any typing.
+9. **imp-h and templ-maker call `attachShadow({mode: 'open'})`.** They could pass on the template's `shadowrootdelegatesfocus` (and `shadowrootclonable`).
+10. **A method in the middle of a path takes the next segment as its argument.** `?.slot?.assignedElements?.length` calls `assignedElements('length')`, which throws. I stored the array and read `?.adornedStart?.length` in a later rule instead.
+11. **The el-maker JSON can't add a feature key that isn't in `ElementMaker.supportedFeatures`** ("is not declared in NewClass.supportedFeatures"). NewCustomElement.md says a string `spawn` can "add a feature that isn't in the catalog", but it can only replace one. That's why the fixes above are subclasses of catalog features, not a separate feature.
+
+### Smaller differences from MUI, all fixable later
+
+- **Defaults get reflected.** `variant`, `size`, `margin` and `color` are written onto the host as attributes even when they have their default values.
+- **An empty field with no `value` attribute is left out of `FormData`.** A native input would submit `""`. Reset keeps this consistent with the state at load.
+- **Not done yet:**
+  - `hiddenLabel`
+  - `id` forwarded to the input (it stays on the host)
+  - `slotProps` beyond read-only
+  - dark-mode palette defaults (setting the MUI dark-theme variables works, but there are no built-in dark fallbacks)
+  - `select`
+
+### Suggested next steps
+
+1. Fix gaps 1, 3 and 4 in the libraries. Then `shared/TypedTruthSourcer.js` can be deleted and `NativeControlFaceUp` gets smaller.
+2. Decide on validity mirroring (gap 7) before building Select, which needs it too.
+3. Next component: `tm-select`, then TextField's `select` prop as composition.
+

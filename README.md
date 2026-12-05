@@ -10,4 +10,18 @@
 6. > git submodule update --init --recursive
 7. > npm install
 8. > npm run serve
-9. Open http://localhost:8000/ in a modern browser
+9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+)
+
+## Components
+
+| Element | MUI equivalent | Folder |
+|---|---|---|
+| `<tm-text-field>` | [TextField](https://mui.com/material-ui/react-text-field/) | [text-field/](text-field/) |
+
+## Running Tests
+
+```
+> npm test
+```
+
+After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (for example `npm run build-text-field`).

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-text-field</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-text-field>
+        <template shadowrootmode="open"><?start><?start>
+            <style adopt>
+                /*
+                 * Colors follow MUI's CSS-variables theme names (CssVarsProvider), with
+                 * MUI's default light-theme values as fallbacks.  A page themed with MUI
+                 * CSS variables themes this element too, because custom properties
+                 * inherit into shadow roots.
+                 */
+                :host {
+                    --_accent: var(--mui-palette-primary-main, #1976d2);
+                    --_error: var(--mui-palette-error-main, #d32f2f);
+                    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    --_text-secondary: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    --_text-disabled: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+                    --_outline: rgba(var(--mui-palette-common-onBackgroundChannel, 0 0 0) / 0.23);
+                    --_outline-disabled: var(--mui-palette-action-disabled, rgba(0, 0, 0, 0.26));
+                    --_adornment: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+                    --_filled-bg: var(--mui-palette-FilledInput-bg, rgba(0, 0, 0, 0.06));
+                    --_filled-hover-bg: var(--mui-palette-FilledInput-hoverBg, rgba(0, 0, 0, 0.09));
+                    --_filled-disabled-bg: var(--mui-palette-FilledInput-disabledBg, rgba(0, 0, 0, 0.12));
+                    --_underline: var(--mui-palette-Input-bottomLine, rgba(0, 0, 0, 0.42));
+                    --_radius: var(--mui-shape-borderRadius, 4px);
+                    --_font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    --_ease: cubic-bezier(0, 0, 0.2, 1);
+
+                    display: inline-flex;
+                    vertical-align: top;
+                    min-width: 0;
+                    font-family: var(--_font-family);
+                }
+                :host([hidden]) { display: none; }
+                :host([full-width]) { display: flex; width: 100%; }
+                :host([margin=normal]) { margin-top: 16px; margin-bottom: 8px; }
+                :host([margin=dense]) { margin-top: 8px; margin-bottom: 4px; }
+
+                :host([color=secondary]) { --_accent: var(--mui-palette-secondary-main, #9c27b0); }
+                :host([color=error])     { --_accent: var(--mui-palette-error-main, #d32f2f); }
+                :host([color=info])      { --_accent: var(--mui-palette-info-main, #0288d1); }
+                :host([color=success])   { --_accent: var(--mui-palette-success-main, #2e7d32); }
+                :host([color=warning])   { --_accent: var(--mui-palette-warning-main, #ed6c02); }
+
+                /* ---------- FormControl ---------- */
+                .root {
+                    display: flex;
+                    flex-direction: column;
+                    position: relative;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 0;
+                    margin: 0;
+                    border: 0;
+                }
+
+                /* ---------- InputLabel ---------- */
+                .label {
+                    /* rest and shrunk positions are set per variant / size below */
+                    --_label-rest: translate(14px, 16px) scale(1);
+                    --_label-shrunk: translate(14px, -9px) scale(0.75);
+                    --_label-shrunk-max: calc(133% - 32px);
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    z-index: 1;
+                    display: block;
+                    transform-origin: top left;
+                    transform: var(--_label-rest);
+                    max-width: calc(100% - 24px);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    pointer-events: none;
+                    padding: 0;
+                    color: var(--_text-secondary);
+                    font-size: 1rem;
+                    font-weight: 400;
+                    line-height: 1.4375em;
+                    letter-spacing: 0.00938em;
+                    transition:
+                        color 200ms var(--_ease) 0ms,
+                        transform 200ms var(--_ease) 0ms,
+                        max-width 200ms var(--_ease) 0ms;
+                }
+                .label:has(.label-text:empty) { display: none; }
+                .asterisk { display: none; }
+                :host([required]) .asterisk { display: inline; }
+
+                /* The label shrinks when the input is focused, has a value, has a start
+                   adornment, or when the `shrink` attribute forces it. */
+                :host([shrink]) .label,
+                .root:has(.control:focus) .label,
+                .root:has(.control:not(:placeholder-shown)) .label,
+                .root.adorned-start .label {
+                    transform: var(--_label-shrunk);
+                    max-width: var(--_label-shrunk-max);
+                }
+
+                .root:has(.control:focus) .label { color: var(--_accent); }
+                :host([error]) .label,
+                :host([error]) .root:has(.control:focus) .label,
+                :host([error]) .asterisk { color: var(--_error); }
+                :host(:disabled) .label { color: var(--_text-disabled); }
+
+                /* ---------- InputBase ---------- */
+                .input-base {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    box-sizing: border-box;
+                    width: 100%;
+                    cursor: text;
+                    color: var(--_text);
+                    font-size: 1rem;
+                    font-weight: 400;
+                    line-height: 1.4375em;
+                    letter-spacing: 0.00938em;
+                }
+                :host(:disabled) .input-base {
+                    color: var(--_text-disabled);
+                    cursor: default;
+                }
+
+                .control {
+                    font: inherit;
+                    letter-spacing: inherit;
+                    color: currentColor;
+                    padding: 4px 0 5px;
+                    border: 0;
+                    box-sizing: content-box;
+                    background: none;
+                    height: 1.4375em;
+                    margin: 0;
+                    display: block;
+                    min-width: 0;
+                    width: 100%;
+                    outline: 0;
+                    -webkit-tap-highlight-color: transparent;
+                }
+                :host(:disabled) .control {
+                    opacity: 1;
+                    -webkit-text-fill-color: var(--_text-disabled);
+                }
+                .control::placeholder {
+                    color: currentColor;
+                    opacity: 0.42;
+                    transition: opacity 200ms var(--_ease) 0ms;
+                }
+                /* While the label sits over the input, hide the placeholder (MUI does the same). */
+                :host(:not([shrink])) .root:not(:has(.label-text:empty)):not(:has(.control:focus)):not(.adorned-start) .control::placeholder {
+                    opacity: 0;
+                }
+
+                textarea.control {
+                    resize: none;
+                    height: auto;
+                    padding: 0;
+                    field-sizing: content;
+                    min-height: 1lh;
+                }
+                :host(:not([multiline])) textarea.control,
+                :host([multiline]) input.control { display: none; }
+                /* MUI `rows` fixes the height instead of growing with the content. */
+                .root.fixed-rows textarea.control {
+                    field-sizing: fixed;
+                    min-height: 0;
+                }
+
+                /* ---------- InputAdornment ---------- */
+                .adornment {
+                    display: none;
+                    height: 0.01em;
+                    max-height: 2em;
+                    align-items: center;
+                    white-space: nowrap;
+                    color: var(--_adornment);
+                }
+                .root.adorned-start .adornment.start { display: flex; margin-right: 8px; }
+                .root.adorned-end .adornment.end { display: flex; margin-left: 8px; }
+                ::slotted(*) { color: var(--_text-secondary); }
+                ::slotted(svg) { color: var(--_adornment); fill: currentColor; }
+
+                /* ---------- OutlinedInput (the default variant) ---------- */
+                .notch { display: none; }
+                :host(:not([variant=filled]):not([variant=standard])) {
+                    .input-base { border-radius: var(--_radius); }
+                    input.control { padding: 16.5px 14px; }
+                    .root.adorned-start .input-base { padding-left: 14px; }
+                    .root.adorned-start input.control { padding-left: 0; }
+                    .root.adorned-end .input-base { padding-right: 14px; }
+                    .root.adorned-end input.control { padding-right: 0; }
+                    .notch {
+                        display: block;
+                        position: absolute;
+                        inset: -5px 0 0;
+                        text-align: left;
+                        margin: 0;
+                        padding: 0 8px;
+                        pointer-events: none;
+                        border-radius: inherit;
+                        border: 1px solid var(--_outline);
+                        overflow: hidden;
+                        min-width: 0%;
+                    }
+                    .notch legend {
+                        float: unset;
+                        width: auto;
+                        overflow: hidden;
+                        display: block;
+                        padding: 0;
+                        height: 11px;
+                        font-size: 0.75em;
+                        visibility: hidden;
+                        max-width: 0.01px;
+                        transition: max-width 50ms var(--_ease) 0ms;
+                        white-space: nowrap;
+                    }
+                    .notch legend > span {
+                        padding-left: 5px;
+                        padding-right: 5px;
+                        display: inline-block;
+                        opacity: 0;
+                        visibility: visible;
+                    }
+                    .notch legend:has(.legend-text:empty) { display: none; }
+                    /* open the notch whenever the label is shrunk */
+                    .root:has(.control:focus) .notch legend,
+                    .root:has(.control:not(:placeholder-shown)) .notch legend,
+                    .root.adorned-start .notch legend {
+                        max-width: 100%;
+                        transition: max-width 100ms var(--_ease) 50ms;
+                    }
+                    .input-base:hover .notch { border-color: var(--_text); }
+                    .root:has(.control:focus) .notch { border-color: var(--_accent); border-width: 2px; }
+                }
+                :host(:not([variant=filled]):not([variant=standard])[shrink]) .notch legend {
+                    max-width: 100%;
+                    transition: max-width 100ms var(--_ease) 50ms;
+                }
+                /* same host specificity as the block above, so these win */
+                :host(:not([variant=filled]):not([variant=standard])[error]) .notch,
+                :host(:not([variant=filled]):not([variant=standard])[error]) .input-base:hover .notch,
+                :host(:not([variant=filled]):not([variant=standard])[error]) .root:has(.control:focus) .notch {
+                    border-color: var(--_error);
+                }
+                :host(:not([variant=filled]):not([variant=standard]):disabled) .notch,
+                :host(:not([variant=filled]):not([variant=standard]):disabled) .input-base:hover .notch {
+                    border-color: var(--_outline-disabled);
+                }
+                :host(:not([variant=filled]):not([variant=standard])[multiline]) {
+                    .input-base { padding: 16.5px 14px; }
+                }
+                :host(:not([variant=filled]):not([variant=standard])[size=small]) {
+                    .label { --_label-rest: translate(14px, 9px) scale(1); }
+                    input.control { padding: 8.5px 14px; }
+                    .root.adorned-start input.control { padding-left: 0; }
+                    .root.adorned-end input.control { padding-right: 0; }
+                }
+                :host(:not([variant=filled]):not([variant=standard])[size=small][multiline]) {
+                    .input-base { padding: 8.5px 14px; }
+                }
+
+                /* ---------- FilledInput and Input (standard): the underline ---------- */
+                :host([variant=filled]),
+                :host([variant=standard]) {
+                    .input-base::before {
+                        content: "\00a0";
+                        position: absolute;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        border-bottom: 1px solid var(--_underline);
+                        transition: border-bottom-color 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+                        pointer-events: none;
+                    }
+                    .input-base::after {
+                        content: "";
+                        position: absolute;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        border-bottom: 2px solid var(--_accent);
+                        transform: scaleX(0);
+                        transition: transform 200ms var(--_ease) 0ms;
+                        pointer-events: none;
+                    }
+                    .root:has(.control:focus) .input-base::after { transform: scaleX(1) translateX(0); }
+                }
+                :host([error]) .input-base::after {
+                    border-bottom-color: var(--_error);
+                    transform: scaleX(1);
+                }
+                :host(:disabled) .input-base::before { border-bottom-style: dotted; }
+                :host([variant=filled]:not(:disabled)) .input-base:hover::before {
+                    border-bottom: 1px solid var(--_text);
+                }
+                :host([variant=standard]:not(:disabled)) .input-base:hover::before {
+                    border-bottom: 2px solid var(--_text);
+                }
+
+                /* ---------- FilledInput ---------- */
+                :host([variant=filled]) {
+                    .label {
+                        --_label-rest: translate(12px, 16px) scale(1);
+                        --_label-shrunk: translate(12px, 7px) scale(0.75);
+                        --_label-shrunk-max: calc(133% - 24px);
+                    }
+                    .input-base {
+                        background-color: var(--_filled-bg);
+                        border-top-left-radius: var(--_radius);
+                        border-top-right-radius: var(--_radius);
+                        transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1) 0ms;
+                    }
+                    .input-base:hover { background-color: var(--_filled-hover-bg); }
+                    .root:has(.control:focus) .input-base { background-color: var(--_filled-bg); }
+                    input.control { padding: 25px 12px 8px; }
+                    .root.adorned-start .input-base { padding-left: 12px; }
+                    .root.adorned-start input.control { padding-left: 0; }
+                    .root.adorned-start .adornment.start { margin-top: 16px; }
+                    .root.adorned-end .input-base { padding-right: 12px; }
+                    .root.adorned-end input.control { padding-right: 0; }
+                }
+                :host([variant=filled]:disabled) .input-base { background-color: var(--_filled-disabled-bg); }
+                :host([variant=filled][multiline]) .input-base { padding: 25px 12px 8px; }
+                :host([variant=filled][size=small]) {
+                    .label {
+                        --_label-rest: translate(12px, 13px) scale(1);
+                        --_label-shrunk: translate(12px, 4px) scale(0.75);
+                    }
+                    input.control { padding: 21px 12px 4px; }
+                    .root.adorned-start input.control { padding-left: 0; }
+                    .root.adorned-end input.control { padding-right: 0; }
+                }
+                :host([variant=filled][size=small][multiline]) .input-base { padding: 21px 12px 4px; }
+
+                /* ---------- Input (standard) ---------- */
+                :host([variant=standard]) {
+                    .label {
+                        --_label-rest: translate(0, 20px) scale(1);
+                        --_label-shrunk: translate(0, -1.5px) scale(0.75);
+                        --_label-shrunk-max: 133%;
+                        max-width: 100%;
+                    }
+                    .root:not(:has(.label-text:empty)) .input-base { margin-top: 16px; }
+                    .helper { margin-left: 0; margin-right: 0; }
+                }
+                :host([variant=standard][multiline]) .input-base { padding: 4px 0 5px; }
+                :host([variant=standard][size=small]) {
+                    .label { --_label-rest: translate(0, 17px) scale(1); }
+                    input.control { padding-top: 1px; }
+                }
+                :host([variant=standard][size=small][multiline]) .input-base { padding-top: 1px; }
+
+                /* ---------- FormHelperText ---------- */
+                .helper {
+                    color: var(--_text-secondary);
+                    font-size: 0.75rem;
+                    font-weight: 400;
+                    line-height: 1.66;
+                    letter-spacing: 0.03333em;
+                    text-align: left;
+                    margin: 3px 14px 0;
+                }
+                .helper:has(.helper-text:empty) { display: none; }
+                :host([error]) .helper { color: var(--_error); }
+                :host(:disabled) .helper { color: var(--_text-disabled); }
+            </style>
+            <div class=root part=root>
+                <label class=label part=label for=input><span class=label-text></span><span class=asterisk aria-hidden=true>&thinsp;*</span></label>
+                <div class=input-base part=input-base>
+                    <span class="adornment start" part=adornment><slot name=start-adornment></slot></span>
+                    <input class=control part=input id=input placeholder=" " aria-describedby=helper>
+                    <textarea class=control part=input id=textarea placeholder=" " aria-describedby=helper rows=1></textarea>
+                    <span class="adornment end" part=adornment><slot name=end-adornment></slot></span>
+                    <fieldset class=notch part=notch aria-hidden=true><legend><span><span class=legend-text></span><span class=asterisk>&thinsp;*</span></span></legend></fieldset>
+                </div>
+                <p class=helper part=helper-text id=helper><span class=helper-text></span></p>
+            </div>
+        <?end><?end></template>
+    </tm-text-field>
+</body>
+</html>
