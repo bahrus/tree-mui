@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-text-field SSR demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <script>
+        // Debugging aid: open the page with ?highlight to tint the stand-ins,
+        // so it's clear when they are showing and when tm-text-field takes over.
+        if (new URLSearchParams(location.search).has('highlight')) {
+            document.documentElement.classList.add('highlight-stand-ins');
+        }
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        .highlight-stand-ins .stand-in input { background-color: #fff3cd; }
+        .highlight-stand-ins .stand-in label > span { background-color: #fff3cd; }
+        fieldset.fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-start;
+            border: 0;
+            padding: 0;
+            margin: 0 0 16px;
+        }
+
+        /*
+         * Until every stand-in has been absorbed, keep the real elements hidden.
+         * This rule stays in the page: it stops matching by itself once the
+         * stand-ins are gone, so the stand-ins and the real fields never show
+         * at the same time.  (The first <tm-text-field> gets its shadow DOM from
+         * imp-h before it is defined, so it would otherwise render early.)
+         */
+        fieldset:has(.stand-in) tm-text-field { display: none; }
+
+        /*
+         * The stand-ins: native label + input + helper text, styled to occupy the
+         * same box as an outlined <tm-text-field> (same font, padding and
+         * default input width), so the handoff causes no layout shift.
+         * The outline is an inset box-shadow, so it adds no width.
+         */
+        .stand-in {
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: top;
+            font-size: 1rem;
+            line-height: 1.4375em;
+            letter-spacing: 0.00938em;
+        }
+        .stand-in input {
+            font: inherit;
+            letter-spacing: inherit;
+            color: currentColor;
+            height: 1.4375em;
+            padding: 16.5px 14px;
+            margin: 0;
+            border: 0;
+            border-radius: 4px;
+            box-sizing: content-box;
+            background: none;
+            outline: 0;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.23);
+        }
+        .stand-in input:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.87); }
+        .stand-in input:focus { box-shadow: inset 0 0 0 2px #1976d2; }
+        .stand-in input:disabled { color: rgba(0, 0, 0, 0.38); }
+        .stand-in label { display: contents; }
+        .stand-in label > span {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 1;
+            padding: 0 4px;
+            transform-origin: top left;
+            transform: translate(10px, 16px);
+            color: rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            white-space: nowrap;
+            transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), color 200ms;
+        }
+        .stand-in:has(input:focus, input:not(:placeholder-shown)) label > span {
+            transform: translate(10px, -9px) scale(0.75);
+            background: white;
+        }
+        .stand-in:has(input:focus) label > span { color: #1976d2; }
+        .stand-in:has(input[required]) label > span::after { content: "\2009*"; }
+        .stand-in p {
+            margin: 3px 14px 0;
+            font-size: 0.75rem;
+            line-height: 1.66;
+            letter-spacing: 0.03333em;
+            color: rgba(0, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <be-hive>
+        <script type=emc src="be-gone/emc.json"></script>
+        <script type=emc-parser
+            src="be-hive/parsers/parse-pattern-statements.js"
+            parser-name=parse-pattern-statements></script>
+        <script type=emc
+            src="soak-up/emc.json"
+            wait-for-parsers=parse-pattern-statements></script>
+    </be-hive>
+
+    <h1>tm-text-field, server-rendered</h1>
+    <p>
+        The fields work as plain inputs before any JavaScript loads.
+        Anything typed into them carries over when <code>tm-text-field</code> takes over.
+    </p>
+
+    <form id=form>
+        <fieldset class=fields itemscope name=person>
+            <!-- These temporary elements are functional stand-ins while the web component loads -->
+            <div be-gone-when-missing=div style="display:contents">
+                <div class=stand-in be-gone-when-missing="*">
+                    <label data-id="{{| firstNameLabel}}"><span>First name</span><input name=firstName data-id="{{firstName}}" required placeholder=" "></label>
+                    <p data-id="{{| firstNameHelper}}">As it appears on your passport</p>
+                </div>
+                <div class=stand-in be-gone-when-missing="*">
+                    <label data-id="{{| lastNameLabel}}"><span>Last name</span><input name=lastName data-id="{{lastName}}" value="Smith" placeholder=" "></label>
+                </div>
+                <div class=stand-in be-gone-when-missing="*">
+                    <label data-id="{{| emailLabel}}"><span>Email</span><input name=email data-id="{{email}}" type=email placeholder=" "></label>
+                </div>
+            </div>
+            <!-- End of temporary elements -->
+
+            <!--
+                🧽 One enh-soak-up per field, with one statement per stand-in element:
+                the input gives name and value, the label gives the label text, the
+                <p> the helper text.  Label and helper text are sent only once.
+            -->
+            <tm-text-field id=first-name required
+                imp-h="tree-mui/text-field/root.html"
+                defer-enh-soak-up enh-soak-up="
+                    name, value from #{{firstName}}.
+                    textContent as label from #{{firstNameLabel}}.
+                    textContent as helperText from #{{firstNameHelper}}.
+                ">
+                <script type=precede data-extends=el-maker src="tree-mui/text-field/el-maker.json"></script>
+            </tm-text-field>
+            <!--
+                value="Smith" is repeated here on purpose: it is the default value
+                that a form reset goes back to.  soak-up brings over the current value.
+            -->
+            <tm-text-field id=last-name value="Smith"
+                defer-enh-soak-up enh-soak-up="
+                    name, value from #{{lastName}}.
+                    textContent as label from #{{lastNameLabel}}.
+                ">
+            </tm-text-field>
+            <!-- -id on the last element of the scope triggers id generation once everything above has streamed in -->
+            <tm-text-field id=email type=email -id
+                defer-enh-soak-up enh-soak-up="
+                    name, value from #{{email}}.
+                    textContent as label from #{{emailLabel}}.
+                ">
+            </tm-text-field>
+        </fieldset>
+        <button type=submit>Submit</button>
+        <button type=reset>Reset</button>
+        <pre id=form-output></pre>
+    </form>
+    <script>
+        document.getElementById('form').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('form-output').textContent =
+                JSON.stringify(Object.fromEntries(new FormData(e.target)));
+        });
+    </script>
+</body>
+</html>

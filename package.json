@@ -31,6 +31,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "be-gone": "0.0.5",
+    "nested-regex-groups": "0.0.8",
+    "soak-up": "0.0.9",
     "spa-ssi": "0.0.32"
   }
 }

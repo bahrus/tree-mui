@@ -10,7 +10,7 @@
 6. > git submodule update --init --recursive
 7. > npm install
 8. > npm run serve
-9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+)
+9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff)
 
 ## Components
 

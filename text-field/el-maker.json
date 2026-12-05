@@ -19,6 +19,7 @@
             }
         },
         "roundabout": {
+            "spawn": "tree-mui/shared/SyncRoundabout.js",
             "customData": {
                 "raConfig": {
                     "propagate": [
