@@ -305,9 +305,8 @@ const features = {
             }
         },
         truthSourcer: {
-            // Package-local subclass ("penciled in"): types boolean attributes
-            // at upgrade time.  See shared/TypedTruthSourcer.js.
-            spawn: 'tree-mui/shared/TypedTruthSourcer.js',
+            // Read by presence, as HTML does, from the first attributeChangedCallback
+            // (before roundabout's defaults), and seeded false when absent.
             customData: {
                 booleanAttributes: ['error', 'shrink', 'multiline', 'disabled', 'required'],
             },

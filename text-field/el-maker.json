@@ -7,7 +7,6 @@
             }
         },
         "truthSourcer": {
-            "spawn": "tree-mui/shared/TypedTruthSourcer.js",
             "customData": {
                 "booleanAttributes": [
                     "error",

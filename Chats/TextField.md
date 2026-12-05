@@ -238,3 +238,41 @@ These are the most valuable findings. Several affect the existing components too
 2. Decide on validity mirroring (gap 7) before building Select, which needs it too.
 3. Next component: `tm-select`, then TextField's `select` prop as composition.
 
+## Bruce's Response
+
+Can you start a Chat Folder in [truth-sourcer](../../../ceFeatures/truth-sourcer/) for gap 1?
+
+I'm thinking customData.booleanAttributes is the way I want to go. 
+
+
+## Claude's Response II
+
+The chat is [truth-sourcer/Chats/BooleanAttributes.md](../../../ceFeatures/truth-sourcer/Chats/BooleanAttributes.md), proposing `customData.booleanAttributes` as you suggested.
+
+I confirmed what I'd only believed before: in scratch-box's own Demo1, the disabled "Write article" box has `disabled === ""` (a string), and its checkbox is still enabled. So gap 1 affects scratch-box today, not only tree-mui.
+
+The proposal reads listed attributes by presence, as HTML does. It also asks whether to add the listed names to `observedAttributes` automatically, and whether to seed `false` when the attribute is absent. Once it's in, `shared/TypedTruthSourcer.js` can be deleted.
+
+## Bruce's Response II
+
+el-maker has been updated with the discussed changes.  Please apply as you suggest.
+
+## Claude's Implementation Notes II
+
+Applied with el-maker 0.0.30, in tree-mui and in scratch-box. Nothing is committed.
+
+### tree-mui
+
+- **`shared/TypedTruthSourcer.js` is deleted.** `truthSourcer` in [text-field/el-maker.mjs](../text-field/el-maker.mjs) now uses the catalog TruthSourcer (no `spawn`), with the same `booleanAttributes` list. `el-maker.json` is regenerated.
+- tree-mui was already on el-maker 0.0.30.
+- **Tests:** all 19 pass, including "required, disabled and readonly reach the native control" and the multiline ones, which depend on the boolean attributes being read correctly.
+
+### scratch-box (the bug confirmed in Demo1)
+
+- **`booleanAttributes: ['disabled']`** added to `truthSourcer` in both [features.mjs](../../scratch-box/features.mjs) (used by Demo1) and [el-maker.mjs](../../scratch-box/el-maker.mjs) (DemoCompact), and both JSON files regenerated. In `el-maker.mjs`, `truthSourcer` was `{}`, so `disabled` wasn't even an observed attribute there. truth-sourcer now adds it by itself.
+- **Dependencies:** el-maker 0.0.28 → 0.0.30, and assign-gingerly 0.0.109 → 0.0.113, which el-maker 0.0.30 depends on. The browser uses the top-level copy, so the two have to match.
+- **Checked in Chromium, both demos:** the "Write article" box now has `disabled === true` and its checkbox is disabled (before: `""`, and enabled). Setting the attribute on another box disables it, setting the property to `false` removes the attribute and enables it, an enabled box still checks, and there are no errors. scratch-box has no automated tests, so this was a throwaway script.
+
+### One thing to know
+
+scratch-box's page still loads **roundabout-lib 0.0.30** from the top of `node_modules`: be-gone pins it, and the import map has one `roundabout-lib/` entry. el-maker 0.0.30 asks for 0.0.39, and npm put that under `node_modules/el-maker/`, which the browser doesn't use. That was already the case before this change, and both demos work. But it means scratch-box doesn't get roundabout's newer fixes (such as loading data pipes) until be-gone is updated.
