@@ -1,5 +1,16 @@
 # tree-mui
 
+
+## Components
+
+| Element | MUI equivalent | Folder | Server rendering |
+|---|---|---|---|
+| `<tm-text-field>` | [TextField](https://mui.com/material-ui/react-text-field/) | [text-field/](text-field/) | Yes: [demo](demo/text-field-ssr.html), following [docs/SSR.md](docs/SSR.md) |
+
+## Server rendering
+
+Components can be served with working stand-in fields that the user can type into before any JavaScript loads, and that hand over to the component without losing what was typed. [docs/SSR.md](docs/SSR.md) explains how to set this up for a component, with `tm-text-field` as the example.
+
 ## Viewing Demos Locally
 
 1. Install git
@@ -12,11 +23,6 @@
 8. > npm run serve
 9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff)
 
-## Components
-
-| Element | MUI equivalent | Folder |
-|---|---|---|
-| `<tm-text-field>` | [TextField](https://mui.com/material-ui/react-text-field/) | [text-field/](text-field/) |
 
 ## Running Tests
 

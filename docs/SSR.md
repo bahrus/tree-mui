@@ -1,0 +1,182 @@
+# Server rendering a tree-mui component
+
+How to serve a page where a component's fields work **before any JavaScript loads**, and then hand over to the real web component without losing what the user typed, and without the layout moving.
+
+The worked example is [demo/text-field-ssr.html](../demo/text-field-ssr.html) (`tm-text-field`), tested by [tests/text-field-ssr.spec.mjs](../tests/text-field-ssr.spec.mjs). The design discussion behind it is in [Chats/SSR.md](../Chats/SSR.md).
+
+## What the user gets
+
+| Phase | What's on screen | Can the user interact? |
+|---|---|---|
+| 1. HTML arrives | **Stand-ins**: plain `<label>`, `<input>` and helper text, styled to look like the component | Yes: type, tab, and even submit the form |
+| 2. JavaScript loads (seconds, on a slow network) | The same stand-ins | Yes |
+| 3. The component is defined | The stand-ins are **absorbed** into the real elements, then removed | Yes |
+| 4. Afterwards | The real components, with everything typed in phase 1–2 | Yes |
+
+On the DevTools "3G" profile, the stand-ins were usable after 0.8 s, and `tm-text-field` took over at about 8 s.
+
+## The pieces
+
+| Piece | Job |
+|---|---|
+| **Stand-ins** | Working, plain HTML: the server sends the label text, helper text, names and default values once, here |
+| [soak-up](https://www.npmjs.com/package/soak-up) (`enh-soak-up`) | When the component is defined, copies properties from the stand-ins into it (`value`, `label`, …), then removes them |
+| [be-gone](https://www.npmjs.com/package/be-gone) (`be-gone-when-missing`) | Removes the stand-ins' wrapper elements once they're empty |
+| [id-generation](https://www.npmjs.com/package/id-generation) (`-id`, via be-hive) | Gives each stand-in an id, so soak-up can find it (`#{{firstName}}`) |
+| One CSS rule | Keeps the real elements hidden until every stand-in is gone |
+| `SyncRoundabout` ([shared/SyncRoundabout.js](../shared/SyncRoundabout.js)) | Stops the component's defaults from overwriting what soak-up brought over (see step 5) |
+
+## Step by step
+
+### 1. Dependencies and import map
+
+In `package.json` (dev dependencies, since only SSR pages need them): `soak-up`, `be-gone` and `nested-regex-groups`. id-generation comes with `mount-observer`.
+
+In [imports.html](../imports.html): `be-gone/`, `soak-up/` and `nested-regex-groups/` (already there).
+
+In the page, register the two enhancements with be-hive (soak-up needs the pattern-statement parser first):
+
+```html
+<be-hive>
+    <script type=emc src="be-gone/emc.json"></script>
+    <script type=emc-parser
+        src="be-hive/parsers/parse-pattern-statements.js"
+        parser-name=parse-pattern-statements></script>
+    <script type=emc
+        src="soak-up/emc.json"
+        wait-for-parsers=parse-pattern-statements></script>
+</be-hive>
+```
+
+### 2. The scope
+
+Wrap the fields in a `fieldset` (or any element with `itemscope`). It's the scope for id generation: `{{name}}` placeholders are resolved within it.
+
+```html
+<form>
+    <fieldset class=fields itemscope name=person>
+        <!-- stand-ins (step 3), then the real elements (step 4) -->
+    </fieldset>
+</form>
+```
+
+**Don't add `disabled` to it.** scratch-box does, because its stand-ins need generated ids to work, but that keeps the stand-ins unusable until be-hive has loaded (about 4 s on 3G). Our stand-ins don't need ids to work (step 3), so they're usable from the first paint.
+
+### 3. The stand-ins
+
+One `div.stand-in` per field, inside a wrapper. Each must work as plain HTML:
+
+```html
+<div be-gone-when-missing=div style="display:contents">
+    <div class=stand-in be-gone-when-missing="*">
+        <label data-id="{{| firstNameLabel}}"><span>First name</span><input name=firstName data-id="{{firstName}}" required placeholder=" "></label>
+        <p data-id="{{| firstNameHelper}}">As it appears on your passport</p>
+    </div>
+    <div class=stand-in be-gone-when-missing="*">
+        <label data-id="{{| lastNameLabel}}"><span>Last name</span><input name=lastName data-id="{{lastName}}" value="Smith" placeholder=" "></label>
+    </div>
+</div>
+```
+
+Rules:
+
+- **The label wraps its input.** That links them without ids: the input is named by the label, and clicking the label focuses it. (Don't use `<label data-for={{x}}>`: id-generation doesn't rewrite it, so the label would stay unlinked. See Chats/SSR.md.)
+- **The server writes `name` and any default `value` directly** on the input. Don't use `{{@ firstName}}` for the name, as it would only be set once be-hive loads. With names in place, the stand-ins even submit with the form before any script runs.
+- **`data-id="{{x}}"`** on each element soak-up will read from: `{{firstName}}` for the input, `{{| firstNameLabel}}` for the label and helper (`|` also sets `itemprop`). These are only used once the component is defined.
+- **Copy the constraints** the real element will have (`required`, `type=email`, `placeholder=" "` for the floating label), so the stand-in behaves the same.
+- **`be-gone-when-missing="*"`** on each stand-in removes it once soak-up has taken its last child. **`be-gone-when-missing=div`** on the wrapper removes the wrapper once all stand-ins are gone.
+
+### 4. The real elements
+
+After the stand-ins, in the same scope:
+
+```html
+<tm-text-field id=first-name required
+    imp-h="tree-mui/text-field/root.html"
+    defer-enh-soak-up enh-soak-up="
+        name, value from #{{firstName}}.
+        textContent as label from #{{firstNameLabel}}.
+        textContent as helperText from #{{firstNameHelper}}.
+    ">
+    <script type=precede data-extends=el-maker src="tree-mui/text-field/el-maker.json"></script>
+</tm-text-field>
+
+<tm-text-field id=last-name value="Smith"
+    defer-enh-soak-up enh-soak-up="
+        name, value from #{{lastName}}.
+        textContent as label from #{{lastNameLabel}}.
+    ">
+</tm-text-field>
+
+<tm-text-field id=email type=email -id
+    defer-enh-soak-up enh-soak-up="…">
+</tm-text-field>
+```
+
+- **One `enh-soak-up` per element**, with **one statement per stand-in element**, each ending with a period: `<properties> from #{{id}}.` Each statement copies the listed properties (`textContent as label` renames), then removes that source element.
+- **`enh-`** because the element is a custom element, which owns its unprefixed attributes. **`defer-enh-soak-up`** holds the enhancement back until id generation has turned `#{{firstName}}` into a real id.
+- **Bring `value` over, and repeat any default value as an attribute** on the real element (`value="Smith"` above). soak-up brings over what the user typed. The attribute is what a form reset goes back to.
+- **`-id` goes on the last element of the scope.** It triggers id generation for the whole scope, and it must come after everything it refers to. Don't use a separate `<remove -id>` element: it stays in the DOM.
+- **Only the first element** needs `imp-h` and the `precede` script. The others upgrade once it's defined.
+
+### 5. The component must not overwrite what soak-up brings over
+
+RoundaboutFeature applies `defaultPropVals`, and the values parsed from attributes, a moment *after* the element is defined. soak-up sets `value` and `label` *at* that moment, so they'd be overwritten (`label` back to `""`, `value` to `null`).
+
+Until roundabout applies them synchronously itself, point the component's roundabout feature at the package-local subclass, in its `el-maker.mjs`:
+
+```js
+roundabout: {
+    spawn: 'tree-mui/shared/SyncRoundabout.js',
+    customData: { raConfig },
+    withAttrs,
+},
+```
+
+A new component that skips this will seem to work, but come out of the handoff with defaults instead of what the user typed. The same problem would affect any framework that sets properties right after creating the element.
+
+### 6. CSS
+
+**Hide the real elements while any stand-in is left:**
+
+```css
+fieldset:has(.stand-in) tm-text-field { display: none; }
+```
+
+Leave it in the page: it stops matching once the last stand-in is gone, so the stand-ins and the real elements never show at the same time. It also hides the first element early on, which would otherwise render as an empty field as soon as imp-h gives it its shadow DOM.
+
+**Make each stand-in occupy exactly the real element's box:** the same font, `line-height`, padding and default width. Draw borders as an inset `box-shadow`, so they add no width. Copy the measurements from the component's own styles. The text-field demo's `.stand-in` rules show how, including the floating label (`:has(input:focus, input:not(:placeholder-shown))`).
+
+**Optional debugging aid:** the text-field demo tints the stand-ins when opened with `?highlight`, through a small inline script in `<head>` that adds a class, so it's clear which fields are which.
+
+### 7. Test it
+
+[tests/text-field-ssr.spec.mjs](../tests/text-field-ssr.spec.mjs) shows the pattern: hold back requests with `page.route`, so each phase can be checked on its own.
+
+1. **Hold back** `be-hive.js` and the component's `el-maker.json`, then load the page.
+2. **Before any JavaScript:** the scope is enabled, the stand-ins are visible and named by their labels, the real elements are hidden, and the form data has the stand-ins' names and values.
+3. **Type** into the stand-ins, and record their boxes, after `document.fonts.ready` so a late web font doesn't count as a shift.
+4. **Release** the requests.
+5. **After the handoff:** no stand-ins or wrappers are left, the real elements have the typed values and the label and helper texts, and each real input's box matches its stand-in's.
+6. **Then** the usual: submitting, `required`, and reset.
+
+Also try it by hand with DevTools' network throttling set to 3G.
+
+## Checklist for a new component
+
+- [ ] Stand-ins: the label wraps the input; `name`, default `value` and constraints written by the server; `data-id` on each element to absorb.
+- [ ] Wrappers with `be-gone-when-missing`.
+- [ ] Real elements with `defer-enh-soak-up` / `enh-soak-up`, one statement per stand-in element.
+- [ ] Default values repeated as attributes on the real elements.
+- [ ] `-id` on the last element of the scope; no `disabled` on the scope.
+- [ ] `imp-h` and the `precede` script on the first element only.
+- [ ] The component's roundabout feature uses `SyncRoundabout`.
+- [ ] The hiding rule, and stand-in styles that match the component's box.
+- [ ] A test with requests held back.
+
+## Known limitations
+
+- **Focus is lost at the handoff.** If the user is typing in a stand-in when the component is defined, focus drops to `<body>`, because soak-up removes the focused input. The text carries over. A fix would belong in soak-up (refocus the element that absorbed the focused source), plus a way for the component to pass focus to its inner input.
+- **Typed text briefly disappears at the handoff.** On 3G, there's a stretch of a few seconds where the typed letters vanish and can't be edited, before reappearing in the real field. Not investigated yet.
+- **Empty fields submit `""`** after the handoff, as a native input would. The non-SSR page leaves an untouched field without a `value` attribute out of the form data.
+- **A web font arriving late** moves the whole page, stand-ins included. It has nothing to do with the handoff. Preloading the font, or a fallback font with matching metrics, would mostly remove it.

@@ -120,3 +120,26 @@ Open the page with **`?highlight`**, http://localhost:8000/demo/text-field-ssr.h
 ### About scratch-box
 
 The same diagnosis probably applies there: the fieldset stays disabled until be-hive loads. But there, the stand-ins do need the ids for their labels (and the `data-for` linking doesn't work anyway, as noted above). Wrapping each checkbox in its label would let scratch-box drop `disabled` the same way. That's worth deciding when you go back to check it.
+
+## Bruce's Response II
+
+That worked pretty well.  There's a several second transition where the letters I typed go away (but can't edit during that time, I think) and then they appear.  Maybe we can fine tune it a bit later, but as I said I think it is quite good.
+
+Can you create a common *.md document explaining how to configure SSR, and link to it from the text field documentation?  I think we will want to frequently reference that document as we add additional components.
+
+
+## Claude's Implementation Notes II
+
+The guide is [docs/SSR.md](../docs/SSR.md). I put it in a new `docs/` folder so it isn't confused with this chat, which has the same name.
+
+It's written for whoever adds the next component, with `tm-text-field` as the worked example:
+- what the user gets, phase by phase;
+- the pieces and what each one does;
+- seven steps: dependencies, the scope, the stand-ins, the real elements, `SyncRoundabout`, the CSS, and testing;
+- a checklist, and the known limitations.
+
+It includes the lessons from this chat: the label wraps its input, the server writes `name`, the scope isn't `disabled`, `-id` goes on the last element, default values are repeated as attributes, and the CSS hiding rule. It also records the transition you saw (typed letters vanishing for a few seconds) as a known limitation, not yet investigated.
+
+**Linked from** the README: a "Server rendering" column in the components table, and a short "Server rendering" section. There's no text-field README yet. If you'd like one, the link can move there.
+
+Nothing else changed. I checked the guide's markup, attribute names and paths against `demo/text-field-ssr.html`, `text-field/el-maker.mjs` and the test.
