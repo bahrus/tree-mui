@@ -308,3 +308,36 @@ Two things this showed:
 ### To commit
 
 These edits are in tree-mui's `types` submodule (`types/NewCustomElement.md` and `types/NewHTMLFirstCustomElement.md`), so they need a commit in the types repo. Other packages get them when they update their submodule.
+
+## Bruce's Response -- face-up
+
+>  5. **face-up's form callbacks don't touch the host.** `formResetCallback` clears face-up's copy of the value but leaves the host `value` and the visible text, so the form then submits nothing. `formDisabledCallback` isn't exposed, so the inner control stays editable in a disabled `<fieldset>`. `formStateRestoreCallback` doesn't update the host. `NativeControlFaceUp` handles all three; it exposes the disabled state as `host.formDisabled`, which a merge ORs with `disabled`.
+
+I think this sounds like some hooks are missing in [face-up](../../../ceFeatures/el-maker/face-up/)?  If so, can you add a chat for this change?
+
+While we are add it, can you also add a chat for:
+
+> 7. **face-up can't mirror the inner control's validity.** It only knows `required` and `validationMessage`, so `type=email` with a bad address, `pattern`, and `minlength` aren't reported to the form. (MUI doesn't validate either, but native-like behavior would be nice.) This is still open. It would need a face-up option such as `validityFrom: <element ref>`.
+
+> 8. **face-up's `value` is a source of truth, so typing rewrites the `value` attribute.** For native inputs, the attribute is the default value. `NativeControlFaceUp` captures the default before any typing.
+
+Is this something that could be addressed more elegantly in face-up?  Similar to 5 I guess
+
+Given 5 and 8, should we formally add a NativeControlFaceUp to el-maker?  Or can it be worked into face-up?
+
+
+
+## Claude's Response III
+
+Two chats are in face-up's new `Chats` folder (`ceFeatures/el-maker/face-up/Chats/`):
+
+- **[FormCallbacksAndDefaultValue.md](../../../ceFeatures/el-maker/face-up/Chats/FormCallbacksAndDefaultValue.md)**, for gaps 5 and 8, and the NativeControlFaceUp question.
+- **[ValidityMirroring.md](../../../ceFeatures/el-maker/face-up/Chats/ValidityMirroring.md)**, for gap 7.
+
+**Gap 5 is in scratch-box too, measured:** after `form.reset()`, a checked box stays checked, and the form data is **empty**, so every scratch-box drops out of the form.
+
+**Gap 7, measured:** `<tm-text-field type=email>` with a bad address is `:valid`, and `form.checkValidity()` is `true`, though the inner input reports the error.
+
+**On your questions:**
+- **5 and 8** are one fix in face-up: the form callbacks set the *host's* properties (and let the merges flow back), and `value` stops being a source of truth, so the attribute stays the default value, as on native inputs.
+- **NativeControlFaceUp:** I'd work it into face-up, not add a second form feature to el-maker. What's generic goes in face-up for everyone. The native-control parts (synchronous `value` on `input`, re-dispatching `change`, validity mirroring) become one opt-in option, `control: "<selector>"`. Then `shared/NativeControlFaceUp.js` can be deleted.
