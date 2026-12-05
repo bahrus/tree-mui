@@ -276,3 +276,35 @@ Applied with el-maker 0.0.30, in tree-mui and in scratch-box. Nothing is committ
 ### One thing to know
 
 scratch-box's page still loads **roundabout-lib 0.0.30** from the top of `node_modules`: be-gone pins it, and the import map has one `roundabout-lib/` entry. el-maker 0.0.30 asks for 0.0.39, and npm put that under `node_modules/el-maker/`, which the browser doesn't use. That was already the case before this change, and both demos work. But it means scratch-box doesn't get roundabout's newer fixes (such as loading data pipes) until be-gone is updated.
+
+## Bruce's Response III
+
+> 2. **A `defaultPropVals` entry for a source-of-truth property overwrites the author's attribute.** `variant=filled` came out as `outlined`. Use `valIfNull` instead. The new-element guides should say so.
+
+I assume you are referring to [New Custom Element](../types/NewCustomElement.md)?  If so, please update the document.
+## Claude's Implementation Notes III
+
+Yes, the new-element guides. The details went into [NewHTMLFirstCustomElement.md](../types/NewHTMLFirstCustomElement.md#how-should-i-give-a-property-that-comes-from-an-attribute-a-default-value), which is where the `defaultPropVals` and `withAttrs` examples are. [NewCustomElement.md](../types/NewCustomElement.md) gets a short paragraph that links to it, since it doesn't cover roundabout's config itself.
+
+### What the new section says
+
+"How should I give a property that comes from an attribute a default value?": use `valIfNull` in `withAttrs`, keep `defaultPropVals` for properties without an attribute, never give both, and list boolean attributes in `booleanAttributes`.
+
+### Measured first
+
+To get the rule right, I tested every combination with el-maker 0.0.30 and the stock features (not tree-mui's `SyncRoundabout`), with and without `variant=filled`:
+
+| Configuration | With `variant=filled` | Without |
+|---|---|---|
+| `sourceOfTruth` + `defaultPropVals` | **`outlined`**, and the attribute is rewritten | `outlined` |
+| `sourceOfTruth` + `valIfNull` | `filled` | `outlined` |
+| Not a source of truth + `defaultPropVals` | `filled` | `outlined` |
+| `valIfNull` and `defaultPropVals` both | `filled` | the `valIfNull` value |
+
+Two things this showed:
+- **The bug only affects sources of truth.** Without `sourceOfTruth`, `defaultPropVals` doesn't overwrite the attribute.
+- **When both are given, `defaultPropVals` is silently ignored.** That's why the guide now says to give only one.
+
+### To commit
+
+These edits are in tree-mui's `types` submodule (`types/NewCustomElement.md` and `types/NewHTMLFirstCustomElement.md`), so they need a commit in the types repo. Other packages get them when they update their submodule.
