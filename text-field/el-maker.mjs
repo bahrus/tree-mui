@@ -154,6 +154,17 @@ const merges = [
         }
     },
     {
+        // Which native control face-up reads (customData.control): its value on
+        // input, its change event, and its validity.  Both are always present;
+        // multiline picks the one shown.
+        ifKeyIn: [props.multiline],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.inputEl?.toggleAttribute =*': [['data-active', '!?.multiline']],
+            '?.textareaEl?.toggleAttribute =*': [['data-active', '!!?.multiline']],
+        }
+    },
+    {
         ifKeyIn: [props.rows, props.minRows, props.maxRows],
         ifAllOf: [props.textareaEl],
         assign: {
@@ -181,6 +192,16 @@ const merges = [
             '?.toggleAttribute =*': [
                 ['full-width', '!!?.fullWidth'],
             ],
+        }
+    },
+    {
+        // Constraints forwarded to the controls above change their validity
+        // without a value change, so face-up checks the active control again.
+        // Last, so it runs after the merges that forward them.
+        ifKeyIn: [props.type, props.required, props.disabled, props.formDisabled, props.readOnly, props.multiline],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.faceUp?.revalidate|': true,
         }
     },
     {
@@ -215,9 +236,9 @@ const raConfig = {
         logIfCollected: 'warn',
     },
     assignOptions: {
-        withMethods: ['querySelector', 'assignedElements', 'toggle', 'toggleAttribute', 'focus'],
+        withMethods: ['querySelector', 'assignedElements', 'toggle', 'toggleAttribute', 'focus', 'revalidate'],
     },
-    // Typing reaches `value` through NativeControlFaceUp, synchronously.
+    // Typing reaches `value` through face-up's `control` option, synchronously.
     // These read the slot refs from the view model, not `?.target` from the
     // event: roundabout reads the event after an `await`, by which time the
     // browser has cleared `target` on events from inside a shadow root.
@@ -296,12 +317,14 @@ const withAttrs = {
 const features = {
     assignFeatures: {
         faceUp: {
-            // Package-local subclass ("penciled in"): keeps value in step with
-            // the native control synchronously, re-dispatches change, restores
-            // the default on form reset.  See shared/NativeControlFaceUp.js.
-            spawn: 'tree-mui/shared/NativeControlFaceUp.js',
             customData: {
                 integrateWithRoundabout: true,
+                // The active native control (see the data-active merge): face-up
+                // takes value from its input events synchronously, re-dispatches
+                // its change from the host, and mirrors its validity.  Form reset
+                // goes back to the value attribute, and a disabled <fieldset>
+                // sets host.formDisabled.
+                control: '.control[data-active]',
             }
         },
         truthSourcer: {

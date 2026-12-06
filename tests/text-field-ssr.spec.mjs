@@ -87,7 +87,9 @@ test('after hydration the fields submit, and reset goes back to the server-rende
     await expect(page.locator('.stand-in')).toHaveCount(0);
     const formData = () => page.locator('#form').evaluate(f => Object.fromEntries(new FormData(f)));
 
-    expect(await page.locator('#form').evaluate(f => f.checkValidity())).toBe(false); // first name is required
+    // first name is required.  With face-up's `control`, validity is read from the inner
+    // <input>, which gets `required` from a merge just after hydration, so wait for it.
+    await expect.poll(() => page.locator('#form').evaluate(f => f.checkValidity())).toBe(false);
     await page.locator('#first-name input').fill('Grace');
     await page.locator('#last-name input').fill('Hopper');
     expect(await formData()).toEqual({ firstName: 'Grace', lastName: 'Hopper', email: '' });

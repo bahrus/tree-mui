@@ -24,7 +24,7 @@
   "dependencies": {
     "assign-gingerly": "0.0.113",
     "be-hive": "0.1.18",
-    "el-maker": "0.0.31",
+    "el-maker": "0.0.32",
     "imp-h": "0.0.6",
     "mount-observer": "0.1.53",
     "roundabout-lib": "0.0.39"

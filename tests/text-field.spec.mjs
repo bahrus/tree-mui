@@ -176,3 +176,42 @@ test('MUI CSS variables theme the element', async ({ page }) => {
     await expect(page.locator('#themed tm-text-field .notch')).toHaveCSS('border-color', 'rgb(106, 27, 154)');
     await expect(page.locator('#themed tm-text-field .notch')).toHaveCSS('border-radius', '12px');
 });
+
+test('the inner control\'s validity reaches the form (type=email)', async ({ page }) => {
+    const field = page.locator('#email');
+    const state = () => field.evaluate(el => ({
+        hostValid: el.matches(':valid'),
+        typeMismatch: el.faceUp.validity.typeMismatch,
+        message: el.faceUp.validity.valid ? '' : el.shadowRoot.querySelector('input').validationMessage,
+    }));
+    await control(page, 'email').fill('not-an-email');
+    const bad = await state();
+    expect(bad.hostValid).toBe(false);
+    expect(bad.typeMismatch).toBe(true);
+    expect(bad.message).not.toBe('');
+    await control(page, 'email').fill('ada@example.com');
+    expect((await state()).hostValid).toBe(true);
+});
+
+test('typing leaves the value attribute alone; it is the default a reset goes back to', async ({ page }) => {
+    const lastName = page.locator('#last-name');
+    await control(page, 'last-name').fill('Lovelace');
+    await expect(lastName).toHaveAttribute('value', 'Smith');
+    expect(await lastName.evaluate(el => el.defaultValue)).toBe('Smith');
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await expect(control(page, 'last-name')).toHaveValue('Smith');
+    expect(await lastName.evaluate(el => el.value)).toBe('Smith');
+});
+
+test('multiline switches which control face-up reads, including its validity', async ({ page }) => {
+    const el = page.locator('#first-name');
+    // required and empty: invalid through the <input>
+    expect(await el.evaluate(e => e.faceUp.validity.valueMissing)).toBe(true);
+    await el.evaluate(e => { e.multiline = true; });
+    await expect(el.locator('textarea')).toBeVisible();
+    await expect(el.locator('textarea')).toHaveAttribute('data-active', '');
+    await expect(el.locator('input')).not.toHaveAttribute('data-active', '');
+    // typing in the textarea reaches value, and clears valueMissing
+    await el.locator('textarea').fill('Ada');
+    expect(await el.evaluate(e => [e.value, e.faceUp.validity.valid])).toEqual(['Ada', true]);
+});

@@ -341,3 +341,65 @@ Two chats are in face-up's new `Chats` folder (`ceFeatures/el-maker/face-up/Chat
 **On your questions:**
 - **5 and 8** are one fix in face-up: the form callbacks set the *host's* properties (and let the merges flow back), and `value` stops being a source of truth, so the attribute stays the default value, as on native inputs.
 - **NativeControlFaceUp:** I'd work it into face-up, not add a second form feature to el-maker. What's generic goes in face-up for everyone. The native-control parts (synchronous `value` on `input`, re-dispatching `change`, validity mirroring) become one opt-in option, `control: "<selector>"`. Then `shared/NativeControlFaceUp.js` can be deleted.
+
+## Bruce's Response -- face-up changes completed
+
+The above changes have been implemented and the package updated.  Can you reduce the custom logic in this package in favor of the more generic functionality just imported?
+
+Please add your notes below and a summary of the remaining items that would still be usesful to fix before moving on to the next component.
+
+
+
+## Claude's Implementation Notes IV
+
+`tm-text-field` now uses the catalog face-up (el-maker 0.0.32), and **`shared/NativeControlFaceUp.js` is deleted.** Nothing is committed.
+
+### What changed
+
+| File | Change |
+|---|---|
+| [text-field/el-maker.mjs](../text-field/el-maker.mjs) → `el-maker.json` | `faceUp` has no `spawn`. Its `customData` adds `control: '.control[data-active]'`. Two new merges: one moves `data-active` between the `<input>` and the `<textarea>` when `multiline` changes, and one, placed last, calls `faceUp.revalidate()` when `type`, `required`, `disabled`, `formDisabled`, `readOnly` or `multiline` change. `revalidate` is added to `withMethods`. |
+| [text-field/root.html](../text-field/root.html) | The `<input>` starts with `data-active`, since it's the default, non-multiline case (see "Races" below) |
+| `shared/NativeControlFaceUp.js` | Deleted. face-up now does all five of its jobs |
+| [tests/text-field.spec.mjs](../tests/text-field.spec.mjs) | Three new tests (below) |
+| [tests/text-field-ssr.spec.mjs](../tests/text-field-ssr.spec.mjs) | The first validity check after hydration now waits for it to settle (see "Races") |
+
+The merge that ORs `disabled` with `formDisabled` stays; face-up now sets `host.formDisabled`.
+
+**What tree-mui still has of its own:** `shared/SyncRoundabout.js` (gap 4 is still open in roundabout), and the stand-in CSS on the SSR page. The `shared/` folder now holds only `SyncRoundabout.js`.
+
+### New tests
+
+1. **`type=email` validity reaches the form:** with `not-an-email`, the host is `:invalid` and `typeMismatch` is set, with the browser's message; a valid address clears it. This failed before (gap 7).
+2. **Typing leaves the `value` attribute alone,** `defaultValue` returns it, and a reset goes back to it.
+3. **`multiline` switches the control face-up reads:** `data-active` moves to the `<textarea>`, typing in it reaches `value`, and its validity (`required`) is what counts.
+
+**Results:** 22 tests, **264 of 264 passing** across three runs with `--repeat-each 4` (Chromium).
+
+### Races found, and fixed
+
+Running each test several times in parallel showed failures that a single run didn't:
+
+1. **Early typing was missed.** At first, `data-active` was only set by its merge. Under load that merge lands a little after the element is defined. Until then, face-up's `control` selector matched nothing, so typing didn't update `host.value` and `change` wasn't re-dispatched. That's why the reset test failed: the fill never reached `host.value`, so the reset set the same value again, nothing changed, and the input kept the typed text. **Fixed** by putting `data-active` on the `<input>` in `root.html`.
+2. **A required field is briefly valid after it's defined.** With `control`, face-up takes `valueMissing` from the inner control. The inner control only gets `required` from a merge, a moment after the element is defined, so for that moment the field counts as valid. The SSR test caught it, checking validity right after hydration. **Worked around** in the test with `expect.poll`. The real fix belongs in face-up (first item below).
+
+## Remaining items worth fixing before the next component
+
+In priority order, for `tm-select` and beyond:
+
+1. **face-up: keep its own `required` check when `control` is set** (race 2 above). If `host.required` and the value is empty, report `valueMissing` without waiting for the control. That closes the window right after definition, and after `required` changes at run time.
+2. **roundabout: apply `defaultPropVals` and attribute values synchronously** (gap 4, and the reason for `SyncRoundabout`). `assignGingerly` is already loaded at that point, so the `import().then()` isn't needed. Then `shared/SyncRoundabout.js` can go, and every component gets SSR handoffs that don't lose values.
+3. **assign-gingerly: find `onAssigned` through the prototype chain** (gap 3). Only `SyncRoundabout` needs the redeclaration now. With item 2 it disappears anyway, but every future penciled-in subclass would hit it.
+4. **imp-h / templ-maker: pass on `shadowrootdelegatesfocus`** (gap 9). `host.focus()` does nothing today. It matters more for Select, and would also let focus survive the SSR handoff.
+5. **tm-text-field: forward `pattern`, `minLength`, `maxLength`, `min`, `max`, `step`** (MUI's `slotProps.htmlInput`). Validity mirroring now reports them, but nothing passes them to the inner control. Each needs a forwarding merge and a place in the `revalidate` merge.
+6. **The SSR handoff on 3G:** the typed letters disappear for a few seconds before coming back (your earlier observation). Not investigated yet. Worth understanding before more components copy the pattern.
+
+Lower priority, from before:
+- **assign-gingerly paths:** a method in the middle of a path takes the next segment as its argument (gap 10).
+- **el-maker:** can't add a feature that isn't in the catalog (gap 11).
+- **soak-up:** doesn't bring focus over at the handoff.
+- **scratch-box:**
+  - its README's `data-for` claim is wrong;
+  - after a reset it submits nothing, because its boolean value has no `value` attribute;
+  - be-gone pins roundabout-lib 0.0.30, so scratch-box doesn't get roundabout's newer fixes.
+- **The TextField differences from MUI** listed in Implementation Notes I: defaults are reflected as attributes, `hiddenLabel`, `id` forwarding, `slotProps`, and dark-mode defaults.

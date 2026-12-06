@@ -1,9 +1,9 @@
 {
     "assignFeatures": {
         "faceUp": {
-            "spawn": "tree-mui/shared/NativeControlFaceUp.js",
             "customData": {
-                "integrateWithRoundabout": true
+                "integrateWithRoundabout": true,
+                "control": ".control[data-active]"
             }
         },
         "truthSourcer": {
@@ -62,7 +62,8 @@
                             "assignedElements",
                             "toggle",
                             "toggleAttribute",
-                            "focus"
+                            "focus",
+                            "revalidate"
                         ]
                     },
                     "compacts": {
@@ -240,6 +241,28 @@
                         },
                         {
                             "ifKeyIn": [
+                                "multiline"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.toggleAttribute =*": [
+                                    [
+                                        "data-active",
+                                        "!?.multiline"
+                                    ]
+                                ],
+                                "?.textareaEl?.toggleAttribute =*": [
+                                    [
+                                        "data-active",
+                                        "!!?.multiline"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
                                 "rows",
                                 "minRows",
                                 "maxRows"
@@ -305,6 +328,22 @@
                                         "!!?.fullWidth"
                                     ]
                                 ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "type",
+                                "required",
+                                "disabled",
+                                "formDisabled",
+                                "readOnly",
+                                "multiline"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.faceUp?.revalidate|": true
                             }
                         },
                         {
