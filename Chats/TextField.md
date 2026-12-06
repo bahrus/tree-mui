@@ -403,3 +403,29 @@ Lower priority, from before:
   - after a reset it submits nothing, because its boolean value has no `value` attribute;
   - be-gone pins roundabout-lib 0.0.30, so scratch-box doesn't get roundabout's newer fixes.
 - **The TextField differences from MUI** listed in Implementation Notes I: defaults are reflected as attributes, `hiddenLabel`, `id` forwarding, `slotProps`, and dark-mode defaults.
+
+## Bruce's response -- chat items
+
+> 1. **face-up: keep its own `required` check when `control` is set** (race 2 above)
+
+Please create a chat item for this in [face-up](../../../ceFeatures/el-maker/face-up/Chats/)
+
+> 2. **roundabout: apply `defaultPropVals` and attribute values synchronously**
+
+Please create a chat item in [roundabout](../../../roundabout/Chats/).
+
+> 3. **assign-gingerly: find `onAssigned` through the prototype chain** (gap 3).
+
+Please create a chat item in [assign-gingerly](../../../beGingerly/assign-gingerly/docs/Chats/)
+
+## Claude's Response IV
+
+The three chats are created. Each is a proposal only, and no code is changed:
+
+1. [face-up/Chats/RequiredBeforeControlSyncs.md](../../../ceFeatures/el-maker/face-up/Chats/RequiredBeforeControlSyncs.md): while face-up's `required` and the control's disagree, face-up decides `valueMissing`. All other flags still come from the control. It also seeds `required` from the host in the constructor.
+2. [roundabout/Chats/SyncInitialValues.md](../../../roundabout/Chats/SyncInitialValues.md): `RoundaboutFeature` applies `{ ...defaultPropVals, ...attribute values }` in one synchronous `assignGingerly` call. `roundaboutFeature.js` already imports `assignGingerly` statically, so the `import()` isn't needed. It's what `SyncRoundabout` does today.
+3. [assign-gingerly/docs/Chats/Features/CustomElementFeatures/InheritedOnAssigned.md](../../../beGingerly/assign-gingerly/docs/Chats/Features/CustomElementFeatures/InheritedOnAssigned.md): drop the `Object.hasOwn` check, so a subclass inherits its base's `onAssigned`. It asks whether there was a reason for the check.
+
+Once 1 and 2 land, tree-mui can drop the `expect.poll` workaround and `shared/SyncRoundabout.js`.
+
+
