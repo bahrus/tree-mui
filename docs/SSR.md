@@ -24,7 +24,6 @@ On the DevTools "3G" profile, the stand-ins were usable after 0.8 s, and `tm-tex
 | [be-gone](https://www.npmjs.com/package/be-gone) (`be-gone-when-missing`) | Removes the stand-ins' wrapper elements once they're empty |
 | [id-generation](https://www.npmjs.com/package/id-generation) (`-id`, via be-hive) | Gives each stand-in an id, so soak-up can find it (`#{{firstName}}`) |
 | One CSS rule | Keeps the real elements hidden until every stand-in is gone |
-| `SyncRoundabout` ([shared/SyncRoundabout.js](../shared/SyncRoundabout.js)) | Stops the component's defaults from overwriting what soak-up brought over (see step 5) |
 
 ## Step by step
 
@@ -121,19 +120,9 @@ After the stand-ins, in the same scope:
 
 ### 5. The component must not overwrite what soak-up brings over
 
-RoundaboutFeature applies `defaultPropVals`, and the values parsed from attributes, a moment *after* the element is defined. soak-up sets `value` and `label` *at* that moment, so they'd be overwritten (`label` back to `""`, `value` to `null`).
+soak-up sets `value` and `label` the moment the component is defined. The component's `defaultPropVals` and attribute values must already be applied by then, or they'd overwrite what the user typed (`label` back to `""`, `value` to `null`).
 
-Until roundabout applies them synchronously itself, point the component's roundabout feature at the package-local subclass, in its `el-maker.mjs`:
-
-```js
-roundabout: {
-    spawn: 'tree-mui/shared/SyncRoundabout.js',
-    customData: { raConfig },
-    withAttrs,
-},
-```
-
-A new component that skips this will seem to work, but come out of the handoff with defaults instead of what the user typed. The same problem would affect any framework that sets properties right after creating the element.
+roundabout-lib 0.0.40 and later apply them synchronously, while the element upgrades, so the component needs nothing special. With an older roundabout-lib, a component would seem to work, but come out of the handoff with defaults instead of what the user typed.
 
 ### 6. CSS
 
@@ -170,7 +159,6 @@ Also try it by hand with DevTools' network throttling set to 3G.
 - [ ] Default values repeated as attributes on the real elements.
 - [ ] `-id` on the last element of the scope; no `disabled` on the scope.
 - [ ] `imp-h` and the `precede` script on the first element only.
-- [ ] The component's roundabout feature uses `SyncRoundabout`.
 - [ ] The hiding rule, and stand-in styles that match the component's box.
 - [ ] A test with requests held back.
 

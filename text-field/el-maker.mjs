@@ -335,11 +335,9 @@ const features = {
             },
         },
         roundabout: {
-            // Package-local subclass ("penciled in"): applies defaults and
-            // attribute values synchronously, so values set right after the
-            // element is defined (soak-up during SSR hydration) aren't
-            // overwritten.  See shared/SyncRoundabout.js.
-            spawn: 'tree-mui/shared/SyncRoundabout.js',
+            // roundabout (0.0.40+) applies defaults and attribute values
+            // synchronously, so values set right after the element is defined
+            // (soak-up during SSR hydration) aren't overwritten.
             customData: {
                 raConfig,
             },

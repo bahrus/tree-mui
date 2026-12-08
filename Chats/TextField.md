@@ -428,4 +428,50 @@ The three chats are created. Each is a proposal only, and no code is changed:
 
 Once 1 and 2 land, tree-mui can drop the `expect.poll` workaround and `shared/SyncRoundabout.js`.
 
+## Bruce's Response - first three
+
+I went to all three packages and had Claude update them accordingly, and I just ran npm run update.
+
+Can you please confirm the changes are in and reduce redundancy as applicable?
+
+## Claude's Implementation Notes V
+
+**Status:** done and tested. Nothing is committed.
+
+### The changes are in
+
+| Package | Installed | Checked in `node_modules` |
+|---|---|---|
+| el-maker (face-up) | 0.0.33 | `FaceUp.js` seeds `required` from the host, and decides `valueMissing` while it and the control disagree |
+| assign-gingerly | 0.0.114 | `assignFeatures.js` no longer has the `Object.hasOwn` check on `onAssigned` |
+| roundabout-lib | 0.0.40 | `roundaboutFeature.js` applies starting values in `applyStartingValues`, synchronously |
+
+be-gone and soak-up still pull in their own older copies of roundabout-lib (0.0.30) and assign-gingerly. These don't affect `tm-text-field`, which uses the top-level copies through el-maker.
+
+### What I removed
+
+- **`shared/SyncRoundabout.js`**, and with it the `shared/` folder. The roundabout feature in [el-maker.mjs](../text-field/el-maker.mjs) no longer has a `spawn`, and `el-maker.json` was regenerated. tree-mui now has no custom feature code: every feature is the catalog's.
+- **The `expect.poll` in [text-field-ssr.spec.mjs](../tests/text-field-ssr.spec.mjs).** The validity check right after hydration is a plain check again.
+- **[docs/SSR.md](../docs/SSR.md):** `SyncRoundabout` is gone from "The pieces", step 5 and the checklist. Step 5 now says roundabout-lib 0.0.40 or later is needed, and nothing else.
+
+### Tests
+
+- **The full suite passed three times with `--repeat-each 4`:** 22 tests, 264 of 264.
+- **The SSR test passed alone with `--repeat-each 20`:** 40 of 40.
+
+Both of these failed without the fixes:
+
+- **The SSR handoff:** values set right after the element is defined are kept.
+- **A required field right after hydration:** the form is invalid immediately.
+
+### Still open, before the next component
+
+Items 1 to 3 are done. From the earlier list:
+
+4. **imp-h / templ-maker:** pass on `shadowrootdelegatesfocus`, so `host.focus()` works.
+5. **tm-text-field:** forward `pattern`, `minLength`, `maxLength`, `min`, `max` and `step`, each with a place in the `revalidate` merge.
+6. **The SSR handoff on 3G:** the typed letters disappear for a few seconds.
+
+The lower-priority items are unchanged. One of them can now be tested: with defaults applied synchronously, a `defaultPropVals` entry for a reflected attribute (gap 2) might no longer overwrite the author's attribute. I haven't tried it. `valIfNull` works, so there's no need to change it.
+
 
