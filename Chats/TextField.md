@@ -474,4 +474,24 @@ Items 1 to 3 are done. From the earlier list:
 
 The lower-priority items are unchanged. One of them can now be tested: with defaults applied synchronously, a `defaultPropVals` entry for a reflected attribute (gap 2) might no longer overwrite the author's attribute. I haven't tried it. `valIfNull` works, so there's no need to change it.
 
+## Bruce's Response -- imp-h and templ-maker
+
+Can you please add chats to [imp-h](../../../ssring/imp-h/Chats)  and [templ-maker](../../../ceFeatures/el-maker/templ-maker/Chats) (folders not yet created) to layout the changes proposed to pass on `shadowrootdelegatesfocus`, so `host.focus()` works.
+
+## Claude's Response V
+
+Both chats are created. Each is a proposal only, and no code is changed:
+
+- **[imp-h/Chats/ShadowRootOptions.md](../../../importing/imp-h/Chats/ShadowRootOptions.md):** read `shadowrootdelegatesfocus`, `shadowrootclonable` and `shadowrootserializable` from the `<template>` tag around `<?start>` in the imported file, and pass them to `attachShadow`. Also copy them onto the template imp-h stores in `<head>`.
+- **[templ-maker/Chats/ShadowRootOptions.md](../../../ceFeatures/el-maker/templ-maker/Chats/ShadowRootOptions.md):** in `onAssigned`, read the options from the seed's actual `ShadowRoot` (`delegatesFocus`, `clonable`, `serializable`), and pass them to `attachShadow` for every other instance.
+
+**The imp-h chat is in `importing/imp-h`, not `ssring/imp-h`.** tree-mui installs imp-h 0.0.6, which is `importing/imp-h` (the one with `precede`). `ssring/imp-h` is 0.0.5. That chat asks whether `ssring/imp-h` should be retired.
+
+The two changes are independent:
+
+- **templ-maker's alone** fixes pages whose first element is server-rendered declarative shadow DOM. Today only that first element gets `delegatesFocus`.
+- **imp-h's** is needed for the imp-h path the demos use.
+
+After both, tree-mui only has to add `shadowrootdelegatesfocus` to the `<template>` in `text-field/root.html`.
+
 
