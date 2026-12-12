@@ -24,13 +24,13 @@
   "dependencies": {
     "assign-gingerly": "0.0.114",
     "be-hive": "0.1.18",
-    "el-maker": "0.0.33",
-    "imp-h": "0.0.6",
+    "el-maker": "0.0.34",
+    "imp-h": "0.1.1",
     "mount-observer": "0.1.53",
     "roundabout-lib": "0.0.40"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "be-gone": "0.0.5",
     "nested-regex-groups": "0.0.8",
     "soak-up": "0.0.9",
