@@ -170,6 +170,31 @@ test('submit validates the form first, and the keyboard activates it', async ({ 
     await expect(form).toHaveAttribute('data-submits', '2');
 });
 
+test('controls named reset and requestSubmit don\'t stop the buttons (DOM clobbering)', async ({ page }) => {
+    const form = await addForm(page, 'f-clobber', `
+        <input name=reset value=r><input id=requestSubmit value=s>
+        <tm-button type=reset>Reset</tm-button><tm-button type=submit>Go</tm-button>`);
+    // They really do hide the form's methods.
+    expect(await form.evaluate(f => [f.reset instanceof HTMLInputElement, f.requestSubmit instanceof HTMLInputElement])).toEqual([true, true]);
+    await form.evaluate(f => f.addEventListener('reset', () => f.dataset.resets = 'yes'));
+    await form.locator('input[name=reset]').fill('changed');
+    await form.locator('tm-button[type=reset]').click();
+    await expect(form).toHaveAttribute('data-resets', 'yes');
+    await expect(form.locator('input[name=reset]')).toHaveValue('r');
+    await form.locator('tm-button[type=submit]').click();
+    await expect(form).toHaveAttribute('data-submits', '1');
+});
+
+test('a button\'s name and value stay out of the form data, even after a reset', async ({ page }) => {
+    const form = await addForm(page, 'f-valueless', `
+        <input name=q value=x><tm-button name=action value=save type=reset>Reset</tm-button>`);
+    const data = () => form.evaluate(f => [...new FormData(f).keys()]);
+    expect(await data()).toEqual(['q']);
+    await form.locator('tm-button').click();
+    await page.waitForTimeout(50);
+    expect(await data()).toEqual(['q']);
+});
+
 test('a button outside the form submits it through the form attribute', async ({ page }) => {
     await addForm(page, 'f-attr', `<input name=n>`, false);
     await page.evaluate(() => {

@@ -134,3 +134,33 @@ Both chats are created:
   - a `customData.valueless` option, so a button's `value` attribute never reaches the form data, even after a reset.
 
 Each chat ends with what changes in tree-mui once it's in.
+
+
+## Bruce's Response II
+
+The packages have been updated.  Please make use of the changes.
+
+## Claude's Implementation Notes II
+
+All three changes are now used in [button/el-maker.mjs](../button/el-maker.mjs) (assign-gingerly 0.0.115, el-maker 0.0.36). The 23 button tests pass, and the whole suite passed 270 of 270 (`--repeat-each 5`). Nothing is committed.
+
+### What changed
+
+- **`!` in a ` ?=` condition (gap 1):** the `isLink` workaround is gone, from `el-maker.mjs` and from `AllProps` in [types.d.ts](../button/types.d.ts). The content now moves with `'?.linkEl?.append ?=': ['?.href', …]` and `'?.buttonEl?.append ?=': ['!?.href', …]`, as first written.
+- **DOM clobbering (gap 3):** submit and reset now call `?.faceUp?.requestSubmit|` and `?.faceUp?.resetForm|` instead of the form's own methods. `withMethods` changes to match.
+- **Value-less controls (gap 4):** face-up gets `customData: { valueless: true, integrateWithRoundabout: true }`.
+  - The integration now supplies the reflected `disabled` attribute, so the button's own `disabled` `withAttrs` entry is gone.
+  - It also brings `name` (reflected and propagated) and `validation-message`. `name` has no effect on the form data. I haven't added either to `EndUserProps`.
+
+### New tests
+
+- **DOM clobbering:** a form with `<input name=reset>` and `<input id=requestSubmit>`. The test first checks that they really hide `form.reset` and `form.requestSubmit`, then that a `tm-button` with `type=reset` resets the form and one with `type=submit` submits it.
+- **Valueless:** `<tm-button name=action value=save type=reset>` stays out of the `FormData`, before and after the reset it triggers.
+
+### Closed
+
+Gaps 1, 3 and 4 in "Gaps found in the libraries and the platform". Gap 2 (a custom element can't be a form's submitter) is still open, waiting on the platform proposals you linked.
+
+### Next
+
+As before: ARIA forwarding, then IconButton.

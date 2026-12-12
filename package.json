@@ -23,12 +23,12 @@
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {
-    "assign-gingerly": "0.0.114",
+    "assign-gingerly": "0.0.115",
     "be-hive": "0.1.18",
-    "el-maker": "0.0.35",
+    "el-maker": "0.0.36",
     "imp-h": "0.1.1",
     "mount-observer": "0.1.53",
-    "roundabout-lib": "0.0.41"
+    "roundabout-lib": "0.0.42"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

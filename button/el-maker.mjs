@@ -30,7 +30,6 @@ const props = {
     loadingPosition: 'loadingPosition',
     formDisabled: 'formDisabled',
     inactive: 'inactive',
-    isLink: 'isLink',
     clone: 'clone',
     buttonEl: 'buttonEl',
     linkEl: 'linkEl',
@@ -82,20 +81,13 @@ const merges = [
         }
     },
     {
-        ifKeyIn: [props.href],
-        assign: {
-            '?.isLink': '!!?.href',
-        }
-    },
-    {
         // MUI renders an <a> when there's an href.  Slots can't be in both, so
-        // the content moves to whichever is shown.  (A ` ?=` condition doesn't
-        // take the `!` marker, so this compares isLink instead of '!?.href'.)
-        ifKeyIn: [props.isLink],
+        // the content moves to whichever is shown.
+        ifKeyIn: [props.href],
         ifAllOf: [props.contentEl],
         assign: {
-            '?.linkEl?.append ?=': [['?.isLink', true], '?.contentEl'],
-            '?.buttonEl?.append ?=': [['?.isLink', false], '?.contentEl'],
+            '?.linkEl?.append ?=': ['?.href', '?.contentEl'],
+            '?.buttonEl?.append ?=': ['!?.href', '?.contentEl'],
         }
     },
     {
@@ -154,8 +146,10 @@ const merges = [
         ifKeyIn: [props.activation],
         ifAllOf: [props.activation],
         assign: {
-            '?.faceUp?.form?.requestSubmit| ?=': [['?.type', 'submit'], true],
-            '?.faceUp?.form?.reset| ?=': [['?.type', 'reset'], true],
+            // face-up calls HTMLFormElement.prototype's methods, so a control
+            // named or with id `reset` or `requestSubmit` can't hide them.
+            '?.faceUp?.requestSubmit| ?=': [['?.type', 'submit'], true],
+            '?.faceUp?.resetForm| ?=': [['?.type', 'reset'], true],
         }
     },
     {
@@ -192,7 +186,7 @@ const raConfig = {
         logIfCollected: 'warn',
     },
     assignOptions: {
-        withMethods: ['querySelector', 'assignedElements', 'toggle', 'toggleAttribute', 'append', 'setProperty', 'requestSubmit', 'reset'],
+        withMethods: ['querySelector', 'assignedElements', 'toggle', 'toggleAttribute', 'append', 'setProperty', 'requestSubmit', 'resetForm'],
     },
     // These read the slot refs from the view model, not `?.target` from the
     // event (see text-field).  The pointer offsets are relative to the
@@ -250,8 +244,6 @@ const withAttrs = {
     [`_${props.color}`]: { mapsTo: props.color, sourceOfTruth: true, valIfNull: 'primary' },
     [props.size]: 'size',
     [`_${props.size}`]: { mapsTo: props.size, sourceOfTruth: true, valIfNull: 'medium' },
-    [props.disabled]: 'disabled',
-    [`_${props.disabled}`]: { mapsTo: props.disabled, instanceOf: 'Boolean', sourceOfTruth: true, valIfNull: false },
     [props.loading]: 'loading',
     [`_${props.loading}`]: { mapsTo: props.loading, instanceOf: 'Boolean', sourceOfTruth: true, valIfNull: false },
     [props.href]: 'href',
@@ -280,10 +272,15 @@ const withAttrs = {
 const features = {
     assignFeatures: {
         faceUp: {
-            // Only for form association: the form to submit or reset, and a
-            // disabled <fieldset> (host.formDisabled).  Not integrateWithRoundabout:
-            // a button has no value of its own to put in the form data.
-            customData: {},
+            // Form association: the form to submit or reset, and a disabled
+            // <fieldset> (host.formDisabled).  valueless: a button has no value
+            // of its own, so nothing goes in the form data, even after a reset.
+            // integrateWithRoundabout then adds only disabled (reflected),
+            // name and validationMessage.
+            customData: {
+                valueless: true,
+                integrateWithRoundabout: true,
+            },
         },
         truthSourcer: {
             customData: {

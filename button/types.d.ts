@@ -45,8 +45,6 @@ export interface AllProps extends EndUserProps {
     formDisabled: boolean;
     /** disabled, formDisabled or loading. */
     inactive: boolean;
-    /** Has an href, so the link is shown. */
-    isLink: boolean;
     clone: Element | DocumentFragment | ShadowRoot;
     buttonEl: HTMLButtonElement;
     linkEl: HTMLAnchorElement;

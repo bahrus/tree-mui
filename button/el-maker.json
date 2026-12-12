@@ -1,7 +1,10 @@
 {
     "assignFeatures": {
         "faceUp": {
-            "customData": {}
+            "customData": {
+                "valueless": true,
+                "integrateWithRoundabout": true
+            }
         },
         "truthSourcer": {
             "customData": {
@@ -50,7 +53,7 @@
                             "append",
                             "setProperty",
                             "requestSubmit",
-                            "reset"
+                            "resetForm"
                         ]
                     },
                     "compacts": {
@@ -127,30 +130,16 @@
                             "ifKeyIn": [
                                 "href"
                             ],
-                            "assign": {
-                                "?.isLink": "!!?.href"
-                            }
-                        },
-                        {
-                            "ifKeyIn": [
-                                "isLink"
-                            ],
                             "ifAllOf": [
                                 "contentEl"
                             ],
                             "assign": {
                                 "?.linkEl?.append ?=": [
-                                    [
-                                        "?.isLink",
-                                        true
-                                    ],
+                                    "?.href",
                                     "?.contentEl"
                                 ],
                                 "?.buttonEl?.append ?=": [
-                                    [
-                                        "?.isLink",
-                                        false
-                                    ],
+                                    "!?.href",
                                     "?.contentEl"
                                 ]
                             }
@@ -258,14 +247,14 @@
                                 "activation"
                             ],
                             "assign": {
-                                "?.faceUp?.form?.requestSubmit| ?=": [
+                                "?.faceUp?.requestSubmit| ?=": [
                                     [
                                         "?.type",
                                         "submit"
                                     ],
                                     true
                                 ],
-                                "?.faceUp?.form?.reset| ?=": [
+                                "?.faceUp?.resetForm| ?=": [
                                     [
                                         "?.type",
                                         "reset"
@@ -338,13 +327,6 @@
                     "mapsTo": "size",
                     "sourceOfTruth": true,
                     "valIfNull": "medium"
-                },
-                "disabled": "disabled",
-                "_disabled": {
-                    "mapsTo": "disabled",
-                    "instanceOf": "Boolean",
-                    "sourceOfTruth": true,
-                    "valIfNull": false
                 },
                 "loading": "loading",
                 "_loading": {
