@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-button demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+        .row + .row { margin-top: 16px; }
+        .themed {
+            --mui-palette-primary-main: #6a1b9a;
+            --mui-palette-primary-dark: #4a148c;
+            --mui-shape-borderRadius: 12px;
+        }
+        .dark-bar { background: #1976d2; color: #fff; padding: 8px 16px; display: flex; gap: 16px; align-items: center; }
+        form { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        fieldset { display: flex; gap: 16px; align-items: center; border: 1px solid rgba(0,0,0,.23); border-radius: 4px; }
+        output, .log { font-family: monospace; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <h1>tm-button</h1>
+
+    <h2>Basic button</h2>
+    <div class=row id=basic>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-button imp-h="tree-mui/button/root.html" id=text-basic>
+            <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+            Text
+        </tm-button>
+        <tm-button id=contained-basic variant=contained>Contained</tm-button>
+        <tm-button id=outlined-basic variant=outlined>Outlined</tm-button>
+    </div>
+
+    <h2>Text button</h2>
+    <div class=row id=text>
+        <tm-button>Primary</tm-button>
+        <tm-button disabled>Disabled</tm-button>
+        <tm-button href="#text-buttons">Link</tm-button>
+    </div>
+
+    <h2>Contained button</h2>
+    <div class=row id=contained>
+        <tm-button variant=contained>Contained</tm-button>
+        <tm-button variant=contained disabled>Disabled</tm-button>
+        <tm-button variant=contained href="#contained-buttons">Link</tm-button>
+        <tm-button variant=contained disable-elevation id=disable-elevation>Disable elevation</tm-button>
+    </div>
+
+    <h2>Outlined button</h2>
+    <div class=row id=outlined>
+        <tm-button variant=outlined>Primary</tm-button>
+        <tm-button variant=outlined disabled>Disabled</tm-button>
+        <tm-button variant=outlined href="#outlined-buttons">Link</tm-button>
+    </div>
+
+    <h2>Handling clicks</h2>
+    <div class=row id=clicks>
+        <tm-button id=click-me onclick="this.nextElementSibling.value = 'clicked ' + (++this.count || (this.count = 1))">Click me</tm-button>
+        <output></output>
+    </div>
+
+    <h2>Color</h2>
+    <div class=row id=color>
+        <tm-button color=secondary>Secondary</tm-button>
+        <tm-button variant=contained color=success>Success</tm-button>
+        <tm-button variant=outlined color=error>Error</tm-button>
+        <tm-button variant=contained color=info>Info</tm-button>
+        <tm-button variant=outlined color=warning>Warning</tm-button>
+    </div>
+    <div class="row dark-bar" id=color-inherit>
+        <tm-button color=inherit>Inherit</tm-button>
+        <tm-button color=inherit variant=outlined>Inherit</tm-button>
+        <tm-button color=inherit variant=contained>Inherit</tm-button>
+    </div>
+
+    <h2>Sizes</h2>
+    <div class=row id=sizes>
+        <tm-button size=small>Small</tm-button>
+        <tm-button size=medium>Medium</tm-button>
+        <tm-button size=large>Large</tm-button>
+    </div>
+    <div class=row id=sizes-outlined>
+        <tm-button variant=outlined size=small>Small</tm-button>
+        <tm-button variant=outlined size=medium>Medium</tm-button>
+        <tm-button variant=outlined size=large>Large</tm-button>
+    </div>
+    <div class=row id=sizes-contained>
+        <tm-button variant=contained size=small>Small</tm-button>
+        <tm-button variant=contained size=medium>Medium</tm-button>
+        <tm-button variant=contained size=large>Large</tm-button>
+    </div>
+
+    <h2>Buttons with icons and label</h2>
+    <div class=row id=icons>
+        <tm-button variant=outlined id=delete>
+            <svg slot=start-icon viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+            Delete
+        </tm-button>
+        <tm-button variant=contained id=send>
+            Send
+            <svg slot=end-icon viewBox="0 0 24 24" aria-hidden=true><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </tm-button>
+        <tm-button variant=contained size=small>
+            <svg slot=start-icon viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+            Small
+        </tm-button>
+        <tm-button variant=contained size=large>
+            Large
+            <svg slot=end-icon viewBox="0 0 24 24" aria-hidden=true><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </tm-button>
+    </div>
+
+    <h2>Loading</h2>
+    <div class=row id=loading>
+        <tm-button loading variant=outlined id=loading-center>Submit</tm-button>
+        <tm-button loading variant=outlined loading-position=start id=loading-start>
+            <svg slot=start-icon viewBox="0 0 24 24" aria-hidden=true><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3m3-10H5V5h10z"/></svg>
+            Save
+        </tm-button>
+        <tm-button loading variant=contained loading-position=end id=loading-end>
+            Send
+            <svg slot=end-icon viewBox="0 0 24 24" aria-hidden=true><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </tm-button>
+        <tm-button loading variant=outlined id=loading-custom>
+            <span slot=loading-indicator>Loading…</span>
+            Fetch data
+        </tm-button>
+        <tm-button variant=contained id=toggle-loading onclick="document.querySelectorAll('#loading tm-button').forEach(b => b.loading = !b.loading)">Toggle loading</tm-button>
+    </div>
+
+    <h2>Full width</h2>
+    <div id=full-width>
+        <tm-button variant=contained full-width>Full width</tm-button>
+    </div>
+
+    <h2>Forms</h2>
+    <form id=form onsubmit="event.preventDefault(); this.querySelector('.log').textContent = 'submitted ' + new FormData(this).get('q')" onreset="this.querySelector('.log').textContent = 'reset'">
+        <input name=q value="query" aria-label="Query">
+        <tm-button type=submit variant=contained id=submit-btn>Submit</tm-button>
+        <tm-button type=reset variant=outlined id=reset-btn>Reset</tm-button>
+        <tm-button id=plain-btn>Button</tm-button>
+        <span class=log aria-live=polite></span>
+    </form>
+    <form id=form2 onsubmit="event.preventDefault(); this.querySelector('.log').textContent = 'submitted'">
+        <fieldset disabled id=fieldset>
+            <legend>Disabled fieldset</legend>
+            <tm-button type=submit variant=contained id=fieldset-submit>Submit</tm-button>
+        </fieldset>
+        <span class=log aria-live=polite></span>
+    </form>
+
+    <h2>Theming</h2>
+    <div class="row themed" id=theming>
+        <tm-button variant=contained>Themed</tm-button>
+        <tm-button variant=outlined>Themed</tm-button>
+    </div>
+</body>
+</html>

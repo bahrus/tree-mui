@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-button</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-button>
+        <template shadowrootmode="open" shadowrootdelegatesfocus><?start><?start>
+            <style adopt>
+                /*
+                 * Colors follow MUI's CSS-variables theme names (CssVarsProvider), with
+                 * MUI's default light-theme values as fallbacks, as in tm-text-field.
+                 */
+                :host {
+                    --_main: var(--mui-palette-primary-main, #1976d2);
+                    --_dark: var(--mui-palette-primary-dark, #1565c0);
+                    --_contrast: var(--mui-palette-primary-contrastText, #fff);
+                    --_hover-opacity: var(--mui-palette-action-hoverOpacity, 0.04);
+                    --_disabled: var(--mui-palette-action-disabled, rgba(0, 0, 0, 0.26));
+                    --_disabled-bg: var(--mui-palette-action-disabledBackground, rgba(0, 0, 0, 0.12));
+                    --_radius: var(--mui-shape-borderRadius, 4px);
+                    --_font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    --_shadow-2: var(--mui-shadows-2, 0px 3px 1px -2px rgba(0,0,0,0.2), 0px 2px 2px 0px rgba(0,0,0,0.14), 0px 1px 5px 0px rgba(0,0,0,0.12));
+                    --_shadow-4: var(--mui-shadows-4, 0px 2px 4px -1px rgba(0,0,0,0.2), 0px 4px 5px 0px rgba(0,0,0,0.14), 0px 1px 10px 0px rgba(0,0,0,0.12));
+                    --_shadow-6: var(--mui-shadows-6, 0px 3px 5px -1px rgba(0,0,0,0.2), 0px 6px 10px 0px rgba(0,0,0,0.14), 0px 1px 18px 0px rgba(0,0,0,0.12));
+                    --_shadow-8: var(--mui-shadows-8, 0px 5px 5px -3px rgba(0,0,0,0.2), 0px 8px 10px 1px rgba(0,0,0,0.14), 0px 3px 14px 2px rgba(0,0,0,0.12));
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+                    display: inline-flex;
+                    vertical-align: middle;
+                    font-family: var(--_font-family);
+                }
+                :host([hidden]) { display: none; }
+                :host([full-width]) { display: flex; width: 100%; }
+
+                :host([color=secondary]) {
+                    --_main: var(--mui-palette-secondary-main, #9c27b0);
+                    --_dark: var(--mui-palette-secondary-dark, #7b1fa2);
+                    --_contrast: var(--mui-palette-secondary-contrastText, #fff);
+                }
+                :host([color=error]) {
+                    --_main: var(--mui-palette-error-main, #d32f2f);
+                    --_dark: var(--mui-palette-error-dark, #c62828);
+                    --_contrast: var(--mui-palette-error-contrastText, #fff);
+                }
+                :host([color=info]) {
+                    --_main: var(--mui-palette-info-main, #0288d1);
+                    --_dark: var(--mui-palette-info-dark, #01579b);
+                    --_contrast: var(--mui-palette-info-contrastText, #fff);
+                }
+                :host([color=success]) {
+                    --_main: var(--mui-palette-success-main, #2e7d32);
+                    --_dark: var(--mui-palette-success-dark, #1b5e20);
+                    --_contrast: var(--mui-palette-success-contrastText, #fff);
+                }
+                :host([color=warning]) {
+                    --_main: var(--mui-palette-warning-main, #ed6c02);
+                    --_dark: var(--mui-palette-warning-dark, #e65100);
+                    --_contrast: var(--mui-palette-warning-contrastText, #fff);
+                }
+
+                /* ---------- ButtonBase ---------- */
+                .root {
+                    display: inline-flex;
+                    flex: 1;
+                    align-items: center;
+                    justify-content: center;
+                    position: relative;
+                    box-sizing: border-box;
+                    -webkit-tap-highlight-color: transparent;
+                    background-color: transparent;
+                    outline: 0;
+                    border: 0;
+                    margin: 0;
+                    cursor: pointer;
+                    user-select: none;
+                    vertical-align: middle;
+                    text-decoration: none;
+
+                    /* ---------- Button (text, the default variant) ---------- */
+                    font-family: inherit;
+                    font-weight: 500;
+                    font-size: 0.875rem;
+                    line-height: 1.75;
+                    letter-spacing: 0.02857em;
+                    text-transform: uppercase;
+                    min-width: 64px;
+                    padding: 6px 8px;
+                    border-radius: var(--_radius);
+                    color: var(--_main);
+                    transition:
+                        background-color 250ms var(--_ease) 0ms,
+                        box-shadow 250ms var(--_ease) 0ms,
+                        border-color 250ms var(--_ease) 0ms,
+                        color 250ms var(--_ease) 0ms;
+                }
+                /* Only one of them is shown: the link when there's an href. */
+                :host([href]) button.root,
+                :host(:not([href])) a.root { display: none; }
+                /* The ripple is placed from the pointer's offset in the button itself. */
+                .root * { pointer-events: none; }
+                ::slotted(*) { pointer-events: none; }
+                .content { display: contents; }
+                .root:hover {
+                    background-color: rgb(from var(--_main) r g b / var(--_hover-opacity));
+                }
+
+                /* ---------- outlined ---------- */
+                :host([variant=outlined]) .root {
+                    padding: 5px 15px;
+                    border: 1px solid rgb(from var(--_main) r g b / 0.5);
+                }
+                :host([variant=outlined]) .root:hover { border-color: var(--_main); }
+
+                /* ---------- contained ---------- */
+                :host([variant=contained]) .root {
+                    padding: 6px 16px;
+                    color: var(--_contrast);
+                    background-color: var(--_main);
+                    box-shadow: var(--_shadow-2);
+                }
+                :host([variant=contained]) .root:hover {
+                    background-color: var(--_dark);
+                    box-shadow: var(--_shadow-4);
+                }
+                :host([variant=contained]) .root:focus-visible { box-shadow: var(--_shadow-6); }
+                :host([variant=contained]) .root:active { box-shadow: var(--_shadow-8); }
+                :host([variant=contained][disable-elevation]) .root { box-shadow: none; }
+
+                /* ---------- color=inherit ---------- */
+                :host([color=inherit]) .root { color: inherit; }
+                :host([color=inherit]) .root:hover {
+                    background-color: rgba(var(--mui-palette-text-primaryChannel, 0 0 0) / var(--_hover-opacity));
+                }
+                :host([color=inherit][variant=outlined]) .root,
+                :host([color=inherit][variant=outlined]) .root:hover { border-color: currentColor; }
+                :host([color=inherit][variant=contained]) .root {
+                    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    background-color: var(--mui-palette-Button-inheritContainedBg, #e0e0e0);
+                }
+                :host([color=inherit][variant=contained]) .root:hover {
+                    background-color: var(--mui-palette-Button-inheritContainedHoverBg, #f5f5f5);
+                }
+
+                /* ---------- sizes ---------- */
+                :host([size=small]) .root { font-size: 0.8125rem; padding: 4px 5px; }
+                :host([size=small][variant=outlined]) .root { padding: 3px 9px; }
+                :host([size=small][variant=contained]) .root { padding: 4px 10px; }
+                :host([size=large]) .root { font-size: 0.9375rem; padding: 8px 11px; }
+                :host([size=large][variant=outlined]) .root { padding: 7px 21px; }
+                :host([size=large][variant=contained]) .root { padding: 8px 22px; }
+
+                /* ---------- disabled (and loading, which disables it, as in MUI) ---------- */
+                :host(:disabled) .root,
+                :host([loading]) .root {
+                    color: var(--_disabled);
+                    cursor: default;
+                    pointer-events: none;
+                }
+                :host(:disabled[variant=outlined]) .root,
+                :host([loading][variant=outlined]) .root { border-color: var(--_disabled-bg); }
+                :host(:disabled[variant=contained]) .root,
+                :host([loading][variant=contained]) .root {
+                    background-color: var(--_disabled-bg);
+                    box-shadow: none;
+                }
+
+                /* ---------- startIcon, endIcon ---------- */
+                .icon { display: none; }
+                .content.has-start .icon.start,
+                .content.has-end .icon.end { display: inline-flex; }
+                .icon.start { margin-right: 8px; margin-left: -4px; }
+                .icon.end { margin-left: 8px; margin-right: -4px; }
+                :host([size=small]) .icon.start { margin-left: -2px; }
+                :host([size=small]) .icon.end { margin-right: -2px; }
+                .icon ::slotted(*) { font-size: 20px; }
+                :host([size=small]) .icon ::slotted(*) { font-size: 18px; }
+                :host([size=large]) .icon ::slotted(*) { font-size: 22px; }
+                .icon ::slotted(svg) { width: 1em; height: 1em; fill: currentColor; flex-shrink: 0; }
+
+                /* ---------- loading ---------- */
+                .loading-indicator {
+                    display: none;
+                    position: absolute;
+                    visibility: visible;
+                    color: var(--_disabled);
+                }
+                :host([loading]) .loading-indicator { display: flex; }
+                /* center (the default): hide the label and icons, spinner in the middle */
+                :host([loading]:not([loading-position=start]):not([loading-position=end])) .root { color: transparent; }
+                :host([loading]:not([loading-position=start]):not([loading-position=end])) .loading-indicator {
+                    left: 50%;
+                    transform: translate(-50%);
+                }
+                /* start / end: the spinner takes the icon's place */
+                :host([loading][loading-position=start]) .loading-indicator { left: 14px; }
+                :host([loading][loading-position=end]) .loading-indicator { right: 14px; }
+                :host([loading][loading-position=start][size=small]) .loading-indicator { left: 10px; }
+                :host([loading][loading-position=end][size=small]) .loading-indicator { right: 10px; }
+                :host([loading][loading-position=start]:not([variant=outlined]):not([variant=contained])) .loading-indicator { left: 6px; }
+                :host([loading][loading-position=end]:not([variant=outlined]):not([variant=contained])) .loading-indicator { right: 6px; }
+                :host([loading][loading-position=start]) .icon.start,
+                :host([loading][loading-position=end]) .icon.end { display: inline-flex; }
+                :host([loading][loading-position=start]) .icon.start ::slotted(*),
+                :host([loading][loading-position=end]) .icon.end ::slotted(*) { opacity: 0; }
+                /* keeps the room for the spinner when there's no icon */
+                .placeholder { display: none; width: 1em; height: 1em; }
+                :host([loading][loading-position=start]) .content:not(.has-start) .icon.start .placeholder,
+                :host([loading][loading-position=end]) .content:not(.has-end) .icon.end .placeholder { display: inline-block; }
+
+                /* CircularProgress, indeterminate, size 16 */
+                .spinner {
+                    display: inline-block;
+                    width: 16px;
+                    height: 16px;
+                    animation: tm-spin 1.4s linear infinite;
+                }
+                .spinner circle {
+                    stroke: currentColor;
+                    stroke-dasharray: 80px, 200px;
+                    stroke-dashoffset: 0;
+                    animation: tm-dash 1.4s ease-in-out infinite;
+                }
+                @keyframes tm-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                @keyframes tm-dash {
+                    0% { stroke-dasharray: 1px, 200px; stroke-dashoffset: 0; }
+                    50% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -15px; }
+                    100% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -126px; }
+                }
+
+                /* ---------- TouchRipple ---------- */
+                .ripple-root {
+                    position: absolute;
+                    inset: 0;
+                    z-index: 0;
+                    overflow: hidden;
+                    border-radius: inherit;
+                    pointer-events: none;
+                    /* so the ripple can size itself from the button's box */
+                    container-type: size;
+                }
+                :host([disable-ripple]) .ripple-root { display: none; }
+                .ripple, .focus-ripple {
+                    position: absolute;
+                    aspect-ratio: 1;
+                    translate: -50% -50%;
+                    border-radius: 50%;
+                }
+                /*
+                 * From where the pointer went down (--_x / --_y, set by a merge), or the
+                 * middle for the keyboard (Space).  Big enough to reach the far corner.
+                 */
+                .ripple {
+                    --_rx: calc(var(--_x) * 1px);
+                    --_ry: calc(var(--_y) * 1px);
+                    --_px: var(--_rx, 50cqw);
+                    --_py: var(--_ry, 50cqh);
+                    left: var(--_px);
+                    top: var(--_py);
+                    width: hypot(
+                        calc(2 * max(var(--_px), 100cqw - var(--_px)) + 2px),
+                        calc(2 * max(var(--_py), 100cqh - var(--_py)) + 2px));
+                    background-color: currentColor;
+                    opacity: 0;
+                    transition: opacity 550ms var(--_ease);
+                }
+                .root:active .ripple {
+                    opacity: 0.3;
+                    transition: none;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                @keyframes tm-ripple-enter {
+                    from { scale: 0; opacity: 0.1; }
+                    to { scale: 1; opacity: 0.3; }
+                }
+                /* Keyboard focus: a pulsating ripple in the middle (MUI focusRipple). */
+                .focus-ripple {
+                    display: none;
+                    left: 50cqw;
+                    top: 50cqh;
+                    width: calc(hypot(100cqw, 100cqw, 100cqh) / 1.7320508);
+                    opacity: 0.3;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                .focus-ripple::before {
+                    content: "";
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    border-radius: 50%;
+                    background-color: currentColor;
+                    animation: tm-pulsate 2500ms var(--_ease) 200ms infinite;
+                }
+                .root:focus-visible .focus-ripple { display: block; }
+                :host([disable-focus-ripple]) .focus-ripple { display: none; }
+                @keyframes tm-pulsate {
+                    0% { scale: 1; }
+                    50% { scale: 0.92; }
+                    100% { scale: 1; }
+                }
+            </style>
+            <button class=root part=root type=button>
+                <span class=content>
+                    <span class="icon start" part=start-icon><slot name=start-icon></slot><span class=placeholder></span></span>
+                    <slot></slot>
+                    <span class="icon end" part=end-icon><slot name=end-icon></slot><span class=placeholder></span></span>
+                    <span class=loading-indicator part=loading-indicator>
+                        <slot name=loading-indicator>
+                            <svg class=spinner viewBox="22 22 44 44" role=progressbar aria-label="Loading"><circle cx=44 cy=44 r=20.2 fill=none stroke-width=3.6></circle></svg>
+                        </slot>
+                    </span>
+                    <span class=ripple-root part=ripple><span class=ripple></span><span class=focus-ripple></span></span>
+                </span>
+            </button>
+            <a class=root part=root></a>
+        <?end><?end></template>
+    </tm-button>
+</body>
+</html>

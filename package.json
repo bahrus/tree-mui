@@ -19,6 +19,7 @@
     "test": "playwright test",
     "update": "ncu -u && npm install",
     "build-text-field": "node text-field/el-maker.mjs",
+    "build-button": "node button/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {
