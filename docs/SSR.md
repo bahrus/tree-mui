@@ -165,6 +165,13 @@ Also try it by hand with DevTools' network throttling set to 3G.
 ## Known limitations
 
 - **Focus is lost at the handoff.** If the user is typing in a stand-in when the component is defined, focus drops to `<body>`, because soak-up removes the focused input. The text carries over. A fix would belong in soak-up (refocus the element that absorbed the focused source), plus a way for the component to pass focus to its inner input.
-- **Typed text briefly disappears at the handoff.** On 3G, there's a stretch of a few seconds where the typed letters vanish and can't be edited, before reappearing in the real field. Not investigated yet.
+- **On a slow network, the real fields can show empty for a moment after the handoff.** roundabout loads `assign-gingerly/assignFrom.js` (and its imports) only when the first merge runs, after the component is defined. Until then the real fields have no label and an empty input, and anything typed there replaces what was typed in the stand-in. On 3G that took about 2 seconds. Until roundabout preloads it, import it in the page, next to `el-maker/def.js`, as the text-field SSR demo does:
+
+  ```html
+  <script type=module>
+      import 'el-maker/def.js';
+      import 'assign-gingerly/assignFrom.js';
+  </script>
+  ```
 - **Empty fields submit `""`** after the handoff, as a native input would. The non-SSR page leaves an untouched field without a `value` attribute out of the form data.
 - **A web font arriving late** moves the whole page, stand-ins included. It has nothing to do with the handoff. Preloading the font, or a fallback font with matching metrics, would mostly remove it.

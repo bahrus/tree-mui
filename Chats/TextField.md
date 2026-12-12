@@ -682,3 +682,88 @@ The new tests create their fields inside the test, each in its own `<form>`:
 ### Still open
 
 From the earlier list, only item 6 is left: on 3G, the typed letters disappear for a few seconds at the SSR handoff. The lower-priority items are unchanged. With `delegatesFocus` in, soak-up's focus handoff could now be done.
+
+## Bruce's Response -- Observations at 3g
+
+I've confirmed, with the ?highlight enabled, that if I type while the background color is off-white, there are a few seconds when I see a text box with no material design label, white background.  If I type in that white text box, the original letters I typed in native mode get lost.
+
+Vaguely, I think maybe the few seconds is due to rendering the HTML from the include, before the hydration has finished.  Is there anyway to verify this?  Can you think of a way of solving this?  I'm okay with disabling the input element during the hydration.
+## Claude's Response VII
+
+**Short version:** your hypothesis was close. The cause isn't the imported HTML rendering early. It's the component being defined about 2 seconds before it can run its merges. I measured it, found what it waits for, and closed the gap in the demo with a one-line interim fix. The real fix is a small roundabout change. Disabling the input isn't needed.
+
+### How I verified it
+
+I used a Playwright script with DevTools' 3G profile (300 ms latency, about 700 kb/s down):
+
+- **Typing:** it types "Gra" into the first stand-in as soon as it appears.
+- **Sampling:** every 50 ms it records what's on screen: the stand-ins, whether `tm-text-field` is defined, and for each real field its visibility, shadow DOM, styles, label text, inner input value and `host.value`.
+- **Network:** it also records each module's load times from the browser's resource timings.
+
+The script is kept at C:\Users\ander\AppData\Local\Temp\claude\1c93311011f53eaa\9e2d0e63-5df7-4236-899e-3e475c823cf6\scratchpad\probe3g.spec.mjs. It isn't in `tests/`, since it takes about 15 seconds.
+
+### What it showed
+
+| Time | State |
+|---|---|
+| 0.5 s | Stand-ins shown (tinted with `?highlight`). "Gra" typed. |
+| 6.0 s | `root.html` has arrived. The first `tm-text-field` has its shadow DOM, but **is still hidden** by the `fieldset:has(.stand-in)` rule. |
+| 10.5 s | `tm-text-field` is defined. soak-up absorbs the stand-ins, so they're removed and the real fields are shown. `host.value` is "Gra" and `host.label` is "First name". **But the inner `<input>` is empty and the label text is blank.** |
+| 10.5–12.4 s | **The gap.** This is your white box with no label: the styles are there, but nothing has been copied into the shadow DOM yet. Typing in it sets `host.value` to the new letters, replacing "Gra". |
+| 12.4 s | The merges run. Label, helper text and input value appear. |
+
+So the imported HTML isn't the problem: it's hidden until the handoff, as intended. The gap is after the definition.
+
+### Why the merges are late
+
+The element is defined only after roundabout's `makeRoundaboutReady` has finished. I checked that roundabout was ready at that moment, so that part works. `makeRoundaboutReady` preloads roundabout's own processors (`merges.js`, `compacts.js`, …). But the **first merge** then does:
+
+```js
+const { assignFrom } = await import('assign-gingerly/assignFrom.js');
+```
+
+`assignFrom.js` isn't loaded yet, and it has two more levels of imports of its own (`resolveIdRef`, `inferredAssignments`, `snippets`, `syncOps/registry`, then `microJoin`, then `inferencer` and `treeSpec`). On 3G, that chain is three round trips after the definition: `assignFrom.js` loaded from 10.83 to 11.55 s, and its imports until 12.70 s.
+
+### The interim fix, done
+
+[demo/text-field-ssr.html](../demo/text-field-ssr.html) now also imports `assign-gingerly/assignFrom.js` next to `el-maker/def.js`, with a comment. It loads in parallel, long before the element is defined. The same script, run three times:
+
+- **The gap is gone.** The page goes straight from the stand-ins to filled real fields: label "First name", and "Gra" in the input, within 20 ms of the definition.
+- **Typing never lands in an empty field.**
+
+The full suite still passes. [docs/SSR.md](../docs/SSR.md)'s "Known limitations" now explains the cause and shows this import.
+
+**It's a race, though, not a guarantee.** It works because `assignFrom` has about 10 seconds to load while the rest arrives. A page that defines the element sooner could still see the gap.
+
+### The real fix: roundabout preloads `assignFrom`
+
+In `makeRoundaboutReady`, add `assign-gingerly/assignFrom.js` to the imports it awaits when the config has `merges` or `compacts` (both call `assignFrom`). That's one line next to the existing processor imports.
+
+- **What it gives:** the element is then only defined once everything its first merge needs is loaded, on any page and any network. Pages need no extra import, and the demo's import can go.
+- **It helps outside SSR too:** any el-maker component on a slow network currently renders its shadow DOM without its text for that time after it's defined.
+- **A test for it,** in roundabout or tree-mui: hold back `assignFrom.js` with `page.route` for 2 seconds, and check that when `whenDefined` resolves, the first merge's result is already there. The page-level import fails this test, which shows why roundabout should do it.
+
+### Other options I considered
+
+- **Disabling the input during hydration:** not needed with the fix. It would also still show an empty field with no label for those 2 seconds.
+- **soak-up waiting for a "ready" signal** before it removes the stand-ins: a good safety net if other late loads turn up, but it needs a convention for "ready". With the roundabout fix, defined means ready.
+
+### Separate, and bigger: the 10 seconds
+
+On 3G, the element takes about 10.5 s to be defined. That's a chain of about 90 small modules, many loaded one after another because each one's imports are only found once it arrives. The stand-ins make this usable, but `<link rel=modulepreload>` hints for the deepest chains, or a bundle for production, would cut it a lot. That's a topic of its own. I'd raise it once more components exist.
+
+### Next
+
+Shall I create a chat in roundabout for preloading `assignFrom`?
+
+## Bruce's Response -- preloading assignFrom
+
+I confirmed the fix.  Please create the chat in [roundabout](../../../roundabout/Chats/).
+## Claude's Response VIII
+
+I created [roundabout/Chats/PreloadAssignFrom.md](../../../roundabout/Chats/PreloadAssignFrom.md). It proposes:
+
+- `makeRoundaboutReady` preloads `assign-gingerly/assignFrom.js` when the config has merges or assign compacts. It also preloads `assignGingerly.js` when the config has compacts, actions, handlers or infractions, because those processors load it lazily too.
+- A test that holds back `assignFrom.js` with `page.route` and checks that the merge's result is already there when `whenDefined` resolves.
+
+Once that's released, I'll remove the interim import from `demo/text-field-ssr.html`, update `docs/SSR.md`, and rerun the 3G probe.

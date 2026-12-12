@@ -12,6 +12,12 @@
         import 'be-hive/be-hive.js';
         import 'imp-h/imp-h.js';
         import 'el-maker/def.js';
+        // Interim: roundabout loads assignFrom (and its imports) only when the
+        // first merge runs, after the element is defined.  On a slow network,
+        // the real fields then showed empty for a couple of seconds after the
+        // stand-ins were removed.  Loading it here, in parallel, closes that gap.
+        // Remove once roundabout preloads it before the element is defined.
+        import 'assign-gingerly/assignFrom.js';
     </script>
     <script>
         // Debugging aid: open the page with ?highlight to tint the stand-ins,

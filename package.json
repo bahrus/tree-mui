@@ -27,7 +27,7 @@
     "el-maker": "0.0.34",
     "imp-h": "0.1.1",
     "mount-observer": "0.1.53",
-    "roundabout-lib": "0.0.40"
+    "roundabout-lib": "0.0.41"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
