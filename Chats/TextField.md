@@ -767,3 +767,31 @@ I created [roundabout/Chats/PreloadAssignFrom.md](../../../roundabout/Chats/Prel
 - A test that holds back `assignFrom.js` with `page.route` and checks that the merge's result is already there when `whenDefined` resolves.
 
 Once that's released, I'll remove the interim import from `demo/text-field-ssr.html`, update `docs/SSR.md`, and rerun the 3G probe.
+
+## Bruce's Response -- updated
+
+Packages updated.  Please remove the interim import, update docs/SSR.md and rerun the 36 probe.
+## Claude's Implementation Notes VIII
+
+**Installed:** roundabout-lib 0.0.41 and el-maker 0.0.35. `makeRoundaboutReady` now preloads `assignFrom.js` and `assignGingerly.js`. be-gone and soak-up still nest roundabout-lib 0.0.30, which doesn't matter here.
+
+**Changes:**
+
+- `demo/text-field-ssr.html`: removed the interim `import 'assign-gingerly/assignFrom.js'` and its comment.
+- `docs/SSR.md`:
+  - Removed the "slow network" bullet from Known limitations.
+  - Step 5 now also says the component must be able to render as soon as it's defined, because soak-up removes the stand-ins at that moment. It says roundabout-lib 0.0.41+ does this.
+
+**3G probe, three runs, without the page-level import:**
+
+| | Before (0.0.40, no import) | Now (0.0.41) |
+|---|---|---|
+| Defined | ~10.5 s | ~12.2–12.4 s |
+| Label and "Gra" in the real field | ~12.4 s | within 40 ms of definition |
+| Empty, unlabelled real field shown | ~1.9 s | never: stand-ins, then filled fields |
+
+Definition now waits for assign-gingerly instead of the first render, so the time until the user sees finished fields is about the same. The difference is that nothing empty is shown in between, and typing never lands in an unfilled field.
+
+**Tests:** 62/62 (`--repeat-each 2`).
+
+The roughly 12 seconds is still the chain of about 90 modules loading largely one after another, the separate topic from Response VII.
