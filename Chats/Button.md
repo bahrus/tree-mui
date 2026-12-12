@@ -95,3 +95,42 @@ face-up is used without `integrateWithRoundabout`. A button has no value of its 
 1. Decide on the default `type` (item 1 of "Decisions to confirm").
 2. Chats for gap 1 (assign-gingerly) and gaps 3–4 (face-up), if you agree.
 3. ARIA forwarding, then IconButton, which reuses this template and ripple, with `centerRipple`.
+
+
+## Bruce's Response I
+
+> 1. Decide on the default `type` (item 1 of "Decisions to confirm").
+
+Using button, consistent with MUI, seems correct.
+
+> 2. **`href` moves the content between the `<button>` and the `<a>`.**
+
+Ok
+
+> 1. **assign-gingerly: a ` ?=` condition ignores the `!` and `!!` markers.**
+
+Can you please create a [chat](../../../beGingerly/assign-gingerly/docs/Chats/) item for this?
+
+> 2. **A form-associated custom element can't be a form's submitter.**
+
+Noted.  I believe the standards bodies are [looking](https://github.com/MicrosoftEdge/MSEdgeExplainers/issues/1353) [into](https://github.com/WICG/webcomponents/issues/814) [this](https://github.com/MicrosoftEdge/MSEdgeExplainers/blob/main/PlatformProvidedBehaviors/explainer.md).  I'll start monitoring more closely for progress on this front.
+
+Can you also create a [chat item](../../../ceFeatures/el-maker/face-up/Chats/) for:
+
+> 3. **DOM clobbering:** 
+
+and 
+
+> 4. **face-up assumes a value.**
+
+if that makes sense?
+## Claude's Response II
+
+Both chats are created:
+
+- **[assign-gingerly: MarkersAndRootRefsInTernary.md](../../../beGingerly/assign-gingerly/docs/Chats/AssignFrom/Commands/Ternary/MarkersAndRootRefsInTernary.md)**, for gap 1. While measuring it, I found that ` ?=` doesn't resolve `$0` either, as a condition or a result. The cause is that the ternary uses its own value resolver instead of the one every other RHS uses. The proposal is to share that resolver, so `!`, `!!`, `$0`, `$root`, `$parent` and protocols work in every position.
+- **[face-up: ButtonLikeControls.md](../../../ceFeatures/el-maker/face-up/Chats/ButtonLikeControls.md)**, for gaps 3 and 4 together:
+  - `faceUp.requestSubmit()` and `faceUp.resetForm()`, which call the `HTMLFormElement.prototype` methods, so a control named `reset` can't shadow them;
+  - a `customData.valueless` option, so a button's `value` attribute never reaches the form data, even after a reset.
+
+Each chat ends with what changes in tree-mui once it's in.
