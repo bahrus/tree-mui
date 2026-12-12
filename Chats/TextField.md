@@ -494,4 +494,191 @@ The two changes are independent:
 
 After both, tree-mui only has to add `shadowrootdelegatesfocus` to the `<template>` in `text-field/root.html`.
 
+## Bruce's Response -- forward `pattern`, `minLength`, `maxLength`, `min`, `max` and `step`
 
+I've updated this package with the changes made to imp-h and templ-maker.  I think at least one supporting change was already made in this package, but if any other supporting changes are needed please do so.
+
+In addition, let's please move on to:
+
+>  5. **tm-text-field:** forward `pattern`, `minLength`, `maxLength`, `min`, `max` and `step`, each with a place in the `revalidate` merge.
+
+How do you propose doing that?  Does that require changes to any supporting packages?
+
+## Claude's Response VI
+
+### Part 1: `delegatesFocus`, applied and tested
+
+**The packages:** imp-h 0.1.1 and el-maker 0.0.34 (templ-maker) are installed and do what the chats proposed. The supporting change you mentioned is in: `text-field/root.html` has `<template shadowrootmode="open" shadowrootdelegatesfocus>`.
+
+Measured in Chromium, on both demo pages:
+
+- **All 36 instances on text-field.html** have `shadowRoot.delegatesFocus === true`, not only the first. So do the 3 on text-field-ssr.html.
+- **`host.focus()` focuses the shown control:** the `<input>`, or the `<textarea>` when `multiline`.
+- **A button slotted into the start adornment doesn't take focus,** although it comes first on screen. Slotted content isn't in the shadow tree.
+
+**Other changes I made here:**
+
+- **The two `autoFocus` merges are now one,** which calls `?.focus` on the host. The browser picks the shown control, so the `multiline` / not-`multiline` split isn't needed any more.
+- **Three tests added to `tests/text-field.spec.mjs`:**
+  - autofocus on a `multiline` field focuses the `<textarea>`. This wasn't tested before, and checks the merged rule.
+  - `host.focus()` focuses the shown control, and not a slotted adornment button.
+  - every instance delegates focus.
+- **`el-maker.json` regenerated.**
+
+The CSS keys off `.control:focus`, not `:host(:focus)`, so no styling changed.
+
+**Results:** 25 tests, 300 of 300 over three runs of `--repeat-each 4`.
+
+**One thing to know:** `npm run update` brought in a newer Playwright, whose browser wasn't installed, so the first run failed at launch. I ran `npx playwright install chromium`. Other repos on that Playwright will need the same.
+
+**Now possible, not done:** soak-up could hand focus over at the SSR handoff, by calling `focus()` on the element that absorbed the focused stand-in. That's a soak-up change, on the lower-priority list.
+
+### Part 2: forwarding `pattern`, `minLength`, `maxLength`, `min`, `max` and `step`
+
+**No supporting package needs to change.** It's config in `text-field/el-maker.mjs` and `types.d.ts`, using assign-gingerly's ` :=` attribute operator.
+
+#### Why ` :=` and not property assignment
+
+These constraints are off by default, and must be removable again. Assigning a missing value to the native property doesn't remove anything. Measured:
+
+| Assignment | Result |
+|---|---|
+| `input.maxLength = null` | `maxlength="0"`: **every** non-empty value is too long |
+| `input.pattern = null` | `pattern="null"`: only the text "null" matches |
+
+So `toBothControls` (which assigns properties) can't be used for them. The ` :=` operator sets the attribute, and **removes** it for `null`, `undefined` or `false`. I checked this through `assignFrom`, the way merges call it, with the installed assign-gingerly 0.0.114:
+
+- `maxLength: 3` and `pattern: '[0-9]+'` give `maxlength="3" pattern="[0-9]+"`.
+- Setting both back to `null` / `undefined` removes both attributes.
+
+#### The proposal
+
+**1. Props and attributes,** named as on a native `<input>`. Like `type` and `placeholder`, they're plain attributes, not sources of truth, and have no defaults (none means no constraint):
+
+| Property | Attribute | Type | Forwarded to |
+|---|---|---|---|
+| `pattern` | `pattern` | string | `<input>` only |
+| `minLength` | `minlength` | Number | `<input>` and `<textarea>` |
+| `maxLength` | `maxlength` | Number | `<input>` and `<textarea>` |
+| `min` | `min` | string | `<input>` only |
+| `max` | `max` | string | `<input>` only |
+| `step` | `step` | string | `<input>` only |
+
+- **`min`, `max` and `step` stay strings,** as on a native input. They work for `type=date` and `time` as well as `number`, and `step` can be `any`.
+- **A `<textarea>` only supports `minlength` and `maxlength`.** It has no `pattern`, `min`, `max` or `step`, so those go to the `<input>` only.
+
+**2. One forwarding merge:**
+
+```js
+{
+    // Constraints are attributes: ` :=` removes them when null, where
+    // assigning the property would set maxlength=0 or pattern="null".
+    ifKeyIn: [props.pattern, props.minLength, props.maxLength, props.min, props.max, props.step],
+    ifAllOf: [props.inputEl],
+    assign: {
+        '?.inputEl?.pattern :=': '?.pattern',
+        '?.inputEl?.minlength :=': '?.minLength',
+        '?.inputEl?.maxlength :=': '?.maxLength',
+        '?.inputEl?.min :=': '?.min',
+        '?.inputEl?.max :=': '?.max',
+        '?.inputEl?.step :=': '?.step',
+        '?.textareaEl?.minlength :=': '?.minLength',
+        '?.textareaEl?.maxlength :=': '?.maxLength',
+    }
+},
+```
+
+**3. Add the six to the `revalidate` merge's `ifKeyIn`.** It already comes last, after all the forwarding merges.
+
+**4. `types.d.ts`:** the six props, each with a "MUI: `slotProps.htmlInput.…`" note, like `readOnly`'s.
+
+#### Things to know
+
+- **`tooShort` / `tooLong` only appear after a user edit,** as on a native input. A value set by script that's too short is still valid. `maxlength` also stops the user typing more, so `tooLong` is rare.
+- **SSR:** the server writes the same constraints on the stand-in inputs (already in SSR.md's checklist) and on the real element. soak-up doesn't need to copy them, since they're attributes, not typed state.
+- **MUI** puts these in `slotProps.htmlInput` (formerly `inputProps`). Flat attributes match how this element already handles `type`, `placeholder`, `readonly` and `autocomplete`.
+
+#### Suggested tests
+
+- `pattern="[0-9]+"` with "abc" typed: `patternMismatch`, the form is invalid, and the message is the browser's.
+- `type=number min=1 max=10` with 11: `rangeOverflow`. With 0: `rangeUnderflow`. With `step=2` and 3: `stepMismatch`.
+- `minlength=3` with "ab" typed with the keyboard: `tooShort`.
+- `maxlength=3` on a `multiline` field: the `<textarea>` stops at 3 characters.
+- Setting `pattern` at run time, with no value change, makes the field invalid. Setting it back to `null` removes the attribute and makes the field valid.
+
+#### Optional, while there
+
+- **`autoComplete` could use ` :=` too.** Its default `''` currently writes `autocomplete=""` on both controls. That's harmless, since empty means the default, but it's noise in the DOM.
+- **Other `htmlInput` attributes** could follow the same pattern if wanted: `inputMode`, `enterKeyHint`, `spellcheck`. They have no validity effect, so they wouldn't go in the `revalidate` merge.
+
+Shall I implement it as proposed?
+
+## Bruce's Response -- Please Implement
+
+Please implement and add implementation notes below.
+
+
+
+## Claude's Implementation Notes VI
+
+**Status:** implemented and tested. Nothing is committed. No supporting package was changed.
+
+### What changed
+
+| File | Change |
+|---|---|
+| [text-field/el-maker.mjs](../text-field/el-maker.mjs) | The six props, their attributes, one forwarding merge, the `revalidate` merge, and a guarded `value` merge (see "One more fix") |
+| `text-field/el-maker.json` | Regenerated |
+| [text-field/types.d.ts](../text-field/types.d.ts) | The six props, each with its `slotProps.htmlInput` name. A stale "ResettingFaceUp" comment now says face-up |
+| [tests/text-field.spec.mjs](../tests/text-field.spec.mjs) | Six new tests |
+| [docs/SSR.md](../docs/SSR.md) | The stand-in constraints list includes the new ones, and says to write them on the real element too |
+
+**As proposed:**
+
+- **`pattern`, `minLength`, `maxLength`, `min`, `max`, `step`** are plain attributes (`pattern`, `minlength`, `maxlength`, `min`, `max`, `step`), with no defaults and not reflected. `minLength` and `maxLength` are Numbers. The others stay strings.
+- **One merge forwards them with ` :=`.** The `<textarea>` gets only `minlength` and `maxlength`.
+- **All six are in the `revalidate` merge** and in `propagate`.
+
+**The optional `autoComplete` cleanup is done too.** It's in the same ` :=` merge, and its `''` default is gone, so an unset `autoComplete` writes no `autocomplete` attribute. `el.autoComplete` is now `undefined` rather than `''` when unset, as in MUI. I didn't add `inputMode`, `enterKeyHint` or `spellcheck`.
+
+### One more fix: typing no longer loses `tooShort`
+
+The `minlength` test failed 3 runs out of 5. **The browser's own `<input>` didn't report `tooShort`,** so face-up was mirroring it correctly. The cause:
+
+1. Typing updates `host.value` through face-up.
+2. The `value` merge (`toBothControls`) writes `host.value` back into the `<input>`, the same text it already holds.
+3. **Setting a control's `value` from script, even to the same text, makes the browser treat the value as not edited by the user.** `tooShort` and `tooLong` only apply to user edits, so they vanish. I checked this on a plain `<input minlength=3>`: after typing "ab", `tooShort` is `true`, and after `input.value = input.value`, it's `false`.
+
+It was flaky because it depends on whether the write-back lands after the last keystroke.
+
+**Fix:** the `value` merge now only writes when the text differs, with assign-gingerly's comparison guard:
+
+```js
+'?.inputEl?.value ?=': [['?.inputEl?.value', '!==', '?.value'], '?.value'],
+'?.textareaEl?.value ?=': [['?.textareaEl?.value', '!==', '?.value'], '?.value'],
+```
+
+A value set from script still reaches both controls (the "setting value updates the native control" and reset tests cover that). This bug was already there before this change. `minlength` just made it visible, since nothing used `tooShort` until now.
+
+**Worth knowing for the next component:** any element that copies its `value` back into a native control should use the same guard. It could become a note in el-maker's NewCustomElement.md. Or face-up could do the write-back itself when `control` is set, skipping it when nothing changed. I'd wait until Select shows whether it needs the same thing.
+
+### Tests
+
+The new tests create their fields inside the test, each in its own `<form>`:
+
+- **`pattern`:** "abc" gives `patternMismatch` only, the form is invalid, and the message is the browser's. "123" is valid.
+- **`type=number min=1 max=10 step=2`:** 11 gives `rangeOverflow`, -1 `rangeUnderflow`, 4 `stepMismatch` (steps count from `min`), and 5 is valid.
+- **`minlength=3`,** typed with the keyboard: "ab" gives `tooShort` and an invalid form, and "abc" is valid. The same on a `multiline` field's `<textarea>`.
+- **`maxlength=3` on a `multiline` field:** typing "abcdef" stops at "abc".
+- **At run time:** setting `pattern` on a filled field makes it invalid with no value change. Setting `pattern` to `null` removes the attribute and makes it valid. `maxLength` set and then set back to `null` adds and removes the attribute on both controls.
+- **No constraint or `autocomplete` attributes** on either control when none are set.
+
+**Results:**
+
+- **The full suite passed three times with `--repeat-each 4`:** 31 tests, 372 of 372.
+- **The SSR test alone with `--repeat-each 20`:** 40 of 40.
+- **The `minlength` test alone with `--repeat-each 10`:** 10 of 10, against 2 of 5 before the fix.
+
+### Still open
+
+From the earlier list, only item 6 is left: on 3G, the typed letters disappear for a few seconds at the SSR handoff. The lower-priority items are unchanged. With `delegatesFocus` in, soak-up's focus handoff could now be done.

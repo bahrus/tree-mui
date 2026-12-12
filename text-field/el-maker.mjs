@@ -31,6 +31,12 @@ const props = {
     placeholder: 'placeholder',
     autoComplete: 'autoComplete',
     autoFocus: 'autoFocus',
+    pattern: 'pattern',
+    minLength: 'minLength',
+    maxLength: 'maxLength',
+    min: 'min',
+    max: 'max',
+    step: 'step',
     multiline: 'multiline',
     rows: 'rows',
     minRows: 'minRows',
@@ -116,7 +122,17 @@ const merges = [
             '?.helperTextEl?.textContent': '?.helperText',
         }
     },
-    toBothControls(props.value),
+    {
+        // Only when it differs: typing sets `value`, which comes back here, and
+        // setting a control's value from script, even to the same text, makes
+        // the browser forget it was a user edit, which drops tooShort / tooLong.
+        ifKeyIn: [props.value],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.inputEl?.value ?=': [['?.inputEl?.value', '!==', '?.value'], '?.value'],
+            '?.textareaEl?.value ?=': [['?.textareaEl?.value', '!==', '?.value'], '?.value'],
+        }
+    },
     {
         // Disabled by its own attribute, or by a disabled <fieldset> (formDisabled).
         ifKeyIn: [props.disabled, props.formDisabled],
@@ -128,7 +144,26 @@ const merges = [
     },
     toBothControls(props.required),
     toBothControls(props.readOnly),
-    toBothControls(props.autoComplete, 'autocomplete'),
+    {
+        // Attributes, through ` :=`, so that an unset value removes them.
+        // Assigning the properties instead would write maxlength="0" or
+        // pattern="null", and autocomplete="".  A <textarea> only supports
+        // minlength and maxlength of the constraints.
+        ifKeyIn: [props.autoComplete, props.pattern, props.minLength, props.maxLength, props.min, props.max, props.step],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.inputEl?.autocomplete :=': '?.autoComplete',
+            '?.textareaEl?.autocomplete :=': '?.autoComplete',
+            '?.inputEl?.pattern :=': '?.pattern',
+            '?.inputEl?.minlength :=': '?.minLength',
+            '?.inputEl?.maxlength :=': '?.maxLength',
+            '?.inputEl?.min :=': '?.min',
+            '?.inputEl?.max :=': '?.max',
+            '?.inputEl?.step :=': '?.step',
+            '?.textareaEl?.minlength :=': '?.minLength',
+            '?.textareaEl?.maxlength :=': '?.maxLength',
+        }
+    },
     {
         ifKeyIn: [props.type],
         ifAllOf: [props.inputEl, props.type],
@@ -198,25 +233,22 @@ const merges = [
         // Constraints forwarded to the controls above change their validity
         // without a value change, so face-up checks the active control again.
         // Last, so it runs after the merges that forward them.
-        ifKeyIn: [props.type, props.required, props.disabled, props.formDisabled, props.readOnly, props.multiline],
+        ifKeyIn: [
+            props.type, props.required, props.disabled, props.formDisabled, props.readOnly, props.multiline,
+            props.pattern, props.minLength, props.maxLength, props.min, props.max, props.step,
+        ],
         ifAllOf: [props.inputEl],
         assign: {
             '?.faceUp?.revalidate|': true,
         }
     },
     {
+        // The shadow root delegates focus (shadowrootdelegatesfocus in root.html),
+        // so focusing the host focuses whichever control is shown.
         delay: 0,
         ifAllOf: [props.autoFocus, props.inputEl],
-        ifNoneOf: [props.multiline],
         assign: {
-            '?.inputEl?.focus': {},
-        }
-    },
-    {
-        delay: 0,
-        ifAllOf: [props.autoFocus, props.textareaEl, props.multiline],
-        assign: {
-            '?.textareaEl?.focus': {},
+            '?.focus': {},
         }
     },
 ];
@@ -230,6 +262,7 @@ const raConfig = {
         props.color, props.error, props.fullWidth, props.shrink, props.readOnly,
         props.type, props.placeholder, props.autoComplete, props.autoFocus,
         props.multiline, props.rows, props.minRows, props.maxRows, props.formDisabled,
+        props.pattern, props.minLength, props.maxLength, props.min, props.max, props.step,
     ],
     weakRef: {
         properties: elementRefs,
@@ -262,7 +295,6 @@ const raConfig = {
         readOnly: false,
         type: 'text',
         placeholder: '',
-        autoComplete: '',
         autoFocus: false,
         minRows: 1,
     },
@@ -305,6 +337,18 @@ const withAttrs = {
     [`_${props.placeholder}`]: { mapsTo: props.placeholder },
     [props.autoComplete]: 'autocomplete',
     [`_${props.autoComplete}`]: { mapsTo: props.autoComplete },
+    [props.pattern]: 'pattern',
+    [`_${props.pattern}`]: { mapsTo: props.pattern },
+    [props.minLength]: 'minlength',
+    [`_${props.minLength}`]: { mapsTo: props.minLength, instanceOf: 'Number' },
+    [props.maxLength]: 'maxlength',
+    [`_${props.maxLength}`]: { mapsTo: props.maxLength, instanceOf: 'Number' },
+    [props.min]: 'min',
+    [`_${props.min}`]: { mapsTo: props.min },
+    [props.max]: 'max',
+    [`_${props.max}`]: { mapsTo: props.max },
+    [props.step]: 'step',
+    [`_${props.step}`]: { mapsTo: props.step },
     [props.rows]: 'rows',
     [`_${props.rows}`]: { mapsTo: props.rows, instanceOf: 'Number' },
     [props.minRows]: 'min-rows',

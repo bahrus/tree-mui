@@ -82,7 +82,7 @@ Rules:
 - **The label wraps its input.** That links them without ids: the input is named by the label, and clicking the label focuses it. (Don't use `<label data-for={{x}}>`: id-generation doesn't rewrite it, so the label would stay unlinked. See Chats/SSR.md.)
 - **The server writes `name` and any default `value` directly** on the input. Don't use `{{@ firstName}}` for the name, as it would only be set once be-hive loads. With names in place, the stand-ins even submit with the form before any script runs.
 - **`data-id="{{x}}"`** on each element soak-up will read from: `{{firstName}}` for the input, `{{| firstNameLabel}}` for the label and helper (`|` also sets `itemprop`). These are only used once the component is defined.
-- **Copy the constraints** the real element will have (`required`, `type=email`, `placeholder=" "` for the floating label), so the stand-in behaves the same.
+- **Copy the constraints** the real element will have (`required`, `type=email`, `pattern`, `minlength`, `maxlength`, `min`, `max`, `step`, `placeholder=" "` for the floating label), so the stand-in behaves the same. Write them on the real element too: they're attributes, so soak-up doesn't need to bring them over.
 - **`be-gone-when-missing="*"`** on each stand-in removes it once soak-up has taken its last child. **`be-gone-when-missing=div`** on the wrapper removes the wrapper once all stand-ins are gone.
 
 ### 4. The real elements

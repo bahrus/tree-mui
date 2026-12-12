@@ -148,6 +148,40 @@ test('autofocus focuses the native control', async ({ page }) => {
     await expect(page.locator('#color tm-text-field[autofocus] input')).toBeFocused();
 });
 
+test('autofocus on a multiline field focuses the textarea', async ({ page }) => {
+    await page.evaluate(() => {
+        const el = document.createElement('tm-text-field');
+        el.id = 'auto-multi';
+        el.setAttribute('multiline', '');
+        el.setAttribute('autofocus', '');
+        document.body.append(el);
+    });
+    await expect(page.locator('#auto-multi textarea')).toBeFocused();
+});
+
+test('host.focus() focuses the shown control, not a slotted adornment', async ({ page }) => {
+    await page.locator('#outlined-basic').evaluate(el => el.focus());
+    await expect(control(page, 'outlined-basic')).toBeFocused();
+    await page.locator('#multiline-max').evaluate(el => el.focus());
+    await expect(page.locator('#multiline-max textarea')).toBeFocused();
+    // a focusable start adornment comes first in the flat tree, but isn't in the shadow tree
+    await page.evaluate(() => {
+        const el = document.createElement('tm-text-field');
+        el.id = 'with-button';
+        el.innerHTML = '<button slot=start-adornment>b</button>';
+        document.body.append(el);
+    });
+    await expect(page.locator('#with-button input')).toBeVisible();
+    await page.locator('#with-button').evaluate(el => el.focus());
+    await expect(page.locator('#with-button input')).toBeFocused();
+});
+
+test('every instance delegates focus, not only the first', async ({ page }) => {
+    const all = await page.locator('tm-text-field').evaluateAll(els => els.map(e => e.shadowRoot.delegatesFocus));
+    expect(all.length).toBeGreaterThan(1);
+    expect(all.every(Boolean)).toBe(true);
+});
+
 test('participates in forms: value, required validity, reset', async ({ page }) => {
     const formData = () => page.locator('#form').evaluate(f => Object.fromEntries(new FormData(f)));
     expect(await page.locator('#form').evaluate(f => f.checkValidity())).toBe(false);
@@ -201,6 +235,99 @@ test('typing leaves the value attribute alone; it is the default a reset goes ba
     await page.getByRole('button', { name: 'Reset' }).click();
     await expect(control(page, 'last-name')).toHaveValue('Smith');
     expect(await lastName.evaluate(el => el.value)).toBe('Smith');
+});
+
+/** Adds a <tm-text-field> with these attributes in a new form, and returns its locator. */
+async function addField(page, id, attrs) {
+    await page.evaluate(([id, attrs]) => {
+        const form = document.createElement('form');
+        form.id = `${id}-form`;
+        const el = document.createElement('tm-text-field');
+        el.id = id;
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        form.append(el);
+        document.body.append(form);
+    }, [id, attrs]);
+    const el = page.locator(`#${id}`);
+    await expect(el.locator('.control[data-active]')).toBeVisible();
+    return el;
+}
+const validity = (el) => el.evaluate(e => {
+    const v = e.faceUp.validity;
+    const flags = [];
+    for (const k in v) if (k !== 'valid' && v[k]) flags.push(k);
+    return { valid: v.valid, flags, formValid: e.closest('form').checkValidity() };
+});
+
+test('pattern reaches the input, and its mismatch the form', async ({ page }) => {
+    const el = await addField(page, 'digits', { pattern: '[0-9]+', label: 'Digits' });
+    await expect(el.locator('input')).toHaveAttribute('pattern', '[0-9]+');
+    await el.locator('input').fill('abc');
+    expect(await validity(el)).toEqual({ valid: false, flags: ['patternMismatch'], formValid: false });
+    expect(await el.evaluate(e => e.shadowRoot.querySelector('input').validationMessage)).not.toBe('');
+    await el.locator('input').fill('123');
+    expect((await validity(el)).valid).toBe(true);
+});
+
+test('min, max and step reach the input, and range and step errors the form', async ({ page }) => {
+    const el = await addField(page, 'qty', { type: 'number', min: '1', max: '10', step: '2', label: 'Quantity' });
+    const input = el.locator('input');
+    await expect(input).toHaveAttribute('min', '1');
+    await expect(input).toHaveAttribute('max', '10');
+    await expect(input).toHaveAttribute('step', '2');
+    await input.fill('11');
+    expect((await validity(el)).flags).toContain('rangeOverflow');
+    await input.fill('-1');
+    expect((await validity(el)).flags).toContain('rangeUnderflow');
+    await input.fill('4');
+    expect((await validity(el)).flags).toEqual(['stepMismatch']); // steps from min: 1, 3, 5, ...
+    await input.fill('5');
+    expect((await validity(el)).valid).toBe(true);
+});
+
+test('minlength gives tooShort after typing, on the input and the textarea', async ({ page }) => {
+    const el = await addField(page, 'short', { minlength: '3', label: 'At least 3' });
+    await expect(el.locator('input')).toHaveAttribute('minlength', '3');
+    await el.locator('input').pressSequentially('ab');
+    expect(await validity(el)).toEqual({ valid: false, flags: ['tooShort'], formValid: false });
+    await el.locator('input').pressSequentially('c');
+    expect((await validity(el)).valid).toBe(true);
+
+    const multi = await addField(page, 'short-multi', { minlength: '3', multiline: '', label: 'At least 3' });
+    await expect(multi.locator('textarea')).toHaveAttribute('minlength', '3');
+    await multi.locator('textarea').pressSequentially('ab');
+    expect((await validity(multi)).flags).toEqual(['tooShort']);
+});
+
+test('maxlength stops typing, in the textarea too', async ({ page }) => {
+    const el = await addField(page, 'max3', { maxlength: '3', multiline: '', label: 'At most 3' });
+    await expect(el.locator('textarea')).toHaveAttribute('maxlength', '3');
+    await el.locator('textarea').pressSequentially('abcdef');
+    expect(await el.evaluate(e => e.value)).toBe('abc');
+});
+
+test('a constraint set and removed at run time revalidates, and removing it removes the attribute', async ({ page }) => {
+    const el = await addField(page, 'later', { label: 'Later' });
+    await el.locator('input').fill('abc');
+    expect((await validity(el)).valid).toBe(true);
+    await el.evaluate(e => { e.pattern = '[0-9]+'; });
+    await expect.poll(async () => (await validity(el)).flags).toEqual(['patternMismatch']);
+    await el.evaluate(e => { e.pattern = null; e.maxLength = 5; });
+    await expect(el.locator('input')).not.toHaveAttribute('pattern');
+    await expect(el.locator('input')).toHaveAttribute('maxlength', '5');
+    expect((await validity(el)).valid).toBe(true);
+    await el.evaluate(e => { e.maxLength = null; });
+    await expect(el.locator('input')).not.toHaveAttribute('maxlength');
+    await expect(el.locator('textarea')).not.toHaveAttribute('maxlength');
+});
+
+test('no constraint or autocomplete attributes when none are set', async ({ page }) => {
+    for (const sel of ['#outlined-basic input', '#outlined-basic textarea']) {
+        const attrs = await page.locator(sel).evaluate(c => c.getAttributeNames());
+        for (const a of ['pattern', 'minlength', 'maxlength', 'min', 'max', 'step', 'autocomplete']) {
+            expect(attrs).not.toContain(a);
+        }
+    }
 });
 
 test('multiline switches which control face-up reads, including its validity', async ({ page }) => {

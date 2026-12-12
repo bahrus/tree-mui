@@ -33,8 +33,21 @@ export interface EndUserProps {
     /** Type of the <input> (text, password, number, email, search, date, ...). */
     type: string;
     placeholder: string;
+    /** No attribute on the inner controls when not set. */
     autoComplete: string;
     autoFocus: boolean;
+    /** Constraint for the <input>.  MUI: slotProps.htmlInput.pattern */
+    pattern: string;
+    /** Constraint for the <input> or <textarea>.  MUI: slotProps.htmlInput.minLength */
+    minLength: number;
+    /** Constraint for the <input> or <textarea>.  MUI: slotProps.htmlInput.maxLength */
+    maxLength: number;
+    /** Constraint for the <input> (number, date, time, range, ...).  A string, as natively.  MUI: slotProps.htmlInput.min */
+    min: string;
+    /** Constraint for the <input> (number, date, time, range, ...).  A string, as natively.  MUI: slotProps.htmlInput.max */
+    max: string;
+    /** Constraint for the <input>: a number, or 'any'.  MUI: slotProps.htmlInput.step */
+    step: string;
     /** Renders a <textarea> that grows with its content. */
     multiline: boolean;
     /** Fixed number of rows (multiline only). */
@@ -48,7 +61,7 @@ export interface EndUserProps {
 }
 
 export interface AllProps extends EndUserProps {
-    /** Disabled by its own attribute or an ancestor <fieldset> (set by ResettingFaceUp). */
+    /** Disabled by its own attribute or an ancestor <fieldset> (set by face-up). */
     formDisabled: boolean;
     clone: Element | DocumentFragment | ShadowRoot;
     rootEl: HTMLDivElement;

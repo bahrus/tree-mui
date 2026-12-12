@@ -39,7 +39,13 @@
                         "rows",
                         "minRows",
                         "maxRows",
-                        "formDisabled"
+                        "formDisabled",
+                        "pattern",
+                        "minLength",
+                        "maxLength",
+                        "min",
+                        "max",
+                        "step"
                     ],
                     "weakRef": {
                         "properties": [
@@ -130,8 +136,22 @@
                                 "inputEl"
                             ],
                             "assign": {
-                                "?.inputEl?.value": "?.value",
-                                "?.textareaEl?.value": "?.value"
+                                "?.inputEl?.value ?=": [
+                                    [
+                                        "?.inputEl?.value",
+                                        "!==",
+                                        "?.value"
+                                    ],
+                                    "?.value"
+                                ],
+                                "?.textareaEl?.value ?=": [
+                                    [
+                                        "?.textareaEl?.value",
+                                        "!==",
+                                        "?.value"
+                                    ],
+                                    "?.value"
+                                ]
                             }
                         },
                         {
@@ -181,14 +201,28 @@
                         },
                         {
                             "ifKeyIn": [
-                                "autoComplete"
+                                "autoComplete",
+                                "pattern",
+                                "minLength",
+                                "maxLength",
+                                "min",
+                                "max",
+                                "step"
                             ],
                             "ifAllOf": [
                                 "inputEl"
                             ],
                             "assign": {
-                                "?.inputEl?.autocomplete": "?.autoComplete",
-                                "?.textareaEl?.autocomplete": "?.autoComplete"
+                                "?.inputEl?.autocomplete :=": "?.autoComplete",
+                                "?.textareaEl?.autocomplete :=": "?.autoComplete",
+                                "?.inputEl?.pattern :=": "?.pattern",
+                                "?.inputEl?.minlength :=": "?.minLength",
+                                "?.inputEl?.maxlength :=": "?.maxLength",
+                                "?.inputEl?.min :=": "?.min",
+                                "?.inputEl?.max :=": "?.max",
+                                "?.inputEl?.step :=": "?.step",
+                                "?.textareaEl?.minlength :=": "?.minLength",
+                                "?.textareaEl?.maxlength :=": "?.maxLength"
                             }
                         },
                         {
@@ -336,7 +370,13 @@
                                 "disabled",
                                 "formDisabled",
                                 "readOnly",
-                                "multiline"
+                                "multiline",
+                                "pattern",
+                                "minLength",
+                                "maxLength",
+                                "min",
+                                "max",
+                                "step"
                             ],
                             "ifAllOf": [
                                 "inputEl"
@@ -351,22 +391,8 @@
                                 "autoFocus",
                                 "inputEl"
                             ],
-                            "ifNoneOf": [
-                                "multiline"
-                            ],
                             "assign": {
-                                "?.inputEl?.focus": {}
-                            }
-                        },
-                        {
-                            "delay": 0,
-                            "ifAllOf": [
-                                "autoFocus",
-                                "textareaEl",
-                                "multiline"
-                            ],
-                            "assign": {
-                                "?.textareaEl?.focus": {}
+                                "?.focus": {}
                             }
                         }
                     ],
@@ -377,7 +403,6 @@
                         "readOnly": false,
                         "type": "text",
                         "placeholder": "",
-                        "autoComplete": "",
                         "autoFocus": false,
                         "minRows": 1
                     }
@@ -463,6 +488,32 @@
                 "autoComplete": "autocomplete",
                 "_autoComplete": {
                     "mapsTo": "autoComplete"
+                },
+                "pattern": "pattern",
+                "_pattern": {
+                    "mapsTo": "pattern"
+                },
+                "minLength": "minlength",
+                "_minLength": {
+                    "mapsTo": "minLength",
+                    "instanceOf": "Number"
+                },
+                "maxLength": "maxlength",
+                "_maxLength": {
+                    "mapsTo": "maxLength",
+                    "instanceOf": "Number"
+                },
+                "min": "min",
+                "_min": {
+                    "mapsTo": "min"
+                },
+                "max": "max",
+                "_max": {
+                    "mapsTo": "max"
+                },
+                "step": "step",
+                "_step": {
+                    "mapsTo": "step"
                 },
                 "rows": "rows",
                 "_rows": {
