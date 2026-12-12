@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-icon-button</title>
+</head>
+<body>
+    <tm-icon-button aria-label="delete">
+        <template shadowrootmode="open" shadowrootdelegatesfocus><?start><?start>
+            <style adopt>
+                /*
+                 * Colors follow MUI's CSS-variables theme names (CssVarsProvider), with
+                 * MUI's default light-theme values as fallbacks, as in tm-button.
+                 * The ButtonBase and TouchRipple rules are the same as tm-button's,
+                 * except that the ripple always starts in the middle (centerRipple).
+                 */
+                :host {
+                    /* color=default */
+                    --_color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+                    --_hover-opacity: var(--mui-palette-action-hoverOpacity, 0.04);
+                    --_hover-bg: rgba(var(--mui-palette-action-activeChannel, 0 0 0) / var(--_hover-opacity));
+                    --_disabled: var(--mui-palette-action-disabled, rgba(0, 0, 0, 0.26));
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+                    display: inline-flex;
+                    vertical-align: middle;
+                }
+                :host([hidden]) { display: none; }
+
+                :host([color=primary]) { --_main: var(--mui-palette-primary-main, #1976d2); }
+                :host([color=secondary]) { --_main: var(--mui-palette-secondary-main, #9c27b0); }
+                :host([color=error]) { --_main: var(--mui-palette-error-main, #d32f2f); }
+                :host([color=info]) { --_main: var(--mui-palette-info-main, #0288d1); }
+                :host([color=success]) { --_main: var(--mui-palette-success-main, #2e7d32); }
+                :host([color=warning]) { --_main: var(--mui-palette-warning-main, #ed6c02); }
+                :host([color=primary]), :host([color=secondary]), :host([color=error]),
+                :host([color=info]), :host([color=success]), :host([color=warning]) {
+                    --_color: var(--_main);
+                    --_hover-bg: rgb(from var(--_main) r g b / var(--_hover-opacity));
+                }
+
+                /* ---------- ButtonBase ---------- */
+                .root {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    position: relative;
+                    box-sizing: border-box;
+                    -webkit-tap-highlight-color: transparent;
+                    background-color: transparent;
+                    outline: 0;
+                    border: 0;
+                    margin: 0;
+                    cursor: pointer;
+                    user-select: none;
+                    vertical-align: middle;
+                    text-decoration: none;
+
+                    /* ---------- IconButton ---------- */
+                    text-align: center;
+                    flex: 0 0 auto;
+                    font-size: 1.5rem;
+                    padding: 8px;
+                    border-radius: 50%;
+                    color: var(--_color);
+                    transition: background-color 150ms var(--_ease) 0ms;
+                }
+                /* Only one of them is shown: the link when there's an href. */
+                :host([href]) button.root,
+                :host(:not([href])) a.root { display: none; }
+                .root * { pointer-events: none; }
+                ::slotted(*) { pointer-events: none; }
+                .content { display: contents; }
+                /* No hover background with disableRipple, as in MUI. */
+                :host(:not([disable-ripple])) .root:hover { background-color: var(--_hover-bg); }
+                :host([color=inherit]) .root { color: inherit; }
+
+                /* An <svg> icon, sized by the button's font-size (SvgIcon fontSize="inherit"). */
+                ::slotted(svg) {
+                    display: inline-block;
+                    width: 1em;
+                    height: 1em;
+                    fill: currentColor;
+                    flex-shrink: 0;
+                    user-select: none;
+                }
+
+                /* ---------- edge: negative margin, to line up with the content's edge ---------- */
+                :host([edge=start]) { margin-left: -12px; }
+                :host([edge=end]) { margin-right: -12px; }
+                :host([edge=start][size=small]) { margin-left: -3px; }
+                :host([edge=end][size=small]) { margin-right: -3px; }
+
+                /* ---------- sizes ---------- */
+                :host([size=small]) .root { padding: 5px; font-size: 1.125rem; }
+                :host([size=large]) .root { padding: 12px; font-size: 1.75rem; }
+
+                /* ---------- disabled (and loading, which disables it, as in MUI) ---------- */
+                :host(:disabled) .root,
+                :host([loading]) .root {
+                    background-color: transparent;
+                    color: var(--_disabled);
+                    cursor: default;
+                    pointer-events: none;
+                }
+
+                /* ---------- loading: the icon is hidden, the spinner in its place ---------- */
+                :host([loading]) .root { color: transparent; }
+                .loading-indicator {
+                    display: none;
+                    position: absolute;
+                    visibility: visible;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    color: var(--_disabled);
+                }
+                :host([loading]) .loading-indicator { display: flex; }
+
+                /* CircularProgress, indeterminate, size 16 */
+                .spinner {
+                    display: inline-block;
+                    width: 16px;
+                    height: 16px;
+                    animation: tm-spin 1.4s linear infinite;
+                }
+                .spinner circle {
+                    stroke: currentColor;
+                    stroke-dasharray: 80px, 200px;
+                    stroke-dashoffset: 0;
+                    animation: tm-dash 1.4s ease-in-out infinite;
+                }
+                @keyframes tm-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                @keyframes tm-dash {
+                    0% { stroke-dasharray: 1px, 200px; stroke-dashoffset: 0; }
+                    50% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -15px; }
+                    100% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -126px; }
+                }
+
+                /* ---------- TouchRipple, centered ---------- */
+                .ripple-root {
+                    position: absolute;
+                    inset: 0;
+                    z-index: 0;
+                    overflow: hidden;
+                    border-radius: inherit;
+                    pointer-events: none;
+                    /* so the ripple can size itself from the button's box */
+                    container-type: size;
+                }
+                :host([disable-ripple]) .ripple-root { display: none; }
+                /*
+                 * MUI's size for a centered ripple: sqrt((2w² + h²) / 3), from the
+                 * middle, for the press ripple as for the focus ripple.
+                 */
+                .ripple, .focus-ripple {
+                    position: absolute;
+                    left: 50cqw;
+                    top: 50cqh;
+                    width: calc(hypot(100cqw, 100cqw, 100cqh) / 1.7320508);
+                    aspect-ratio: 1;
+                    translate: -50% -50%;
+                    border-radius: 50%;
+                }
+                .ripple {
+                    background-color: currentColor;
+                    opacity: 0;
+                    transition: opacity 550ms var(--_ease);
+                }
+                .root:active .ripple {
+                    opacity: 0.3;
+                    transition: none;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                @keyframes tm-ripple-enter {
+                    from { scale: 0; opacity: 0.1; }
+                    to { scale: 1; opacity: 0.3; }
+                }
+                /* Keyboard focus: a pulsating ripple (MUI focusRipple). */
+                .focus-ripple {
+                    display: none;
+                    opacity: 0.3;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                .focus-ripple::before {
+                    content: "";
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    border-radius: 50%;
+                    background-color: currentColor;
+                    animation: tm-pulsate 2500ms var(--_ease) 200ms infinite;
+                }
+                .root:focus-visible .focus-ripple { display: block; }
+                :host([disable-focus-ripple]) .focus-ripple { display: none; }
+                @keyframes tm-pulsate {
+                    0% { scale: 1; }
+                    50% { scale: 0.92; }
+                    100% { scale: 1; }
+                }
+            </style>
+            <button class=root part=root type=button>
+                <span class=content>
+                    <slot></slot>
+                    <span class=loading-indicator part=loading-indicator>
+                        <slot name=loading-indicator>
+                            <svg class=spinner viewBox="22 22 44 44" role=progressbar aria-label="Loading"><circle cx=44 cy=44 r=20.2 fill=none stroke-width=3.6></circle></svg>
+                        </slot>
+                    </span>
+                    <span class=ripple-root part=ripple><span class=ripple></span><span class=focus-ripple></span></span>
+                </span>
+            </button>
+            <a class=root part=root></a>
+        <?end><?end></template>
+        <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+    </tm-icon-button>
+</body>
+</html>

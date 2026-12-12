@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-icon-button demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .row + .row { margin-top: 16px; }
+        .themed {
+            --mui-palette-primary-main: #6a1b9a;
+            --mui-palette-action-active: #00695c;
+        }
+        .dark-bar { background: #1976d2; color: #fff; padding: 8px 16px; display: flex; gap: 8px; align-items: center; }
+        .list-item { display: flex; align-items: center; justify-content: space-between; width: 320px; padding: 8px 16px; border: 1px solid rgba(0,0,0,.12); }
+        form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        output, .log { font-family: monospace; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <h1>tm-icon-button</h1>
+
+    <h2>Basic</h2>
+    <div class=row id=basic>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-icon-button imp-h="tree-mui/icon-button/root.html" aria-label=delete id=delete>
+            <script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=delete disabled color=primary id=delete-disabled>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button color=secondary aria-label="add an alarm" id=alarm>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="m22 5.72-4.6-3.86-1.29 1.53 4.6 3.86zM7.88 3.39 6.6 1.86 2 5.71l1.29 1.53zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9c4.97 0 9-4.03 9-9s-4.03-9-9-9m0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7"/></svg>
+        </tm-icon-button>
+        <tm-icon-button color=primary aria-label="add to shopping cart" id=cart>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2m10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2m-9.83-3.25.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4h-.01l-1.1 2-2.76 5H8.53l-.13-.27L6.16 6l-.95-2-.94-2H1v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.13 0-.25-.11-.25-.25"/></svg>
+        </tm-icon-button>
+    </div>
+
+    <h2>Sizes</h2>
+    <div class=row id=sizes>
+        <tm-icon-button aria-label=delete size=small>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=delete size=medium>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=delete size=large>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+        <!-- An icon with its own size, as MUI's SvgIcon has by default (1.5rem). -->
+        <tm-icon-button aria-label=delete size=small id=small-24>
+            <svg viewBox="0 0 24 24" aria-hidden=true style="font-size: 1.5rem"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+    </div>
+
+    <h2>Colors</h2>
+    <div class=row id=colors>
+        <tm-icon-button aria-label=favorite color=secondary>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=favorite color=success>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=favorite color=error>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+        </tm-icon-button>
+    </div>
+    <div class=dark-bar id=color-inherit>
+        <tm-icon-button aria-label=menu color=inherit edge=start>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>
+        </tm-icon-button>
+        <span>App bar (color=inherit, edge=start)</span>
+    </div>
+
+    <h2>Loading</h2>
+    <div class=row id=loading>
+        <tm-icon-button aria-label=save loading id=loading-default>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3m3-10H5V5h10z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=save loading color=primary id=loading-custom>
+            <span slot=loading-indicator>…</span>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3m3-10H5V5h10z"/></svg>
+        </tm-icon-button>
+        <button type=button id=toggle-loading onclick="document.querySelectorAll('#loading tm-icon-button').forEach(b => b.loading = !b.loading)">Toggle loading</button>
+    </div>
+
+    <h2>Edge</h2>
+    <div id=edge>
+        <div class=list-item>
+            <span>edge=end lines the icon up with the padding</span>
+            <tm-icon-button aria-label=delete edge=end id=edge-end>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+            </tm-icon-button>
+        </div>
+    </div>
+
+    <h2>Toggle (aria-pressed) and menu button (aria-expanded)</h2>
+    <div class=row id=aria>
+        <tm-icon-button aria-label=favorite aria-pressed=false id=favorite
+            onclick="const on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); this.color = on ? 'error' : 'default'">
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label="more options" aria-haspopup=menu aria-expanded=false id=more
+            onclick="this.ariaExpanded = this.ariaExpanded === 'true' ? 'false' : 'true'; this.nextElementSibling.value = 'expanded: ' + this.ariaExpanded">
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"/></svg>
+        </tm-icon-button>
+        <output></output>
+    </div>
+
+    <h2>Link (href)</h2>
+    <div class=row id=link>
+        <tm-icon-button aria-label="back to top" href="#basic" color=primary id=to-top>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8z"/></svg>
+        </tm-icon-button>
+    </div>
+
+    <h2>Forms</h2>
+    <form id=form onsubmit="event.preventDefault(); this.querySelector('.log').textContent = 'submitted ' + new FormData(this).get('q')" onreset="this.querySelector('.log').textContent = 'reset'">
+        <input name=q value="query" aria-label="Search">
+        <tm-icon-button type=submit aria-label=search id=search>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg>
+        </tm-icon-button>
+        <tm-icon-button type=reset aria-label=clear id=clear>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </tm-icon-button>
+        <span class=log aria-live=polite></span>
+    </form>
+
+    <h2>Theming</h2>
+    <div class="row themed" id=theming>
+        <tm-icon-button aria-label=delete id=themed-default>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+        <tm-icon-button aria-label=delete color=primary id=themed-primary>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+    </div>
+</body>
+</html>

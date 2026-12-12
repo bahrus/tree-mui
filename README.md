@@ -7,6 +7,9 @@
 |---|---|---|---|
 | `<tm-text-field>` | [TextField](https://mui.com/material-ui/react-text-field/) | [text-field/](text-field/) | Yes: [demo](demo/text-field-ssr.html), following [docs/SSR.md](docs/SSR.md) |
 | `<tm-button>` | [Button](https://mui.com/material-ui/react-button/) | [button/](button/) | Not yet |
+| `<tm-icon-button>` | [IconButton](https://mui.com/material-ui/react-button/#icon-button) | [icon-button/](icon-button/) | Not yet |
+
+`tm-button` and `tm-icon-button` share their ButtonBase configuration (link, form submit and reset, disabled, loading, ripple switches, ARIA forwarding) from [button-base/](button-base/).
 
 ## Server rendering
 
@@ -22,7 +25,7 @@ Components can be served with working stand-in fields that the user can type int
 6. > git submodule update --init --recursive
 7. > npm install
 8. > npm run serve
-9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demo is http://localhost:8000/demo/button.html.
+9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html.
 
 
 ## Running Tests
@@ -31,4 +34,4 @@ Components can be served with working stand-in fields that the user can type int
 > npm test
 ```
 
-After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field` or `npm run build-button`).
+After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button` or `npm run build-icon-button`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs.

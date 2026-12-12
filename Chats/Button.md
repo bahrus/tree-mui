@@ -164,3 +164,60 @@ Gaps 1, 3 and 4 in "Gaps found in the libraries and the platform". Gap 2 (a cust
 ### Next
 
 As before: ARIA forwarding, then IconButton.
+
+## Bruce's Response III
+
+Please add the ARIA forwarding, then IconButton
+
+## Claude's Implementation Notes III
+
+ARIA forwarding is in both buttons, and `<tm-icon-button>` is added. The whole suite passed 355 of 355 (`--repeat-each 5`). Nothing is committed.
+
+### Files
+
+| File | What it is |
+|---|---|
+| [button-base/config.mjs](../button-base/config.mjs), [types.d.ts](../button-base/types.d.ts) | New: what the two buttons share, as MUI's ButtonBase. That's the link, form submit and reset, disabled and loading, the ripple switches and ARIA. `buttonBase({...})` takes an element's own props, merges and attributes and returns its el-maker.json content. |
+| [button/el-maker.mjs](../button/el-maker.mjs) | Now only what is Button's own. I checked that the rebuilt `el-maker.json` matches the previous one, apart from three merges split between the two files. |
+| [icon-button/](../icon-button/) | `root.html`, `el-maker.mjs` (`npm run build-icon-button`), `types.d.ts` |
+| [demo/icon-button.html](../demo/icon-button.html) | Rebuilds MUI's "Icon button" demo sections, plus edge, a toggle, a menu button, a link, forms and theming |
+| [tests/icon-button.spec.mjs](../tests/icon-button.spec.mjs) | 14 tests. tests/button.spec.mjs has 3 new ARIA tests. |
+
+### ARIA forwarding
+
+- **Forwarded:** `aria-label`, `aria-pressed`, `aria-expanded`, `aria-haspopup` and `aria-current`, from the host to the inner `<button>` and `<a>`. `aria-pressed` isn't forwarded to the `<a>`, because ARIA doesn't allow it on a link.
+- **Later changes are followed,** whether they come from `setAttribute` or the native `el.ariaExpanded` and so on. The tests check what reaches the accessibility tree (`getByRole` with name, pressed, expanded).
+- **How:** truth-sourcer only handles attributes without a dash, because it copies the value to `host[attributeName]`. So I named the view-model props after the attributes (`'aria-expanded'`, not `ariaExpanded`). Then truth-sourcer follows them as it does `href`, and roundabout doesn't define `ariaLabel` and so on. That means the native ARIA properties aren't shadowed: they set the attribute, and the attribute is forwarded.
+
+### Decision to confirm
+
+Props named after the attributes (above) are the price of following changes without a library change: `el['aria-label']` exists on the element as an internal prop. The alternative is dash support in truth-sourcer, with an attribute → property map. I can write that up as a chat if you prefer.
+
+### Gaps
+
+1. **ID-reference attributes aren't forwarded:** `aria-controls`, `aria-describedby` and `aria-labelledby`.
+   - An id on the inner button can't point out of the shadow root. Forwarding them would mean element reflection (`buttonEl.ariaControlsElements = [...]`).
+   - el-maker's `idRefs` feature resolves ids to live elements, but an element can only have one instance, and these are three lists.
+   - This matters most for menu buttons (`aria-controls` pointing at the menu). If you agree, I'll write a chat for el-maker, covering several id lists per element and a way to set them as element references.
+2. **A removed attribute arrives as `''`.** truth-sourcer turns a removed string attribute into `''`, so the inner button keeps `aria-label=""`. ARIA reads an empty value as no value, and the tests check that the button's name and pressed state come out right. Returning `null` for a removed attribute in truth-sourcer would clean this up.
+3. **The host keeps its attribute,** so Chrome lists the host as a named *generic* in its accessibility tree. It doesn't appear in the role snapshot, and screen readers don't announce generic names. But axe would report `aria-prohibited-attr`. `role=none` on the host doesn't help: ARIA ignores it when `aria-label` is present. Removing the attribute from the host would break frameworks that set it, and `el.getAttribute`. Material Web leaves it on the host too.
+
+### tm-icon-button
+
+- **Props:** `color` (`default`, `inherit` and the palette colors), `size`, `edge=start|end`, plus everything from button-base: `disabled`, `loading` (with the `loading-indicator` slot), `href`, `type`, `disable-ripple`, `disable-focus-ripple` and ARIA.
+- **Look:** 40 px, 8 px padding, round, a 1.5rem icon, `action.active` grey by default, and the palette-colored hover tint. There's no hover tint with `disable-ripple`, as in MUI.
+  - `edge` gives -12 px on that side (-3 px when small).
+  - Small is 28 px and large is 52 px.
+- **Ripple:** always from the middle (MUI's `centerRipple`), sized as MUI sizes a centered ripple, `sqrt((2w² + h²) / 3)`. It's all CSS: no pointer merges, as tm-button has.
+- **Icons:** a slotted `<svg>` is sized by the button's font size, like `<SvgIcon fontSize="inherit">`. MUI's SvgIcon defaults to 1.5rem whatever the button size, so MUI's small icon button is 34 px unless the icon has `fontSize="inherit"`. An `<svg style="font-size: 1.5rem">` gives the same 34 px. The demo shows both.
+- **CSS:** the ButtonBase, spinner and ripple CSS is copied from tm-button's root.html, apart from the centered ripple. There's no shared stylesheet between the two templates. It could become one stylesheet file if you'd like.
+
+### Not done
+
+- MUI's "Icon button with a badge" demo, which needs a Badge component.
+- The `(hover: none)` touch styles, as on tm-button.
+
+### Suggested next steps
+
+1. Your call on the decision above, and on chats for gaps 1 and 2.
+2. Other separate components: ButtonGroup, ToggleButton, Fab. Fab can reuse button-base, as IconButton does.

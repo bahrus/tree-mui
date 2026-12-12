@@ -23,6 +23,7 @@
                         "size",
                         "fullWidth",
                         "disableElevation",
+                        "loadingPosition",
                         "disableRipple",
                         "disableFocusRipple",
                         "href",
@@ -31,8 +32,12 @@
                         "download",
                         "type",
                         "loading",
-                        "loadingPosition",
-                        "formDisabled"
+                        "formDisabled",
+                        "aria-label",
+                        "aria-pressed",
+                        "aria-expanded",
+                        "aria-haspopup",
+                        "aria-current"
                     ],
                     "weakRef": {
                         "properties": [
@@ -47,13 +52,13 @@
                     "assignOptions": {
                         "withMethods": [
                             "querySelector",
-                            "assignedElements",
-                            "toggle",
                             "toggleAttribute",
                             "append",
-                            "setProperty",
                             "requestSubmit",
-                            "resetForm"
+                            "resetForm",
+                            "assignedElements",
+                            "toggle",
+                            "setProperty"
                         ]
                     },
                     "compacts": {
@@ -91,39 +96,7 @@
                             "assign": {
                                 "?.buttonEl": "?.clone?.querySelector?.button",
                                 "?.linkEl": "?.clone?.querySelector?.a",
-                                "?.contentEl": "?.clone?.querySelector?..content",
-                                "?.startSlot": "?.clone?.querySelector?.[name=start-icon]",
-                                "?.endSlot": "?.clone?.querySelector?.[name=end-icon]"
-                            }
-                        },
-                        {
-                            "ifAllOf": [
-                                "contentEl"
-                            ],
-                            "assign": {
-                                "?.startIcons": "?.startSlot?.assignedElements",
-                                "?.endIcons": "?.endSlot?.assignedElements"
-                            }
-                        },
-                        {
-                            "ifKeyIn": [
-                                "startIcons",
-                                "endIcons"
-                            ],
-                            "ifAllOf": [
-                                "contentEl"
-                            ],
-                            "assign": {
-                                "?.contentEl?.classList?.toggle =*": [
-                                    [
-                                        "has-start",
-                                        "!!?.startIcons?.length"
-                                    ],
-                                    [
-                                        "has-end",
-                                        "!!?.endIcons?.length"
-                                    ]
-                                ]
+                                "?.contentEl": "?.clone?.querySelector?..content"
                             }
                         },
                         {
@@ -163,6 +136,29 @@
                         },
                         {
                             "ifKeyIn": [
+                                "aria-label",
+                                "aria-pressed",
+                                "aria-expanded",
+                                "aria-haspopup",
+                                "aria-current"
+                            ],
+                            "ifAllOf": [
+                                "buttonEl"
+                            ],
+                            "assign": {
+                                "?.buttonEl?.aria-label :=": "?.aria-label",
+                                "?.buttonEl?.aria-pressed :=": "?.aria-pressed",
+                                "?.buttonEl?.aria-expanded :=": "?.aria-expanded",
+                                "?.buttonEl?.aria-haspopup :=": "?.aria-haspopup",
+                                "?.buttonEl?.aria-current :=": "?.aria-current",
+                                "?.linkEl?.aria-label :=": "?.aria-label",
+                                "?.linkEl?.aria-expanded :=": "?.aria-expanded",
+                                "?.linkEl?.aria-haspopup :=": "?.aria-haspopup",
+                                "?.linkEl?.aria-current :=": "?.aria-current"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
                                 "disabled",
                                 "formDisabled",
                                 "loading"
@@ -197,27 +193,6 @@
                                     "?.inactive",
                                     -1,
                                     0
-                                ]
-                            }
-                        },
-                        {
-                            "ifKeyIn": [
-                                "rippleX",
-                                "rippleY"
-                            ],
-                            "ifAllOf": [
-                                "contentEl"
-                            ],
-                            "assign": {
-                                "?.contentEl?.style?.setProperty =*": [
-                                    [
-                                        "--_x",
-                                        "?.rippleX"
-                                    ],
-                                    [
-                                        "--_y",
-                                        "?.rippleY"
-                                    ]
                                 ]
                             }
                         },
@@ -265,10 +240,87 @@
                         },
                         {
                             "ifKeyIn": [
-                                "fullWidth",
-                                "disableElevation",
                                 "disableRipple",
                                 "disableFocusRipple"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-ripple",
+                                        "!!?.disableRipple"
+                                    ],
+                                    [
+                                        "disable-focus-ripple",
+                                        "!!?.disableFocusRipple"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.startSlot": "?.clone?.querySelector?.[name=start-icon]",
+                                "?.endSlot": "?.clone?.querySelector?.[name=end-icon]"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "contentEl",
+                                "startSlot"
+                            ],
+                            "assign": {
+                                "?.startIcons": "?.startSlot?.assignedElements",
+                                "?.endIcons": "?.endSlot?.assignedElements"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "startIcons",
+                                "endIcons"
+                            ],
+                            "ifAllOf": [
+                                "contentEl"
+                            ],
+                            "assign": {
+                                "?.contentEl?.classList?.toggle =*": [
+                                    [
+                                        "has-start",
+                                        "!!?.startIcons?.length"
+                                    ],
+                                    [
+                                        "has-end",
+                                        "!!?.endIcons?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "rippleX",
+                                "rippleY"
+                            ],
+                            "ifAllOf": [
+                                "contentEl"
+                            ],
+                            "assign": {
+                                "?.contentEl?.style?.setProperty =*": [
+                                    [
+                                        "--_x",
+                                        "?.rippleX"
+                                    ],
+                                    [
+                                        "--_y",
+                                        "?.rippleY"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "fullWidth",
+                                "disableElevation"
                             ],
                             "assign": {
                                 "?.toggleAttribute =*": [
@@ -279,14 +331,6 @@
                                     [
                                         "disable-elevation",
                                         "!!?.disableElevation"
-                                    ],
-                                    [
-                                        "disable-ripple",
-                                        "!!?.disableRipple"
-                                    ],
-                                    [
-                                        "disable-focus-ripple",
-                                        "!!?.disableFocusRipple"
                                     ]
                                 ]
                             }
@@ -301,11 +345,11 @@
                         }
                     ],
                     "defaultPropVals": {
-                        "fullWidth": false,
-                        "disableElevation": false,
                         "disableRipple": false,
                         "disableFocusRipple": false,
-                        "type": "button"
+                        "type": "button",
+                        "fullWidth": false,
+                        "disableElevation": false
                     }
                 }
             },
@@ -328,6 +372,20 @@
                     "sourceOfTruth": true,
                     "valIfNull": "medium"
                 },
+                "fullWidth": "full-width",
+                "_fullWidth": {
+                    "mapsTo": "fullWidth",
+                    "instanceOf": "Boolean"
+                },
+                "disableElevation": "disable-elevation",
+                "_disableElevation": {
+                    "mapsTo": "disableElevation",
+                    "instanceOf": "Boolean"
+                },
+                "loadingPosition": "loading-position",
+                "_loadingPosition": {
+                    "mapsTo": "loadingPosition"
+                },
                 "loading": "loading",
                 "_loading": {
                     "mapsTo": "loading",
@@ -339,16 +397,6 @@
                 "_href": {
                     "mapsTo": "href",
                     "sourceOfTruth": true
-                },
-                "fullWidth": "full-width",
-                "_fullWidth": {
-                    "mapsTo": "fullWidth",
-                    "instanceOf": "Boolean"
-                },
-                "disableElevation": "disable-elevation",
-                "_disableElevation": {
-                    "mapsTo": "disableElevation",
-                    "instanceOf": "Boolean"
                 },
                 "disableRipple": "disable-ripple",
                 "_disableRipple": {
@@ -376,9 +424,30 @@
                 "_type": {
                     "mapsTo": "type"
                 },
-                "loadingPosition": "loading-position",
-                "_loadingPosition": {
-                    "mapsTo": "loadingPosition"
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                },
+                "aria-pressed": "aria-pressed",
+                "_aria-pressed": {
+                    "mapsTo": "aria-pressed",
+                    "sourceOfTruth": true
+                },
+                "aria-expanded": "aria-expanded",
+                "_aria-expanded": {
+                    "mapsTo": "aria-expanded",
+                    "sourceOfTruth": true
+                },
+                "aria-haspopup": "aria-haspopup",
+                "_aria-haspopup": {
+                    "mapsTo": "aria-haspopup",
+                    "sourceOfTruth": true
+                },
+                "aria-current": "aria-current",
+                "_aria-current": {
+                    "mapsTo": "aria-current",
+                    "sourceOfTruth": true
                 }
             }
         },

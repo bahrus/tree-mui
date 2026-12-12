@@ -218,6 +218,50 @@ test('a disabled fieldset disables the button and stops the submit', async ({ pa
     await expect(page.locator('#form2 .log')).toHaveText('submitted');
 });
 
+/** Adds elements in a fresh container, and returns a locator for it. */
+async function addHtml(page, id, html) {
+    await page.evaluate(([id, html]) => {
+        document.body.insertAdjacentHTML('beforeend', `<div id=${id}>${html}</div>`);
+    }, [id, html]);
+    const div = page.locator(`#${id}`);
+    await expect(div.locator('tm-button .root').locator('visible=true').first()).toBeVisible();
+    return div;
+}
+
+test('ARIA on the host reaches the button that gets focus', async ({ page }) => {
+    const div = await addHtml(page, 'aria-init', `
+        <tm-button aria-label="Delete item" aria-pressed=true aria-haspopup=menu aria-expanded=false aria-current=true>X</tm-button>`);
+    await expect(div.getByRole('button', { name: 'Delete item', pressed: true, expanded: false })).toBeVisible();
+    const inner = div.locator('button');
+    await expect(inner).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(inner).toHaveAttribute('aria-current', 'true');
+});
+
+test('ARIA changes after load follow, from attributes and from the native properties', async ({ page }) => {
+    const div = await addHtml(page, 'aria-later', `<tm-button aria-label=Menu aria-pressed=true>M</tm-button>`);
+    const host = div.locator('tm-button');
+    // setAttribute, as a framework would
+    await host.evaluate(el => { el.setAttribute('aria-expanded', 'false'); el.setAttribute('aria-label', 'Options'); });
+    await expect(div.getByRole('button', { name: 'Options', expanded: false })).toBeVisible();
+    // The native ARIA properties aren't shadowed: they set the attribute, which is forwarded.
+    expect(await host.evaluate(el => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'ariaLabel'))).toBeUndefined();
+    await host.evaluate(el => { el.ariaExpanded = 'true'; el.ariaLabel = 'More'; });
+    await expect(host).toHaveAttribute('aria-label', 'More');
+    await expect(div.getByRole('button', { name: 'More', expanded: true })).toBeVisible();
+    // Removed: the name falls back to the text, and the button is no longer a toggle.
+    await host.evaluate(el => { el.removeAttribute('aria-pressed'); el.ariaLabel = null; });
+    await expect(div.getByRole('button', { name: 'M', exact: true })).toBeVisible();
+    expect(await div.locator('button').evaluate(b => b.ariaPressed ?? '')).toBe('');
+    await expect(div.getByRole('button', { pressed: true })).toHaveCount(0);
+});
+
+test('ARIA reaches the link with href, except aria-pressed', async ({ page }) => {
+    const div = await addHtml(page, 'aria-link', `<tm-button href="#aria-link" aria-label="Go home" aria-current=page aria-pressed=true>Home</tm-button>`);
+    await expect(div.getByRole('link', { name: 'Go home' })).toBeVisible();
+    await expect(div.locator('a')).toHaveAttribute('aria-current', 'page');
+    await expect(div.locator('a')).not.toHaveAttribute('aria-pressed');
+});
+
 test('href renders a link that navigates', async ({ page }) => {
     const link = page.locator('#text tm-button[href]');
     await expect(link.locator('a')).toBeVisible();
