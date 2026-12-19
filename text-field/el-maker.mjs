@@ -1,7 +1,7 @@
 //@ts-check
 
 import { writeFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 /** @import { AP, Actions } from './types'; */
 /** @import { RoundaboutOptions, Merges } from '../types/roundabout/types' */
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
  * Centralizes property names so a rename is a one-place change.
  * @type {{ [K in keyof AP]: K }}
  */
-const props = {
+export const props = {
     label: 'label',
     helperText: 'helperText',
     variant: 'variant',
@@ -81,7 +81,7 @@ const toBothControls = (prop, controlProp = prop) => ({
 });
 
 /** @type {Merges<AP>} */
-const merges = [
+export const merges = [
     {
         // Capture the parts of the shadow DOM that the rules below update.
         ifAllOf: [props.clone],
@@ -270,7 +270,7 @@ const merges = [
 /**
  * @type {RoundaboutOptions<AP, Actions, AP, 'slotchange'>}
  */
-const raConfig = {
+export const raConfig = {
     propagate: [
         props.label, props.helperText, props.variant, props.size, props.margin,
         props.color, props.error, props.fullWidth, props.shrink, props.readOnly,
@@ -321,7 +321,7 @@ const raConfig = {
  * updates the attribute that the CSS keys off.
  * @type {AttrPatterns<AP>}
  */
-const withAttrs = {
+export const withAttrs = {
     [props.label]: 'label',
     [`_${props.label}`]: { mapsTo: props.label },
     [props.helperText]: 'helper-text',
@@ -375,7 +375,7 @@ const withAttrs = {
 };
 
 /** @type {ElMakerConfig<AP>} */
-const features = {
+export const features = {
     assignFeatures: {
         faceUp: {
             customData: {
@@ -412,6 +412,8 @@ export function render() {
     return JSON.stringify(features, null, 4);
 }
 
+// Written only when run, not when imported (autocomplete builds on this config).
 const __filename = fileURLToPath(import.meta.url);
-const outputFile = __filename.replace(/\.mjs$/, '.json');
-writeFileSync(outputFile, render(), 'utf8');
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    writeFileSync(__filename.replace(/\.mjs$/, '.json'), render(), 'utf8');
+}

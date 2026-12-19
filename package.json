@@ -25,6 +25,7 @@
     "build-alert": "node alert/el-maker.mjs",
     "build-card": "node card/el-maker.mjs",
     "build-app-bar": "node app-bar/el-maker.mjs",
+    "build-autocomplete": "node autocomplete/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-autocomplete demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+        tm-autocomplete { width: 300px; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-autocomplete</h1>
+
+    <h2>Combo box</h2>
+    <section>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-autocomplete imp-h="tree-mui/autocomplete/root.html" id=movie label=Movie options='[
+            {"label": "The Shawshank Redemption", "year": 1994},
+            {"label": "The Godfather", "year": 1972},
+            {"label": "The Godfather: Part II", "year": 1974},
+            {"label": "The Dark Knight", "year": 2008},
+            {"label": "12 Angry Men", "year": 1957},
+            {"label": "Schindler&apos;s List", "year": 1993},
+            {"label": "Pulp Fiction", "year": 1994},
+            {"label": "Forrest Gump", "year": 1994},
+            {"label": "Inception", "year": 2010},
+            {"label": "Casablanca", "year": 1942}
+        ]'>
+            <script type=precede data-extends=el-maker src="tree-mui/autocomplete/el-maker.json"></script>
+        </tm-autocomplete>
+    </section>
+
+    <h2>Options as strings, and a default value</h2>
+    <section>
+        <tm-autocomplete id=fruit label=Fruit value=Banana options='["Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grape"]'></tm-autocomplete>
+    </section>
+
+    <h2>Variants and sizes</h2>
+    <section>
+        <tm-autocomplete id=filled variant=filled label=Filled options='["Red", "Green", "Blue"]'></tm-autocomplete>
+        <tm-autocomplete id=standard variant=standard label=Standard options='["Red", "Green", "Blue"]'></tm-autocomplete>
+        <tm-autocomplete id=small size=small label=Small options='["Red", "Green", "Blue"]'></tm-autocomplete>
+    </section>
+
+    <h2>Disabled, read only, with helper text</h2>
+    <section>
+        <tm-autocomplete id=disabled disabled label=Disabled value=Red options='["Red", "Green", "Blue"]'></tm-autocomplete>
+        <tm-autocomplete id=readonly readonly label="Read only" value=Green options='["Red", "Green", "Blue"]'></tm-autocomplete>
+        <tm-autocomplete id=helper label=Country helper-text="Pick or type a country" options='["Canada", "France", "Japan", "Kenya", "Mexico"]'></tm-autocomplete>
+    </section>
+
+    <h2>In a form</h2>
+    <form id=form>
+        <section>
+            <tm-autocomplete id=required name=color required label=Color options='["Red", "Green", "Blue"]'></tm-autocomplete>
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button type=submit variant=contained imp-h="tree-mui/button/root.html" id=submit>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Submit
+            </tm-button>
+        </section>
+    </form>
+    </main>
+</body>
+</html>

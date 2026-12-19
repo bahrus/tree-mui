@@ -55,6 +55,11 @@ const scans = {
         await expect(page.locator('#login button')).toBeVisible();
         await expect(page.locator('#basic')).toHaveAttribute('color', 'primary');
     } },
+    'autocomplete': { settle: async page => {
+        await expect(page.locator('#movie input')).toBeVisible();
+        await expect(page.locator('#submit button')).toBeVisible();
+        await expect.poll(() => page.locator('#movie').evaluate(el => el.shadowRoot.querySelectorAll('datalist option').length)).toBe(10);
+    } },
 };
 
 async function settleAccordion(page) {
