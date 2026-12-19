@@ -45,6 +45,11 @@ const scans = {
         await expect(page.locator('#closable .close')).toBeVisible();
         await expect(page.locator('#undo button')).toBeVisible();
     } },
+    'card': { settle: async page => {
+        await expect(page.locator('#learn-more button')).toBeVisible();
+        await expect(page.locator('#settings button')).toBeVisible();
+        await expect(page.locator('#basic .avatar slot')).toHaveClass(/empty/);
+    } },
 };
 
 async function settleAccordion(page) {

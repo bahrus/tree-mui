@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-card>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Card (a Paper with overflow hidden), with CardHeader,
+                 * CardMedia, CardContent and CardActions as slots.  A section with
+                 * nothing slotted takes no room (MUI renders only the parts you
+                 * use): the el-maker config marks each slot with nothing in it
+                 * `empty`.  Without script nothing is marked, so everything shows.
+                 * (`:has-slotted` and `:host(:has())` would need no script, but
+                 * Chrome supports neither yet.)
+                 */
+                :host {
+                    display: block;
+                    --_paper: var(--mui-palette-background-paper, #fff);
+                    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    --_text-secondary: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    --_divider: var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+                    --_radius: var(--mui-shape-borderRadius, 4px);
+                    --_shadow-1: var(--mui-shadows-1, 0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12));
+                    --_shadow-8: var(--mui-shadows-8, 0px 5px 5px -3px rgba(0,0,0,0.2), 0px 8px 10px 1px rgba(0,0,0,0.14), 0px 3px 14px 2px rgba(0,0,0,0.12));
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                }
+                :host([hidden]) { display: none; }
+
+                /* ---------- Card ---------- */
+                .root {
+                    overflow: hidden;
+                    background-color: var(--_paper);
+                    color: var(--_text);
+                    border-radius: var(--_radius);
+                    box-shadow: var(--_shadow-1);
+                    transition: box-shadow 300ms var(--_ease) 0ms;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                }
+                /* MUI's raised: elevation 8 instead of 1. */
+                :host([raised]) .root { box-shadow: var(--_shadow-8); }
+                :host([variant=outlined]) .root {
+                    box-shadow: none;
+                    border: 1px solid var(--_divider);
+                }
+                :host([square]) .root { border-radius: 0; }
+
+                /* ---------- CardHeader ---------- */
+                .header {
+                    display: flex;
+                    align-items: center;
+                    padding: 16px;
+                }
+                .header:not(:has(slot:not(.empty))) { display: none; }
+                .avatar {
+                    display: flex;
+                    flex: 0 0 auto;
+                    margin-right: 16px;
+                }
+                .avatar:has(slot.empty) { display: none; }
+                .header-content { flex: 1 1 auto; min-width: 0; }
+                .header-action {
+                    flex: 0 0 auto;
+                    align-self: flex-start;
+                    margin: -4px -8px -4px 0;
+                }
+                .header-action:has(slot.empty) { display: none; }
+                /* Typography h5 without an avatar, body2 with one (as MUI's CardHeader). */
+                ::slotted([slot=title]) {
+                    display: block;
+                    margin: 0;
+                    font-weight: 400;
+                    font-size: 1.5rem;
+                    line-height: 1.334;
+                    letter-spacing: 0em;
+                }
+                ::slotted([slot=subheader]) {
+                    display: block;
+                    margin: 0;
+                    color: var(--_text-secondary);
+                    font-weight: 400;
+                    font-size: 1rem;
+                    line-height: 1.5;
+                    letter-spacing: 0.00938em;
+                }
+                .header:has(.avatar slot:not(.empty)) ::slotted(:is([slot=title], [slot=subheader])) {
+                    font-size: 0.875rem;
+                    line-height: 1.43;
+                    letter-spacing: 0.01071em;
+                }
+
+                /* ---------- CardMedia ---------- */
+                .media:has(slot.empty) { display: none; }
+                ::slotted([slot=media]) {
+                    display: block;
+                    width: 100%;
+                    object-fit: cover;
+                    background-size: cover;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                }
+
+                /* ---------- CardContent ---------- */
+                .content { padding: 16px; }
+                .content:has(slot.empty) { display: none; }
+                /* MUI: CardContent's last child gets 24px at the bottom. */
+                .root:has(.actions slot.empty) .content { padding-bottom: 24px; }
+
+                /* ---------- CardActions ---------- */
+                .actions {
+                    display: flex;
+                    align-items: center;
+                    padding: 8px;
+                    gap: 8px;
+                }
+                .actions:has(slot.empty) { display: none; }
+                :host([disable-spacing]) .actions { gap: 0; }
+            </style>
+            <div class=root part=root>
+                <div class=header part=header>
+                    <div class=avatar part=avatar><slot name=avatar></slot></div>
+                    <div class=header-content part=header-content><slot name=title></slot><slot name=subheader></slot></div>
+                    <div class=header-action part=header-action><slot name=header-action></slot></div>
+                </div>
+                <div class=media part=media><slot name=media></slot></div>
+                <div class=content part=content><slot class=content-slot></slot></div>
+                <div class=actions part=actions><slot name=actions></slot></div>
+            </div>
+        </template>
+        <div>Word of the day</div>
+    </tm-card>
+</body>
+</html>

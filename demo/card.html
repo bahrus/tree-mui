@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-card demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+        /* The demo's stand-ins for MUI's Typography variants. */
+        .overline { margin: 0; font-size: 14px; line-height: 1.43; color: rgba(0, 0, 0, 0.6); }
+        .h5 { margin: 0; font-size: 1.5rem; line-height: 1.334; font-weight: 400; }
+        .secondary { color: rgba(0, 0, 0, 0.6); }
+        .gutter { margin: 0 0 12px; }
+        .body2 { margin: 0; font-size: 0.875rem; line-height: 1.43; }
+        /* An avatar, until there is a tm-avatar. */
+        .avatar {
+            display: flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: #f44336; color: #fff; font-size: 1.25rem;
+        }
+        .themed {
+            --mui-palette-background-paper: #f3e5f5;
+            --mui-palette-divider: rgba(106, 27, 154, 0.3);
+            --mui-shape-borderRadius: 16px;
+        }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-card</h1>
+
+    <h2>Basic card</h2>
+    <section>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-card imp-h="tree-mui/card/root.html" id=basic style="min-width: 275px">
+            <script type=precede data-extends=el-maker src="tree-mui/card/el-maker.json"></script>
+            <div>
+                <p class="overline gutter">Word of the day</p>
+                <p class=h5>be•nev•o•lent</p>
+                <p class="secondary gutter">adjective</p>
+                <p class=body2>well meaning and kindly.<br>"a benevolent smile"</p>
+            </div>
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button slot=actions size=small imp-h="tree-mui/button/root.html" id=learn-more>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Learn More
+            </tm-button>
+        </tm-card>
+    </section>
+
+    <h2>Outlined card</h2>
+    <section>
+        <tm-card variant=outlined id=outlined style="min-width: 275px">
+            <div>
+                <p class="overline gutter">Word of the day</p>
+                <p class=h5>be•nev•o•lent</p>
+                <p class=body2>well meaning and kindly.</p>
+            </div>
+            <tm-button slot=actions size=small>Learn More</tm-button>
+        </tm-card>
+    </section>
+
+    <h2>Complex interaction</h2>
+    <section>
+        <tm-card id=complex style="max-width: 345px">
+            <span slot=avatar class=avatar aria-label=recipe role=img>R</span>
+            <!-- FIRST tm-icon-button: imp-h + precede define it -->
+            <tm-icon-button slot=header-action aria-label=settings imp-h="tree-mui/icon-button/root.html" id=settings>
+                <script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"/></svg>
+            </tm-icon-button>
+            <span slot=title>Shrimp and Chorizo Paella</span>
+            <span slot=subheader>September 14, 2016</span>
+            <img slot=media src="media/dish.svg" alt="Paella dish" height=194>
+            <p class="body2 secondary">
+                This impressive paella is a perfect party dish and a fun meal to cook
+                together with your guests. Add 1 cup of frozen peas along with the mussels,
+                if you like.
+            </p>
+            <tm-icon-button slot=actions aria-label="add to favorites" id=favorite>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+            </tm-icon-button>
+            <tm-icon-button slot=actions aria-label=share id=share>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92"/></svg>
+            </tm-icon-button>
+        </tm-card>
+        <tm-card id=complex-spacing disable-spacing style="max-width: 345px">
+            <span slot=title>Disable spacing</span>
+            <span slot=subheader>The actions have no gap between them</span>
+            <tm-icon-button slot=actions aria-label="add to favorites">
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+            </tm-icon-button>
+            <tm-icon-button slot=actions aria-label=share>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92"/></svg>
+            </tm-icon-button>
+        </tm-card>
+    </section>
+
+    <h2>Media</h2>
+    <section>
+        <tm-card id=media style="max-width: 345px">
+            <img slot=media src="media/lizard.svg" alt="green iguana" height=140>
+            <div>
+                <p class="h5 gutter">Lizard</p>
+                <p class="body2 secondary">
+                    Lizards are a widespread group of squamate reptiles, with over 6,000
+                    species, ranging across all continents except Antarctica
+                </p>
+            </div>
+            <tm-button slot=actions size=small>Share</tm-button>
+            <tm-button slot=actions size=small>Learn More</tm-button>
+        </tm-card>
+        <!-- CardMedia's image prop: a background image on an element with a height -->
+        <tm-card id=media-bg style="max-width: 345px">
+            <div slot=media role=img aria-label="Paella dish" style="height: 140px; background-image: url(media/dish.svg)"></div>
+            <p class="body2 secondary">A background image, as with CardMedia's image prop.</p>
+        </tm-card>
+        <!-- Media only: no padding from empty sections -->
+        <tm-card id=media-only style="width: 200px">
+            <img slot=media src="media/lizard.svg" alt="green iguana" height=100>
+        </tm-card>
+    </section>
+
+    <h2>Raised and square</h2>
+    <section>
+        <tm-card raised id=raised style="width: 200px"><p class=body2>Raised (elevation 8).</p></tm-card>
+        <tm-card square id=square style="width: 200px"><p class=body2>Square corners.</p></tm-card>
+    </section>
+
+    <h2>Theming</h2>
+    <section class=themed>
+        <tm-card variant=outlined id=themed style="width: 275px">
+            <span slot=title>Themed</span>
+            <span slot=subheader>Paper, divider and radius from the MUI CSS variables</span>
+        </tm-card>
+    </section>
+    </main>
+</body>
+</html>

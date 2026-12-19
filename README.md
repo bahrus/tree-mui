@@ -10,6 +10,7 @@
 | `<tm-icon-button>` | [IconButton](https://mui.com/material-ui/react-button/#icon-button) | [icon-button/](icon-button/) | Not yet |
 | `<tm-accordion>` | [Accordion](https://mui.com/material-ui/react-accordion/), with AccordionSummary, AccordionDetails and AccordionActions as slots | [accordion/](accordion/) | Not yet |
 | `<tm-alert>` | [Alert](https://mui.com/material-ui/react-alert/), with AlertTitle as a slot | [alert/](alert/) | Not yet |
+| `<tm-card>` | [Card](https://mui.com/material-ui/react-card/), with CardHeader, CardMedia, CardContent and CardActions as slots | [card/](card/) | Not yet |
 
 `tm-button` and `tm-icon-button` share their ButtonBase configuration (link, form submit and reset, disabled, loading, ripple switches, ARIA forwarding) from [button-base/](button-base/).
 
@@ -27,7 +28,7 @@ Components can be served with working stand-in fields that the user can type int
 6. > git submodule update --init --recursive
 7. > npm install
 8. > npm run serve
-9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html, the accordion demo is http://localhost:8000/demo/accordion.html, and the alert demo is http://localhost:8000/demo/alert.html.
+9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html, the accordion demo is http://localhost:8000/demo/accordion.html, the alert demo is http://localhost:8000/demo/alert.html, and the card demo is http://localhost:8000/demo/card.html.
 
 
 ## Running Tests
@@ -38,4 +39,4 @@ Components can be served with working stand-in fields that the user can type int
 
 [tests/a11y.spec.mjs](tests/a11y.spec.mjs) scans each demo page with axe-core, inside the components' shadow roots too. Known violations are listed in it with the reason they're not fixed yet.
 
-After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button`, `npm run build-icon-button`, `npm run build-accordion` or `npm run build-alert`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs.
+After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button`, `npm run build-icon-button`, `npm run build-accordion`, `npm run build-alert` or `npm run build-card`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs.

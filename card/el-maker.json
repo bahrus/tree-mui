@@ -1,0 +1,164 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "raised",
+                    "square"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "raised",
+                        "variant",
+                        "square",
+                        "disableSpacing"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "avatarSlot",
+                            "titleSlot",
+                            "subheaderSlot",
+                            "headerActionSlot",
+                            "mediaSlot",
+                            "contentSlot",
+                            "actionsSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_rootEl_assignFromEvent": {
+                            "?.slotchangeEvent": "?."
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.avatarSlot": "?.clone?.querySelector?.[name=avatar]",
+                                "?.titleSlot": "?.clone?.querySelector?.[name=title]",
+                                "?.subheaderSlot": "?.clone?.querySelector?.[name=subheader]",
+                                "?.headerActionSlot": "?.clone?.querySelector?.[name=header-action]",
+                                "?.mediaSlot": "?.clone?.querySelector?.[name=media]",
+                                "?.contentSlot": "?.clone?.querySelector?..content-slot",
+                                "?.actionsSlot": "?.clone?.querySelector?.[name=actions]"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "actionsSlot",
+                                "slotchangeEvent"
+                            ],
+                            "ifAllOf": [
+                                "actionsSlot"
+                            ],
+                            "assign": {
+                                "?.avatarSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.avatarSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.titleSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.titleSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.subheaderSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.subheaderSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.headerActionSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.headerActionSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.mediaSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.mediaSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.contentSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.contentSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.actionsSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.actionsSlot?.assignedElements|?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableSpacing"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-spacing",
+                                        "!!?.disableSpacing"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableSpacing": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "raised": "raised",
+                "_raised": {
+                    "mapsTo": "raised",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "elevation"
+                },
+                "square": "square",
+                "_square": {
+                    "mapsTo": "square",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disableSpacing": "disable-spacing",
+                "_disableSpacing": {
+                    "mapsTo": "disableSpacing",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}
