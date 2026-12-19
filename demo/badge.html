@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-badge demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
+        /* MUI's <MailIcon color="action" />: 24px, rgba(0,0,0,.54) */
+        tm-badge > svg { width: 24px; height: 24px; fill: rgba(0, 0, 0, 0.54); }
+        /* The overlap demo's shapes (MUI: <Box component="span" sx={shape} />) */
+        .shape { display: inline-block; width: 40px; height: 40px; background-color: #1976d2; }
+        .circle { border-radius: 50%; }
+        .alignment { gap: 56px; padding: 16px 24px; }
+        .controls { display: flex; gap: 8px; align-items: center; }
+        .controls button { font: inherit; min-width: 32px; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-badge</h1>
+
+    <h2>Basic badge</h2>
+    <section>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-badge imp-h="tree-mui/badge/root.html" id=basic badge-content=4 color=primary><script type=precede data-extends=el-maker src="tree-mui/badge/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+
+    <h2>Color</h2>
+    <section>
+        <tm-badge id=secondary badge-content=4 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=success badge-content=4 color=success><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=default badge-content=4><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+
+    <h2>Badge visibility</h2>
+    <section>
+        <div class=controls>
+            <tm-badge id=counter badge-content=1 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+            <button id=reduce aria-label="reduce" onclick="counter.badgeContent = Math.max(Number(counter.badgeContent) - 1, 0)">−</button>
+            <button id=increase aria-label="increase" onclick="counter.badgeContent = Number(counter.badgeContent) + 1">+</button>
+        </div>
+        <div class=controls>
+            <tm-badge id=toggled variant=dot color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+            <label><input type=checkbox id=show-badge checked onchange="toggled.invisible = !this.checked"> Show badge</label>
+        </div>
+        <tm-badge id=zero badge-content=0 color=primary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=show-zero badge-content=0 show-zero color=primary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+
+    <h2>Maximum value</h2>
+    <section>
+        <tm-badge id=max-99 badge-content=99 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=max-100 badge-content=100 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=max-1000 badge-content=1000 max=999 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=text badge-content=new color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+
+    <h2>Dot badge</h2>
+    <section>
+        <tm-badge id=dot variant=dot color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+
+    <h2>Badge overlap</h2>
+    <section>
+        <tm-badge id=overlap-rect color=secondary badge-content=" "><span class=shape></span></tm-badge>
+        <tm-badge id=overlap-rect-dot color=secondary variant=dot><span class=shape></span></tm-badge>
+        <tm-badge id=overlap-circle color=secondary overlap=circular badge-content=" "><span class="shape circle"></span></tm-badge>
+        <tm-badge id=overlap-circle-dot color=secondary overlap=circular variant=dot><span class="shape circle"></span></tm-badge>
+    </section>
+
+    <h2>Badge alignment</h2>
+    <section class=alignment>
+        <tm-badge id=top-right badge-content=1000 max=999 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=top-left badge-content=1000 max=999 color=secondary anchor-origin="top left"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=bottom-right badge-content=1000 max=999 color=secondary anchor-origin="bottom right"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        <tm-badge id=bottom-left badge-content=1000 max=999 color=secondary anchor-origin="bottom left"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+
+    <h2>Accessibility</h2>
+    <section>
+        <!-- MUI: the badge's content can't be relied on to be announced, so name the button in full -->
+        <tm-icon-button imp-h="tree-mui/icon-button/root.html" id=notifications aria-label="more than 99 notifications">
+            <script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script>
+            <tm-badge id=a11y-badge badge-content=100 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+        </tm-icon-button>
+    </section>
+
+    <h2>Theming</h2>
+    <section style="--mui-palette-secondary-main: #00695c; --mui-palette-secondary-contrastText: #fff">
+        <tm-badge id=themed badge-content=7 color=secondary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg></tm-badge>
+    </section>
+    </main>
+</body>
+</html>

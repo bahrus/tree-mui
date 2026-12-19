@@ -71,6 +71,10 @@ const scans = {
         await page.locator('#show').click();
         await expect.poll(() => page.locator('#basic').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
     } },
+    'badge': { settle: async page => {
+        await expect.poll(() => page.locator('#max-100 .badge').evaluate(el => el.innerText)).toBe('99+');
+        await expect(page.locator('#notifications button')).toBeVisible();
+    } },
 };
 
 async function settleAccordion(page) {

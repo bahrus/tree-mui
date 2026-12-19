@@ -1,0 +1,164 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "invisible"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "badgeContent",
+                        "max",
+                        "showZero",
+                        "invisible",
+                        "variant",
+                        "color",
+                        "overlap",
+                        "anchorOrigin"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "contentEl",
+                            "maxEl",
+                            "countEl"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.contentEl": "?.clone?.querySelector?..content",
+                                "?.maxEl": "?.clone?.querySelector?..max-value",
+                                "?.countEl": "?.clone?.querySelector?..count"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "badgeContent",
+                                "contentEl",
+                                "countEl"
+                            ],
+                            "ifAllOf": [
+                                "contentEl",
+                                "countEl"
+                            ],
+                            "assign": {
+                                "?.contentEl?.textContent": "?.badgeContent",
+                                "?.countEl?.value": "?.badgeContent"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "max",
+                                "maxEl",
+                                "countEl"
+                            ],
+                            "ifAllOf": [
+                                "maxEl",
+                                "countEl"
+                            ],
+                            "assign": {
+                                "?.maxEl?.textContent": "?.max",
+                                "?.countEl?.max": "?.max"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "showZero"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "show-zero",
+                                        "!!?.showZero"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "badgeContent"
+                            ],
+                            "assign": {
+                                "badge-content :=": "?.badgeContent"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "anchorOrigin"
+                            ],
+                            "assign": {
+                                "anchor-origin :=": "?.anchorOrigin"
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "showZero": false,
+                        "anchorOrigin": "top right"
+                    }
+                }
+            },
+            "withAttrs": {
+                "badgeContent": "badge-content",
+                "_badgeContent": {
+                    "mapsTo": "badgeContent"
+                },
+                "max": "max",
+                "_max": {
+                    "mapsTo": "max",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 99
+                },
+                "showZero": "show-zero",
+                "_showZero": {
+                    "mapsTo": "showZero",
+                    "instanceOf": "Boolean"
+                },
+                "invisible": "invisible",
+                "_invisible": {
+                    "mapsTo": "invisible",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "standard"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "default"
+                },
+                "overlap": "overlap",
+                "_overlap": {
+                    "mapsTo": "overlap",
+                    "sourceOfTruth": true,
+                    "valIfNull": "rectangular"
+                },
+                "anchorOrigin": "anchor-origin",
+                "_anchorOrigin": {
+                    "mapsTo": "anchorOrigin"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

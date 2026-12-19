@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-badge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-badge badge-content=4 color=primary>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Badge.  The host is the root: an inline box around the
+                 * children, with the badge on one corner.
+                 *
+                 * What the badge shows, as in MUI:
+                 * - badge-content, or max+ when it's a number over max (default 99);
+                 * - nothing but an 8px dot for variant=dot;
+                 * - it's hidden (scale 0) when invisible, when the content is 0
+                 *   (unless show-zero), and when there's no content (unless dot).
+                 *
+                 * "Over max" needs a comparison, and the declarative tools have
+                 * none.  So a hidden <input type=number> gets the content as its
+                 * value and max as its max, and :out-of-range does the comparing.
+                 * Non-numbers sanitize to "", which is never out of range.
+                 */
+                :host {
+                    position: relative;
+                    display: inline-flex;
+                    vertical-align: middle;
+                    flex-shrink: 0;
+                }
+                :host([hidden]) { display: none; }
+
+                .count { display: none; }
+
+                .badge {
+                    position: absolute;
+                    z-index: 1;
+                    display: flex;
+                    flex-flow: row wrap;
+                    place-content: center;
+                    align-items: center;
+                    box-sizing: border-box;
+                    min-width: 20px;
+                    height: 20px;
+                    padding: 0 6px;
+                    border-radius: 10px;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-weight: 500;
+                    font-size: 0.75rem;
+                    line-height: 1;
+                    white-space: nowrap;
+                    /* anchorOrigin top right, overlap rectangular */
+                    top: 0;
+                    right: 0;
+                    --tm-badge-translate: 50%, -50%;
+                    transform-origin: 100% 0%;
+                    transform: scale(1) translate(var(--tm-badge-translate));
+                    /* Showing, visibility switches at once (see tm-backdrop). */
+                    transition:
+                        transform var(--tm-badge-enter-duration, 225ms) cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility 0s;
+                }
+
+                /* color: default has no background, as in MUI. */
+                :host([color=primary]) .badge {
+                    background-color: var(--mui-palette-primary-main, #1976d2);
+                    color: var(--mui-palette-primary-contrastText, #fff);
+                }
+                :host([color=secondary]) .badge {
+                    background-color: var(--mui-palette-secondary-main, #9c27b0);
+                    color: var(--mui-palette-secondary-contrastText, #fff);
+                }
+                :host([color=error]) .badge {
+                    background-color: var(--mui-palette-error-main, #d32f2f);
+                    color: var(--mui-palette-error-contrastText, #fff);
+                }
+                :host([color=info]) .badge {
+                    background-color: var(--mui-palette-info-main, #0288d1);
+                    color: var(--mui-palette-info-contrastText, #fff);
+                }
+                :host([color=success]) .badge {
+                    background-color: var(--mui-palette-success-main, #2e7d32);
+                    color: var(--mui-palette-success-contrastText, #fff);
+                }
+                :host([color=warning]) .badge {
+                    background-color: var(--mui-palette-warning-main, #ed6c02);
+                    color: var(--mui-palette-warning-contrastText, #fff);
+                }
+
+                /* max: the content, or max+ when it's a number over max. */
+                .max { display: none; }
+                .count:out-of-range ~ .badge .content { display: none; }
+                .count:out-of-range ~ .badge .max { display: inline; }
+
+                /* variant=dot */
+                :host([variant=dot]) .badge {
+                    min-width: 8px;
+                    height: 8px;
+                    padding: 0;
+                    border-radius: 4px;
+                }
+                :host([variant=dot]) .badge > span { display: none; }
+
+                /* anchorOrigin */
+                :host([anchor-origin~=bottom]) .badge {
+                    top: auto;
+                    bottom: 0;
+                    --tm-badge-translate: 50%, 50%;
+                    transform-origin: 100% 100%;
+                }
+                :host([anchor-origin~=left]) .badge {
+                    right: auto;
+                    left: 0;
+                    --tm-badge-translate: -50%, -50%;
+                    transform-origin: 0% 0%;
+                }
+                :host([anchor-origin~=bottom][anchor-origin~=left]) .badge {
+                    --tm-badge-translate: -50%, 50%;
+                    transform-origin: 0% 100%;
+                }
+                /* overlap=circular: in 14% from the corner */
+                :host([overlap=circular]) .badge { top: 14%; right: 14%; }
+                :host([overlap=circular][anchor-origin~=bottom]) .badge { top: auto; bottom: 14%; }
+                :host([overlap=circular][anchor-origin~=left]) .badge { right: auto; left: 14%; }
+
+                /*
+                 * Invisible: scaled to 0, as in MUI, then hidden once the 195ms
+                 * shrink ends, so a hidden badge isn't read out.
+                 */
+                :host([invisible]) .badge,
+                :host([badge-content="0"]:not([show-zero])) .badge,
+                :host(:not([badge-content]):not([variant=dot])) .badge,
+                :host([badge-content=""]:not([variant=dot])) .badge {
+                    transform: scale(0) translate(var(--tm-badge-translate));
+                    visibility: hidden;
+                    transition:
+                        transform var(--tm-badge-exit-duration, 195ms) cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility var(--tm-badge-exit-duration, 195ms);
+                }
+            </style>
+            <slot></slot>
+            <input class=count type=number tabindex=-1 aria-hidden=true>
+            <span class=badge part=badge><span class=content></span><span class=max><span class=max-value></span>+</span></span>
+        </template>
+        <svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>
+    </tm-badge>
+</body>
+</html>
