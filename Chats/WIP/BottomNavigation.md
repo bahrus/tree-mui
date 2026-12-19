@@ -10,12 +10,12 @@ Please now add support for the MUI BottomNavigation component equivalent, and pr
 
 | File | What |
 |---|---|
-| [bottom-navigation/root.html](../bottom-navigation/root.html) | The template, with an action template inside.  No `<?start>`/`<?end>` markers. |
-| [bottom-navigation/el-maker.mjs](../bottom-navigation/el-maker.mjs) → [el-maker.json](../bottom-navigation/el-maker.json) | 4 merges, 3 compacts. |
-| [bottom-navigation/types.d.ts](../bottom-navigation/types.d.ts) | The public API. |
-| [demo/bottom-navigation.html](../demo/bottom-navigation.html) | MUI's demos: with labels, with no label, fixed position.  Plus theming. |
-| [tests/bottom-navigation.spec.mjs](../tests/bottom-navigation.spec.mjs) | 10 tests. |
-| [tests/a11y.spec.mjs](../tests/a11y.spec.mjs) | An axe scan of the demo. |
+| [bottom-navigation/root.html](../../bottom-navigation/root.html) | The template, with an action template inside.  No `<?start>`/`<?end>` markers. |
+| [bottom-navigation/el-maker.mjs](../../bottom-navigation/el-maker.mjs) → [el-maker.json](../../bottom-navigation/el-maker.json) | 4 merges, 3 compacts. |
+| [bottom-navigation/types.d.ts](../../bottom-navigation/types.d.ts) | The public API. |
+| [demo/bottom-navigation.html](../../demo/bottom-navigation.html) | MUI's demos: with labels, with no label, fixed position.  Plus theming. |
+| [tests/bottom-navigation.spec.mjs](../../tests/bottom-navigation.spec.mjs) | 10 tests. |
+| [tests/a11y.spec.mjs](../../tests/a11y.spec.mjs) | An axe scan of the demo. |
 | package.json, README.md | `build-bottom-navigation`, the components table row, the demo URL. |
 
 ### MUI to tm-bottom-navigation
