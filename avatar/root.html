@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-avatar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-avatar>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Avatar.  The host is the box, so page CSS sizes and colors it
+                 * the way MUI's sx does: tm-avatar { width: 56px; height: 56px;
+                 * background-color: … }.
+                 *
+                 * What shows, as in MUI: the image, while it hasn't failed; else the
+                 * children; else the first letter of alt, when there was an image;
+                 * else a person icon.  The el-maker config marks the root `failed`
+                 * (the image's error event) and `no-children`.
+                 */
+                :host {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    box-sizing: border-box;
+                    width: 40px;
+                    height: 40px;
+                    overflow: hidden;
+                    user-select: none;
+                    border-radius: 50%;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-size: 1.25rem;
+                    line-height: 1;
+                    /* MUI's colorDefault */
+                    color: var(--mui-palette-background-default, #fff);
+                    background-color: var(--mui-palette-Avatar-defaultBg, #bdbdbd);
+                    vertical-align: middle;
+                }
+                :host([hidden]) { display: none; }
+                :host([variant=rounded]) { border-radius: var(--mui-shape-borderRadius, 4px); }
+                :host([variant=square]) { border-radius: 0; }
+
+                .root {
+                    display: contents;
+                }
+                .img {
+                    display: none;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    /* MUI: hide the alt text of a broken image */
+                    color: transparent;
+                    text-indent: 10000px;
+                }
+                .children, .letter, .fallback { display: none; }
+
+                /* 1. The image, while it hasn't failed. */
+                :host([src]) .root:not(.failed) .img { display: block; }
+                /* 2. Else the children. */
+                :host(:not([src])) .root:not(.no-children) .children,
+                .root.failed:not(.no-children) .children { display: contents; }
+                /* 3. Else the first letter of alt, when there was an image. */
+                :host([src][alt]:not([alt=""])) .root.failed.no-children .letter { display: inline; }
+                /* 4. Else a person icon. */
+                :host(:not([src])) .root.no-children .fallback,
+                :host(:not([alt])) .root.failed.no-children .fallback,
+                :host([alt=""]) .root.failed.no-children .fallback { display: block; }
+                .fallback {
+                    width: 75%;
+                    height: 75%;
+                    fill: currentColor;
+                }
+                ::slotted(svg) {
+                    width: 24px;
+                    height: 24px;
+                    fill: currentColor;
+                }
+            </style>
+            <div class=root part=root>
+                <img class=img part=img>
+                <span class=children><slot></slot></span>
+                <span class=letter part=letter></span>
+                <svg class=fallback part=fallback viewBox="0 0 24 24" aria-hidden=true><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4m0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4"/></svg>
+            </div>
+        </template>
+        BA
+    </tm-avatar>
+</body>
+</html>

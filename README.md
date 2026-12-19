@@ -13,6 +13,7 @@
 | `<tm-card>` | [Card](https://mui.com/material-ui/react-card/), with CardHeader, CardMedia, CardContent and CardActions as slots | [card/](card/) | Not yet |
 | `<tm-app-bar>` | [AppBar](https://mui.com/material-ui/react-app-bar/), with its Toolbar built in | [app-bar/](app-bar/) | Not yet |
 | `<tm-autocomplete>` | [Autocomplete](https://mui.com/material-ui/react-autocomplete/) (combo box, free solo), built on tm-text-field and the browser's `<datalist>` | [autocomplete/](autocomplete/) | Not yet |
+| `<tm-avatar>` | [Avatar](https://mui.com/material-ui/react-avatar/) | [avatar/](avatar/) | Not yet |
 
 `tm-button` and `tm-icon-button` share their ButtonBase configuration (link, form submit and reset, disabled, loading, ripple switches, ARIA forwarding) from [button-base/](button-base/).
 
@@ -30,7 +31,7 @@ Components can be served with working stand-in fields that the user can type int
 6. > git submodule update --init --recursive
 7. > npm install
 8. > npm run serve
-9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html, the accordion demo is http://localhost:8000/demo/accordion.html, the alert demo is http://localhost:8000/demo/alert.html, the card demo is http://localhost:8000/demo/card.html, the app bar demo is http://localhost:8000/demo/app-bar.html, and the autocomplete demo is http://localhost:8000/demo/autocomplete.html.
+9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html, the accordion demo is http://localhost:8000/demo/accordion.html, the alert demo is http://localhost:8000/demo/alert.html, the card demo is http://localhost:8000/demo/card.html, the app bar demo is http://localhost:8000/demo/app-bar.html, the autocomplete demo is http://localhost:8000/demo/autocomplete.html, and the avatar demo is http://localhost:8000/demo/avatar.html.
 
 
 ## Running Tests
@@ -41,4 +42,4 @@ Components can be served with working stand-in fields that the user can type int
 
 [tests/a11y.spec.mjs](tests/a11y.spec.mjs) scans each demo page with axe-core, inside the components' shadow roots too. Known violations are listed in it with the reason they're not fixed yet.
 
-After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button`, `npm run build-icon-button`, `npm run build-accordion`, `npm run build-alert`, `npm run build-card`, `npm run build-app-bar` or `npm run build-autocomplete`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs. tm-autocomplete builds on tm-text-field: after editing text-field's `root.html` or `el-maker.mjs`, run `npm run build-autocomplete` too (it writes autocomplete's `root.html` and `el-maker.json`).
+After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button`, `npm run build-icon-button`, `npm run build-accordion`, `npm run build-alert`, `npm run build-card`, `npm run build-app-bar`, `npm run build-autocomplete` or `npm run build-avatar`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs. tm-autocomplete builds on tm-text-field: after editing text-field's `root.html` or `el-maker.mjs`, run `npm run build-autocomplete` too (it writes autocomplete's `root.html` and `el-maker.json`).

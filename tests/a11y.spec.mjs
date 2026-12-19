@@ -60,6 +60,11 @@ const scans = {
         await expect(page.locator('#submit button')).toBeVisible();
         await expect.poll(() => page.locator('#movie').evaluate(el => el.shadowRoot.querySelectorAll('datalist option').length)).toBe(10);
     } },
+    'avatar': { settle: async page => {
+        await expect(page.locator('#image-1 .img')).toBeVisible();
+        await expect(page.locator('#fallback-letter .letter')).toBeVisible();
+        await expect(page.locator('#fallback-icon .fallback')).toBeVisible();
+    } },
 };
 
 async function settleAccordion(page) {

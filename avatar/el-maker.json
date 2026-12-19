@@ -1,0 +1,138 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {},
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "src",
+                        "srcSet",
+                        "sizes",
+                        "alt",
+                        "variant"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "imgEl",
+                            "letterEl",
+                            "childrenSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedNodes",
+                            "toggle",
+                            "add",
+                            "remove"
+                        ]
+                    },
+                    "compacts": {
+                        "on_error_of_imgEl_assign": {
+                            "?.rootEl?.classList?.add": "failed"
+                        },
+                        "on_load_of_imgEl_assign": {
+                            "?.rootEl?.classList?.remove": "failed"
+                        },
+                        "on_slotchange_of_childrenSlot_assign": {
+                            "?.rootEl?.classList?.toggle =*": [
+                                [
+                                    "no-children",
+                                    "!?.childrenSlot?.assignedNodes|?.length"
+                                ]
+                            ]
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.imgEl": "?.clone?.querySelector?..img",
+                                "?.letterEl": "?.clone?.querySelector?..letter",
+                                "?.childrenSlot": "?.clone?.querySelector?.slot"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "src",
+                                "srcSet",
+                                "sizes",
+                                "alt",
+                                "imgEl"
+                            ],
+                            "ifAllOf": [
+                                "imgEl"
+                            ],
+                            "assign": {
+                                "?.imgEl?.srcset :=": "?.srcSet",
+                                "?.imgEl?.sizes :=": "?.sizes",
+                                "?.imgEl?.alt :=": "?.alt",
+                                "?.imgEl?.src :=": "?.src"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "alt",
+                                "letterEl"
+                            ],
+                            "ifAllOf": [
+                                "letterEl"
+                            ],
+                            "assign": {
+                                "?.letterEl?.textContent": "?.alt?.0"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "childrenSlot",
+                                "rootEl"
+                            ],
+                            "assign": {
+                                "?.rootEl?.classList?.toggle =*": [
+                                    [
+                                        "no-children",
+                                        "!?.childrenSlot?.assignedNodes|?.length"
+                                    ]
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "withAttrs": {
+                "src": "src",
+                "_src": {
+                    "mapsTo": "src",
+                    "sourceOfTruth": true
+                },
+                "srcSet": "srcset",
+                "_srcSet": {
+                    "mapsTo": "srcSet",
+                    "sourceOfTruth": true
+                },
+                "sizes": "sizes",
+                "_sizes": {
+                    "mapsTo": "sizes",
+                    "sourceOfTruth": true
+                },
+                "alt": "alt",
+                "_alt": {
+                    "mapsTo": "alt",
+                    "sourceOfTruth": true
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "circular"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

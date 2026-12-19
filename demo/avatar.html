@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-avatar demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; gap: 16px; align-items: center; }
+        /* MUI's color palette, as the demos use it (sx={{ bgcolor: deepOrange[500] }}). */
+        .deep-orange { background-color: #ff5722; }
+        .deep-purple { background-color: #673ab7; }
+        .green { background-color: #4caf50; }
+        .pink { background-color: #e91e63; }
+        /* Sizes (sx={{ width: 24, height: 24 }}). */
+        .small { width: 24px; height: 24px; font-size: 0.75rem; }
+        .large { width: 56px; height: 56px; }
+        .themed { --mui-palette-Avatar-defaultBg: #7e57c2; --mui-shape-borderRadius: 12px; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-avatar</h1>
+
+    <h2>Image avatars</h2>
+    <section>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-avatar imp-h="tree-mui/avatar/root.html" id=image-1 alt="Remy Sharp" src="media/person-1.svg">
+            <script type=precede data-extends=el-maker src="tree-mui/avatar/el-maker.json"></script>
+        </tm-avatar>
+        <tm-avatar id=image-2 alt="Travis Howard" src="media/person-2.svg"></tm-avatar>
+        <tm-avatar id=image-3 alt="Cindy Baker" src="media/person-3.svg"></tm-avatar>
+    </section>
+
+    <h2>Letter avatars</h2>
+    <section>
+        <tm-avatar id=letter-h>H</tm-avatar>
+        <tm-avatar id=letter-n class=deep-orange>N</tm-avatar>
+        <tm-avatar id=letter-op class=deep-purple>OP</tm-avatar>
+    </section>
+
+    <h2>Sizes</h2>
+    <section>
+        <tm-avatar id=size-small class=small alt="Remy Sharp" src="media/person-1.svg"></tm-avatar>
+        <tm-avatar id=size-medium alt="Remy Sharp" src="media/person-1.svg"></tm-avatar>
+        <tm-avatar id=size-large class=large alt="Remy Sharp" src="media/person-1.svg"></tm-avatar>
+    </section>
+
+    <h2>Icon avatars</h2>
+    <section>
+        <tm-avatar id=icon-folder>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg>
+        </tm-avatar>
+        <tm-avatar id=icon-pageview class=pink>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M11.5 9C10.12 9 9 10.12 9 11.5s1.12 2.5 2.5 2.5 2.5-1.12 2.5-2.5S12.88 9 11.5 9M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m-3.21 14.21-2.91-2.91c-.69.44-1.51.7-2.38.7C9 16 7 14 7 11.5S9 7 11.5 7 16 9 16 11.5c0 .88-.26 1.69-.7 2.39l2.91 2.9z"/></svg>
+        </tm-avatar>
+        <tm-avatar id=icon-assignment class=green>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1m2 14H7v-2h7zm3-4H7v-2h10zm0-4H7V7h10z"/></svg>
+        </tm-avatar>
+    </section>
+
+    <h2>Variants</h2>
+    <section>
+        <tm-avatar id=square variant=square class=deep-orange>N</tm-avatar>
+        <tm-avatar id=rounded variant=rounded class=green>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1m2 14H7v-2h7zm3-4H7v-2h10zm0-4H7V7h10z"/></svg>
+        </tm-avatar>
+    </section>
+
+    <h2>Fallbacks</h2>
+    <section>
+        <!-- A broken image: the children, else the first letter of alt, else a person icon -->
+        <tm-avatar id=fallback-children class=deep-orange alt="Remy Sharp" src="media/broken-image.jpg">B</tm-avatar>
+        <tm-avatar id=fallback-letter class=deep-orange alt="Remy Sharp" src="media/broken-image.jpg"></tm-avatar>
+        <tm-avatar id=fallback-icon src="media/broken-image.jpg"></tm-avatar>
+        <tm-avatar id=no-src></tm-avatar>
+    </section>
+
+    <h2>Theming</h2>
+    <section class=themed>
+        <tm-avatar id=themed variant=rounded>T</tm-avatar>
+    </section>
+    </main>
+</body>
+</html>
