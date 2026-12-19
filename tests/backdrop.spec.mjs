@@ -74,9 +74,11 @@ test('fades: 225ms in, 195ms out, MUI easing', async ({ page }) => {
     expect(await css(b, 'transitionDuration')).toBe('0.195s, 0.195s');
     expect(await css(b, 'transitionTimingFunction')).toContain('cubic-bezier(0.4, 0, 0.2, 1)');
     await page.locator('#show').click();
-    expect(await css(b, 'transitionDuration')).toBe('0.225s, 0.225s');
-    // It fades rather than jumping: the transitions are running right after opening.
-    expect(await running(b)).toEqual(['opacity', 'visibility']);
+    // Visibility switches at once on opening, so the first click lands.
+    expect(await css(b, 'transitionDuration')).toBe('0.225s, 0s');
+    expect(await css(b, 'visibility')).toBe('visible');
+    // It fades rather than jumping: the opacity transition is running right after opening.
+    expect(await running(b)).toEqual(['opacity']);
     await expect.poll(() => css(b, 'opacity')).toBe('1');
     await page.mouse.click(10, 10);
     expect(await running(b)).toEqual(['opacity', 'visibility']);
@@ -89,12 +91,9 @@ test('transitionDuration: CSS variables for enter and exit', async ({ page }) =>
     const b = page.locator('#slow');
     expect(await css(b, 'transitionDuration')).toBe('0.5s, 0.5s');
     await page.locator('#show-slow').click();
-    expect(await css(b, 'transitionDuration')).toBe('1s, 1s');
-    // Still fading in after half the time.
-    await page.waitForTimeout(400);
-    const mid = Number(await css(b, 'opacity'));
-    expect(mid).toBeGreaterThan(0);
-    expect(mid).toBeLessThan(1);
+    expect(await css(b, 'transitionDuration')).toBe('1s, 0s');
+    // The running fade takes the custom time.
+    expect(await b.evaluate(el => el.getAnimations().map(a => a.effect.getTiming().duration))).toEqual([1000]);
 });
 
 test('open from the start fades in too (MUI: Fade appear)', async ({ page }) => {
@@ -121,6 +120,8 @@ test('invisible: transparent, but still takes the click (a click-away layer)', a
     await page.locator('#show-menu').click();
     await expect(menu).toBeVisible();
     expect(await css(b, 'backgroundColor')).toBe('rgba(0, 0, 0, 0)');
+    // Right away, with no wait for a frame: a click there would hit the backdrop.
+    expect(await page.evaluate(() => document.elementFromPoint(600, 400)?.id)).toBe('click-away');
     // The click away lands on the backdrop, not on the button under it.
     await page.mouse.click(600, 400);
     await expect(menu).toBeHidden();

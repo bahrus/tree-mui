@@ -96,3 +96,78 @@ I also checked screenshots of the open backdrop and the click-away menu.
 2. A `transition-duration` attribute, as well as the variables?
 3. CircularProgress, so the demo can use the real thing.
 4. Modal or Dialog next, which builds on Backdrop.  The native `<dialog>` and its `::backdrop` may do much of it.
+
+## Bruce's Response I
+
+I think one unit test is failing:
+
+  1) [chromium] › tests\backdrop.spec.mjs:115:1 › invisible: transparent, but still takes the click (a click-away layer) 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#menu')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#menu') with timeout 5000ms
+      - waiting for locator('#menu')
+        14 × locator resolved to <ul id="menu" class="menu">…</ul>
+           - unexpected value "visible"
+
+
+      124 |     // The click away lands on the backdrop, not on the button under it.
+      125 |     await page.mouse.click(600, 400);
+    > 126 |     await expect(menu).toBeHidden();
+          |                        ^
+      127 |     await expect(b).not.toHaveAttribute('open');
+      128 | });
+      129 |
+        at C:\git\custom-elements\tree-mui\tests\backdrop.spec.mjs:126:24
+
+    Error Context: test-results\tests-backdrop-invisible-t-5b3df-e-click-a-click-away-layer--chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\backdrop.spec.mjs:115:1 › invisible: transparent, but still takes the click (a click-away layer) 
+  167 passed (19.5s)
+
+## Claude's Response I
+
+Thanks.  You were right: that test failed, and it was a real bug, not just a test problem.
+
+### What went wrong
+
+1. Opening the backdrop transitioned `visibility` from hidden to visible.
+2. A transition from hidden is still hidden at its first frame.  It only turns visible once a frame is drawn.
+3. So a click right after opening went through to the page under the backdrop.
+4. On a fast run the frame came in time.  Under load, as in your 19.5s run with parallel workers, it didn't.
+5. I reproduced it with `--repeat-each 40 --workers 8`.  It failed most of the time.  A probe showed that, right after opening, `elementFromPoint` found the page, not the backdrop.
+
+A person would rarely click that fast.  But a test does, and so might a script that opens the backdrop and clicks it.
+
+### The fix
+
+| State | opacity | visibility |
+|---|---|---|
+| Opening | 225ms fade | Switches at once (`0s`) |
+| Closing | 195ms fade | 195ms transition, so it stays visible until the fade ends |
+
+This is in [backdrop/root.html](../backdrop/root.html).  It no longer shares one duration variable between the states.  Each state has its own `transition`.
+
+### Test changes
+
+In [tests/backdrop.spec.mjs](../tests/backdrop.spec.mjs):
+
+1. **invisible:** right after opening, with no wait, `elementFromPoint` must find the backdrop.  This is the regression check.
+2. **fades:** the open state's durations are now `0.225s, 0s`.  Visibility is `visible` right after opening.  Only the opacity transition runs.
+3. **transitionDuration:** it used to sample opacity after 400ms.  That timing could also fail under load.  It now reads the running transition's duration (1000ms) instead.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| backdrop.spec.mjs, `--repeat-each 20 --workers 8` | 200/200 |
+| Full suite | 168/168 |
+| Full suite, `--repeat-each 3` | 504/504 |
+| Template | 2,389 bytes |
