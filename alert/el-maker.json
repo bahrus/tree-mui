@@ -1,0 +1,145 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "closable"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "severity",
+                        "variant",
+                        "color",
+                        "closable",
+                        "closeText"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "closeBtn",
+                            "actionEl",
+                            "actionSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_actionSlot_assign": {
+                            "?.action": "?.actionSlot?.assignedElements"
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.closeBtn": "?.clone?.querySelector?..close",
+                                "?.actionEl": "?.clone?.querySelector?..action",
+                                "?.actionSlot": "?.clone?.querySelector?.[name=action]"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "actionSlot"
+                            ],
+                            "assign": {
+                                "?.action": "?.actionSlot?.assignedElements"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "action"
+                            ],
+                            "ifAllOf": [
+                                "actionEl"
+                            ],
+                            "assign": {
+                                "?.actionEl?.classList?.toggle =*": [
+                                    [
+                                        "filled",
+                                        "!!?.action?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "closeBtn"
+                            ],
+                            "assign": {
+                                "?.closeBtn +=": {
+                                    "on": "click",
+                                    "get": {
+                                        "key": "close",
+                                        "dispatch": {
+                                            "type": "close",
+                                            "eventCtr": "Event",
+                                            "bubbles": false,
+                                            "composed": true
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "closeText"
+                            ],
+                            "ifAllOf": [
+                                "closeBtn"
+                            ],
+                            "assign": {
+                                "?.closeBtn?.ariaLabel": "?.closeText",
+                                "?.closeBtn?.title": "?.closeText"
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "closeText": "Close"
+                    }
+                }
+            },
+            "withAttrs": {
+                "severity": "severity",
+                "_severity": {
+                    "mapsTo": "severity",
+                    "sourceOfTruth": true,
+                    "valIfNull": "success"
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "standard"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true
+                },
+                "closable": "closable",
+                "_closable": {
+                    "mapsTo": "closable",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "closeText": "close-text",
+                "_closeText": {
+                    "mapsTo": "closeText"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

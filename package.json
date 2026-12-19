@@ -22,6 +22,7 @@
     "build-button": "node button/el-maker.mjs",
     "build-icon-button": "node icon-button/el-maker.mjs",
     "build-accordion": "node accordion/el-maker.mjs",
+    "build-alert": "node alert/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {

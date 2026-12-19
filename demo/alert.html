@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-alert demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
+        .themed {
+            --mui-palette-Alert-infoColor: #311b92;
+            --mui-palette-Alert-infoStandardBg: #ede7f6;
+            --mui-palette-Alert-infoIconColor: #673ab7;
+            --mui-shape-borderRadius: 12px;
+        }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-alert</h1>
+
+    <h2>Basic alerts</h2>
+    <section id=basic>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-alert imp-h="tree-mui/alert/root.html" severity=success id=basic-success>
+            <script type=precede data-extends=el-maker src="tree-mui/alert/el-maker.json"></script>
+            This is a success Alert.
+        </tm-alert>
+        <tm-alert severity=info id=basic-info>This is an info Alert.</tm-alert>
+        <tm-alert severity=warning id=basic-warning>This is a warning Alert.</tm-alert>
+        <tm-alert severity=error id=basic-error>This is an error Alert.</tm-alert>
+    </section>
+
+    <h2>Description (title)</h2>
+    <section id=description>
+        <tm-alert severity=success id=title-success>
+            <span slot=title>Success</span>
+            This is a success Alert with an encouraging title.
+        </tm-alert>
+        <tm-alert severity=error id=title-error>
+            <span slot=title>Error</span>
+            This is an error Alert with a scary title.
+        </tm-alert>
+    </section>
+
+    <h2>Actions</h2>
+    <section id=actions>
+        <!-- closable: the close button fires close at the host; onclose decides what closing means -->
+        <tm-alert closable id=closable onclose="this.hidden = true">
+            This Alert has a close button.
+        </tm-alert>
+        <tm-alert id=with-action>
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button slot=action color=inherit size=small imp-h="tree-mui/button/root.html" id=undo>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                UNDO
+            </tm-button>
+            This Alert uses a Button component for its action.
+        </tm-alert>
+        <tm-alert closable close-text=Dismiss id=close-text>
+            The close button here is named Dismiss.
+        </tm-alert>
+    </section>
+
+    <h2>Icons</h2>
+    <section id=icons>
+        <tm-alert severity=success id=custom-icon>
+            <svg slot=icon viewBox="0 0 24 24" aria-hidden=true><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            This success Alert has a custom icon.
+        </tm-alert>
+        <tm-alert severity=success icon=false id=no-icon>This success Alert has no icon.</tm-alert>
+        <tm-alert severity=success color=info id=color-info>This success Alert uses the info color.</tm-alert>
+    </section>
+
+    <h2>Variants</h2>
+    <h3>Outlined</h3>
+    <section id=outlined>
+        <tm-alert variant=outlined severity=success id=outlined-success>This is an outlined success Alert.</tm-alert>
+        <tm-alert variant=outlined severity=info>This is an outlined info Alert.</tm-alert>
+        <tm-alert variant=outlined severity=warning>This is an outlined warning Alert.</tm-alert>
+        <tm-alert variant=outlined severity=error>This is an outlined error Alert.</tm-alert>
+    </section>
+    <h3>Filled</h3>
+    <section id=filled>
+        <tm-alert variant=filled severity=success id=filled-success>This is a filled success Alert.</tm-alert>
+        <tm-alert variant=filled severity=info>This is a filled info Alert.</tm-alert>
+        <tm-alert variant=filled severity=warning>This is a filled warning Alert.</tm-alert>
+        <tm-alert variant=filled severity=error>This is a filled error Alert.</tm-alert>
+    </section>
+
+    <h2>Theming</h2>
+    <section id=theming class=themed>
+        <tm-alert severity=info id=themed>
+            This info Alert takes its colors and corner radius from the MUI CSS theme variables.
+        </tm-alert>
+    </section>
+    </main>
+</body>
+</html>

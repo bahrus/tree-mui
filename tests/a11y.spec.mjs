@@ -41,6 +41,10 @@ const scans = {
         await expect(page.locator('#basic-1 details')).toHaveAttribute('open');
         await page.waitForTimeout(400); // the collapse transition
     } },
+    'alert': { settle: async page => {
+        await expect(page.locator('#closable .close')).toBeVisible();
+        await expect(page.locator('#undo button')).toBeVisible();
+    } },
 };
 
 async function settleAccordion(page) {
@@ -58,6 +62,18 @@ const known = [
         rule: 'color-contrast',
         target: 'tm-text-field[helper-text="Incorrect entry."]',
         why: 'MUI\'s own colors: the error red (#d32f2f) on the filled variant\'s background (#f0f0f0) is 4.36:1, under 4.5:1.',
+    },
+    {
+        page: 'alert',
+        rule: 'color-contrast',
+        target: 'tm-alert[variant="filled"][severity="info"]',
+        why: 'MUI\'s own colors: white on the filled info background (#0288d1) is 3.85:1.  A theme can set --mui-palette-Alert-infoFilledBg.',
+    },
+    {
+        page: 'alert',
+        rule: 'color-contrast',
+        target: 'tm-alert[severity="warning"][variant="filled"]',
+        why: 'MUI\'s own colors: white on the filled warning background (#ed6c02) is 3.11:1.  A theme can set --mui-palette-Alert-warningFilledBg.',
     },
 ];
 
