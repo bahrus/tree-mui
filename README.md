@@ -34,4 +34,6 @@ Components can be served with working stand-in fields that the user can type int
 > npm test
 ```
 
+[tests/a11y.spec.mjs](tests/a11y.spec.mjs) scans each demo page with axe-core, inside the components' shadow roots too. Known violations are listed in it with the reason they're not fixed yet.
+
 After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button` or `npm run build-icon-button`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs.

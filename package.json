@@ -32,6 +32,7 @@
     "roundabout-lib": "0.0.42"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "be-gone": "0.0.5",
     "nested-regex-groups": "0.0.8",
