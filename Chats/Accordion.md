@@ -226,3 +226,29 @@ Keep the `<details>` version: its gains are behavior, and the cost is about 250 
   - both examples lose their markers (they were doubled), and the two later sentences that mentioned them now say "the template (or the markers)".
 - **The guide is in the types submodule,** so it needs its own commit there. I haven't made it.
 - **tm-accordion's `root.html`** no longer has the markers. The other three components still do, as you said, not urgently.
+
+## Bruce's Response -- Fully commit to details/summary
+
+I forgot about the browsers support for until-found.  Please fully commit to the details/summary approach if you haven't already. If no axe violations are found, do we need any aria forwarding?
+
+
+## Claude's Response II
+
+### Fully committed
+
+It already is. The button-and-region version is gone, not kept alongside. I checked the template, config, types, tests and demo, and nothing describes the old structure any more. It's all in commit `27b1991`, and there's nothing to change.
+
+### Do we need any ARIA forwarding?
+
+**No, not now.** I'd add none.
+
+What axe can and can't tell us: it checks the demo page, so "no violations" means the accordion is fine as the demo uses it. The question is whether a real page would put ARIA on `<tm-accordion>` that has to reach the summary. Going through what authors might write:
+
+- **`aria-label`:** the summary's name comes from what's slotted into `summary`, and an accordion always has summary text. An `aria-label` on the host would name nothing, but there's no gap it needs to fill. The one exception is a summary with **no text**, such as an icon only, which MUI's demos never do. MUI would take the name through `AccordionSummary`'s props, and that would be the first real case for forwarding `aria-label`. axe would catch it (`summary-name`, or a nameless disclosure), as it did for IconButton.
+- **`aria-expanded`, `aria-controls`, `aria-disabled`:** the component's own state, which `<details>` and the disabled merge supply. An author shouldn't set these, and forwarding them would let an author contradict the real state, which is the "harm" you were wary of.
+- **`aria-describedby`, `aria-labelledby` from the page:** these are references, which Reference Target would handle (`shadowrootreferencetarget` pointing at the summary) without any forwarding.
+- **`role`:** a host role would only confuse things. The accordion's semantics are inside it.
+
+That's in line with your "first do no harm": the accordion is the first component where the native elements give us everything, so there's nothing to relay. **I'd add `aria-label` forwarding only when a page actually needs an icon-only summary.** That's the same rule as Phase II: fix what a scan or a real use turns up.
+
+One related point, which isn't forwarding: **the heading level.** It's always `<h3>`, as MUI's default. A page whose accordion sits under an `<h3>` would want `<h4>`. MUI has `slotProps.heading.component` for that. A `heading-level` attribute would cover it, either by choosing between `<h2>`–`<h6>` or with `role=heading aria-level` on the element inside the summary. It's a small addition whenever you want it.
