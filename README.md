@@ -16,6 +16,7 @@
 | `<tm-avatar>` | [Avatar](https://mui.com/material-ui/react-avatar/) | [avatar/](avatar/) | Not yet |
 | `<tm-backdrop>` | [Backdrop](https://mui.com/material-ui/react-backdrop/) | [backdrop/](backdrop/) | Not yet |
 | `<tm-badge>` | [Badge](https://mui.com/material-ui/react-badge/) | [badge/](badge/) | Not yet |
+| `<tm-bottom-navigation>` | [BottomNavigation](https://mui.com/material-ui/react-bottom-navigation/), with BottomNavigationAction built in | [bottom-navigation/](bottom-navigation/) | Not yet |
 
 `tm-button` and `tm-icon-button` share their ButtonBase configuration (link, form submit and reset, disabled, loading, ripple switches, ARIA forwarding) from [button-base/](button-base/).
 
@@ -33,7 +34,7 @@ Components can be served with working stand-in fields that the user can type int
 6. > git submodule update --init --recursive
 7. > npm install
 8. > npm run serve
-9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html, the accordion demo is http://localhost:8000/demo/accordion.html, the alert demo is http://localhost:8000/demo/alert.html, the card demo is http://localhost:8000/demo/card.html, the app bar demo is http://localhost:8000/demo/app-bar.html, the autocomplete demo is http://localhost:8000/demo/autocomplete.html, the avatar demo is http://localhost:8000/demo/avatar.html, the backdrop demo is http://localhost:8000/demo/backdrop.html, and the badge demo is http://localhost:8000/demo/badge.html.
+9. Open http://localhost:8000/demo/text-field.html in a modern browser (Chrome 146+), or http://localhost:8000/demo/text-field-ssr.html for the server-rendered version (functional stand-ins before JavaScript loads, then a seamless handoff). The button demos are http://localhost:8000/demo/button.html and http://localhost:8000/demo/icon-button.html, the accordion demo is http://localhost:8000/demo/accordion.html, the alert demo is http://localhost:8000/demo/alert.html, the card demo is http://localhost:8000/demo/card.html, the app bar demo is http://localhost:8000/demo/app-bar.html, the autocomplete demo is http://localhost:8000/demo/autocomplete.html, the avatar demo is http://localhost:8000/demo/avatar.html, the backdrop demo is http://localhost:8000/demo/backdrop.html, the badge demo is http://localhost:8000/demo/badge.html, and the bottom navigation demo is http://localhost:8000/demo/bottom-navigation.html.
 
 
 ## Running Tests
@@ -44,4 +45,4 @@ Components can be served with working stand-in fields that the user can type int
 
 [tests/a11y.spec.mjs](tests/a11y.spec.mjs) scans each demo page with axe-core, inside the components' shadow roots too. Known violations are listed in it with the reason they're not fixed yet.
 
-After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button`, `npm run build-icon-button`, `npm run build-accordion`, `npm run build-alert`, `npm run build-card`, `npm run build-app-bar`, `npm run build-autocomplete`, `npm run build-avatar`, `npm run build-backdrop` or `npm run build-badge`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs. tm-autocomplete builds on tm-text-field: after editing text-field's `root.html` or `el-maker.mjs`, run `npm run build-autocomplete` too (it writes autocomplete's `root.html` and `el-maker.json`).
+After editing a component's `el-maker.mjs`, regenerate its `el-maker.json` (`npm run build-text-field`, `npm run build-button`, `npm run build-icon-button`, `npm run build-accordion`, `npm run build-alert`, `npm run build-card`, `npm run build-app-bar`, `npm run build-autocomplete`, `npm run build-avatar`, `npm run build-backdrop`, `npm run build-badge` or `npm run build-bottom-navigation`). After editing [button-base/config.mjs](button-base/config.mjs), regenerate both button configs. tm-autocomplete builds on tm-text-field: after editing text-field's `root.html` or `el-maker.mjs`, run `npm run build-autocomplete` too (it writes autocomplete's `root.html` and `el-maker.json`).

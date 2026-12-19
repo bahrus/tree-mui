@@ -29,6 +29,7 @@
     "build-avatar": "node avatar/el-maker.mjs",
     "build-backdrop": "node backdrop/el-maker.mjs",
     "build-badge": "node badge/el-maker.mjs",
+    "build-bottom-navigation": "node bottom-navigation/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {

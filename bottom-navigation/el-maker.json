@@ -1,0 +1,135 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {},
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "actions",
+                        "value",
+                        "showLabels"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "formEl",
+                            "actionTemplate"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "toggleAttribute",
+                            "namedItem"
+                        ]
+                    },
+                    "compacts": {
+                        "on_input_of_formEl_assign": {
+                            "?.value": "?.radioList?.value",
+                            "?.pickCount +=": 1
+                        },
+                        "when_pickCount_changes_dispatch": "change",
+                        "on_slotchange_of_formEl_assign": {
+                            "?.radioList": "?.formEl?.elements?.namedItem?.nav",
+                            "?.radioList?.value": "?.value"
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.formEl": "?.clone?.querySelector?..form",
+                                "?.actionTemplate": "?.clone?.querySelector?..action-template"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "actions",
+                                "formEl"
+                            ],
+                            "ifAllOf": [
+                                "formEl",
+                                "actionTemplate"
+                            ],
+                            "assign": {
+                                "?.formEl =>": {
+                                    "do": "builtIns.manageTemplateList",
+                                    "get": {
+                                        "forEach": "?.actions",
+                                        "instantiate": "?.actionTemplate",
+                                        "forget": true
+                                    },
+                                    "fromEachItem": {
+                                        "toClone": {
+                                            "?.querySelector?..radio?.value": "?.value",
+                                            "?.querySelector?.slot?.name": "?.value",
+                                            "?.querySelector?..label?.textContent": "?.label"
+                                        },
+                                        "withOptions": {
+                                            "withMethods": [
+                                                "querySelector"
+                                            ]
+                                        },
+                                        "get": {
+                                            "key": "?.value"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "value",
+                                "actions",
+                                "radioList"
+                            ],
+                            "ifAllOf": [
+                                "radioList"
+                            ],
+                            "assign": {
+                                "?.radioList?.value": "?.value"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "showLabels"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "show-labels",
+                                        "!!?.showLabels"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "actions": [],
+                        "showLabels": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "actions": "actions",
+                "_actions": {
+                    "mapsTo": "actions",
+                    "instanceOf": "Array"
+                },
+                "value": "value",
+                "_value": {
+                    "mapsTo": "value",
+                    "sourceOfTruth": true
+                },
+                "showLabels": "show-labels",
+                "_showLabels": {
+                    "mapsTo": "showLabels",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

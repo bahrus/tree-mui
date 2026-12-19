@@ -75,6 +75,11 @@ const scans = {
         await expect.poll(() => page.locator('#max-100 .badge').evaluate(el => el.innerText)).toBe('99+');
         await expect(page.locator('#notifications button')).toBeVisible();
     } },
+    'bottom-navigation': { settle: async page => {
+        await expect(page.locator('#simple').getByRole('radio', { name: 'Recents' })).toBeChecked();
+        await expect(page.locator('#themed').getByRole('radio', { name: 'Favorites' })).toBeChecked();
+        await page.waitForTimeout(400); // the label transitions
+    } },
 };
 
 async function settleAccordion(page) {

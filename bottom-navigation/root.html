@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-bottom-navigation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-bottom-navigation show-labels value=recents actions='[{"value":"recents","label":"Recents"},{"value":"favorites","label":"Favorites"}]'>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's BottomNavigation, with its BottomNavigationActions built in
+                 * from the `actions` list.  Each action's icon is the light DOM
+                 * child with slot set to the action's value.
+                 *
+                 * Each action is a label around a radio.  The radios share a name
+                 * in the shadow form, so exactly one is checked, the keyboard works
+                 * the way radios do, and screen readers hear which is selected.
+                 * The el-maker config checks the right one through the form's
+                 * RadioNodeList (form.elements.nav.value = value).
+                 */
+                :host {
+                    display: flex;
+                    justify-content: center;
+                    height: 56px;
+                    background-color: var(--mui-palette-background-paper, #fff);
+                }
+                :host([hidden]) { display: none; }
+                form { display: contents; }
+
+                .action {
+                    position: relative;
+                    flex: 1;
+                    display: inline-flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    box-sizing: border-box;
+                    min-width: 80px;
+                    max-width: 168px;
+                    padding: 0 12px;
+                    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    cursor: pointer;
+                    user-select: none;
+                    -webkit-tap-highlight-color: transparent;
+                    transition: color 250ms cubic-bezier(0.4, 0, 0.2, 1), padding-top 250ms cubic-bezier(0.4, 0, 0.2, 1);
+                }
+                /* The radio covers the action, unseen: it takes the click and the focus. */
+                .radio {
+                    position: absolute;
+                    inset: 0;
+                    margin: 0;
+                    appearance: none;
+                    opacity: 0;
+                    cursor: inherit;
+                }
+                .action:has(.radio:checked) {
+                    color: var(--mui-palette-primary-main, #1976d2);
+                }
+                .action:has(.radio:focus-visible) {
+                    background-color: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12));
+                }
+                ::slotted(svg) {
+                    width: 24px;
+                    height: 24px;
+                    flex-shrink: 0;
+                    fill: currentColor;
+                }
+                .label {
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-size: 0.75rem;
+                    line-height: 1.66;
+                    opacity: 1;
+                    transition: font-size 250ms cubic-bezier(0.4, 0, 0.2, 1), opacity 250ms cubic-bezier(0.4, 0, 0.2, 1);
+                    transition-delay: 0.1s;
+                }
+                .action:has(.radio:checked) .label { font-size: 0.875rem; }
+
+                /* Without show-labels, only the selected action has its label. */
+                :host(:not([show-labels])) .action:not(:has(.radio:checked)) {
+                    padding-top: 14px;
+                }
+                :host(:not([show-labels])) .action:not(:has(.radio:checked)) .label {
+                    opacity: 0;
+                    transition-delay: 0s;
+                }
+            </style>
+            <form class=form>
+                <template class=action-template><label class=action part=action><input class=radio type=radio name=nav><slot></slot><span class=label part=label></span></label></template>
+            </form>
+        </template>
+        <svg slot=recents viewBox="0 0 24 24" aria-hidden=true><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9m-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>
+        <svg slot=favorites viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+    </tm-bottom-navigation>
+</body>
+</html>
