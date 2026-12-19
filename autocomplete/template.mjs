@@ -7,7 +7,7 @@
  *    el-maker config fills from the `options` property;
  *  - MUI's clear and popup indicators;
  *  - the CSS for those.
- * The suggestions popup is the browser's own (see Chats/Autocomplete.md).
+ * The suggestions popup is the browser's own (see Chats/WIP/Autocomplete.md).
  * Run with `npm run build-autocomplete`; don't edit root.html by hand.
  */
 
