@@ -1,0 +1,74 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {},
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "position",
+                        "color",
+                        "elevation",
+                        "variant",
+                        "disableGutters"
+                    ],
+                    "assignOptions": {
+                        "withMethods": [
+                            "toggleAttribute"
+                        ]
+                    },
+                    "merges": [
+                        {
+                            "ifKeyIn": [
+                                "disableGutters"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-gutters",
+                                        "!!?.disableGutters"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableGutters": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "position": "position",
+                "_position": {
+                    "mapsTo": "position",
+                    "sourceOfTruth": true,
+                    "valIfNull": "fixed"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "primary"
+                },
+                "elevation": "elevation",
+                "_elevation": {
+                    "mapsTo": "elevation",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 4
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "regular"
+                },
+                "disableGutters": "disable-gutters",
+                "_disableGutters": {
+                    "mapsTo": "disableGutters",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

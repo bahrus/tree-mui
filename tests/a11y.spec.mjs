@@ -50,6 +50,11 @@ const scans = {
         await expect(page.locator('#settings button')).toBeVisible();
         await expect(page.locator('#basic .avatar slot')).toHaveClass(/empty/);
     } },
+    'app-bar': { settle: async page => {
+        await expect(page.locator('#menu button')).toBeVisible();
+        await expect(page.locator('#login button')).toBeVisible();
+        await expect(page.locator('#basic')).toHaveAttribute('color', 'primary');
+    } },
 };
 
 async function settleAccordion(page) {

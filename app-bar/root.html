@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-app-bar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-app-bar position=static>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's AppBar (a square Paper, elevation 4, rendered as <header>)
+                 * with its usual Toolbar built in.  The host takes the position, so
+                 * it's the host that is fixed or sticky; the header inside is the
+                 * Paper.
+                 */
+                :host {
+                    display: block;
+                    box-sizing: border-box;
+                    width: 100%;
+                    flex-shrink: 0;
+                    z-index: var(--mui-zIndex-appBar, 1100);
+                    /* position, as MUI's; fixed is the default */
+                    position: fixed;
+                    top: 0;
+                    left: auto;
+                    right: 0;
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                    --_shadow: var(--mui-shadows-4, 0px 2px 4px -1px rgba(0,0,0,0.2), 0px 4px 5px 0px rgba(0,0,0,0.14), 0px 1px 10px 0px rgba(0,0,0,0.12));
+                    /* color, as MUI's; primary is the default */
+                    --_bg: var(--mui-palette-primary-main, #1976d2);
+                    --_color: var(--mui-palette-primary-contrastText, #fff);
+                }
+                :host([hidden]) { display: none; }
+                :host([position=absolute]) { position: absolute; }
+                :host([position=sticky]) { position: sticky; }
+                :host([position=static]) { position: static; }
+                :host([position=relative]) { position: relative; }
+
+                :host([color=secondary]) {
+                    --_bg: var(--mui-palette-secondary-main, #9c27b0);
+                    --_color: var(--mui-palette-secondary-contrastText, #fff);
+                }
+                :host([color=error]) {
+                    --_bg: var(--mui-palette-error-main, #d32f2f);
+                    --_color: var(--mui-palette-error-contrastText, #fff);
+                }
+                :host([color=info]) {
+                    --_bg: var(--mui-palette-info-main, #0288d1);
+                    --_color: var(--mui-palette-info-contrastText, #fff);
+                }
+                :host([color=success]) {
+                    --_bg: var(--mui-palette-success-main, #2e7d32);
+                    --_color: var(--mui-palette-success-contrastText, #fff);
+                }
+                :host([color=warning]) {
+                    --_bg: var(--mui-palette-warning-main, #ed6c02);
+                    --_color: var(--mui-palette-warning-contrastText, #fff);
+                }
+                :host([color=default]) {
+                    --_bg: var(--mui-palette-AppBar-defaultBg, #f5f5f5);
+                    --_color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                }
+                :host([color=inherit]) {
+                    --_bg: var(--mui-palette-background-paper, #fff);
+                    --_color: inherit;
+                }
+                :host([color=transparent]) {
+                    --_bg: transparent;
+                    --_color: inherit;
+                }
+                /* MUI's elevation={0}, common for flat app bars. */
+                :host([elevation="0"]) { --_shadow: none; }
+
+                /* ---------- AppBar ---------- */
+                .root {
+                    display: flex;
+                    flex-direction: column;
+                    box-sizing: border-box;
+                    background-color: var(--_bg);
+                    color: var(--_color);
+                    box-shadow: var(--_shadow);
+                    transition: box-shadow 300ms var(--_ease) 0ms;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                }
+
+                /* ---------- Toolbar ---------- */
+                .toolbar {
+                    position: relative;
+                    display: flex;
+                    align-items: center;
+                    min-height: 56px;
+                    padding: 0 16px;
+                }
+                @media (min-width: 0px) and (orientation: landscape) {
+                    .toolbar { min-height: 48px; }
+                }
+                @media (min-width: 600px) {
+                    .toolbar { min-height: 64px; padding: 0 24px; }
+                }
+                :host([variant=dense]) .toolbar { min-height: 48px; }
+                :host([disable-gutters]) .toolbar { padding: 0; }
+
+                /* The title: Typography h6, taking the free space (MUI's demos: flexGrow 1). */
+                ::slotted([slot=title]) {
+                    flex-grow: 1;
+                    margin: 0;
+                    font-weight: 500;
+                    font-size: 1.25rem;
+                    line-height: 1.6;
+                    letter-spacing: 0.0075em;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                /* The start slot: MUI's demos give the menu button margin-right 16px. */
+                ::slotted([slot=start]) { margin-right: 16px; }
+            </style>
+            <header class=root part=root>
+                <div class=toolbar part=toolbar><slot name=start></slot><slot name=title></slot><slot></slot></div>
+            </header>
+        </template>
+        <span slot=title>News</span>
+    </tm-app-bar>
+</body>
+</html>

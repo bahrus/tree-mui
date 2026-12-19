@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-app-bar demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; flex-direction: column; gap: 16px; max-width: 800px; }
+        /* A scrolling box for the sticky and absolute demos. */
+        .frame { position: relative; height: 200px; overflow: auto; border: 1px solid rgba(0,0,0,.12); }
+        .frame p { margin: 16px; }
+        .frame .pad { padding-top: 64px; }
+        .themed {
+            --mui-palette-primary-main: #6a1b9a;
+            --mui-palette-primary-contrastText: #fff;
+        }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-app-bar</h1>
+
+    <h2>Basic app bar</h2>
+    <section>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-app-bar position=static imp-h="tree-mui/app-bar/root.html" id=basic>
+            <script type=precede data-extends=el-maker src="tree-mui/app-bar/el-maker.json"></script>
+            <!-- FIRST tm-icon-button: imp-h + precede define it -->
+            <tm-icon-button slot=start edge=start color=inherit aria-label=menu size=large id=menu
+                imp-h="tree-mui/icon-button/root.html">
+                <script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>
+            </tm-icon-button>
+            <span slot=title>News</span>
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button color=inherit imp-h="tree-mui/button/root.html" id=login>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Login
+            </tm-button>
+        </tm-app-bar>
+    </section>
+
+    <h2>App bar with an end icon</h2>
+    <section>
+        <tm-app-bar position=static id=account>
+            <tm-icon-button slot=start edge=start color=inherit aria-label=menu size=large>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>
+            </tm-icon-button>
+            <span slot=title>Photos</span>
+            <tm-icon-button color=inherit aria-label="account of current user" size=large>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6m0 14c-2.03 0-4.43-.82-6.14-2.88C7.55 15.8 9.68 15 12 15s4.45.8 6.14 2.12C16.43 19.18 14.03 20 12 20"/></svg>
+            </tm-icon-button>
+        </tm-app-bar>
+    </section>
+
+    <h2>Dense (desktop only in MUI)</h2>
+    <section>
+        <tm-app-bar position=static variant=dense id=dense>
+            <tm-icon-button slot=start edge=start color=inherit aria-label=menu>
+                <svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>
+            </tm-icon-button>
+            <span slot=title>Photos</span>
+        </tm-app-bar>
+    </section>
+
+    <h2>Colors and elevation</h2>
+    <section>
+        <tm-app-bar position=static color=secondary id=secondary><span slot=title>Secondary</span></tm-app-bar>
+        <tm-app-bar position=static color=default id=default><span slot=title>Default</span></tm-app-bar>
+        <tm-app-bar position=static color=transparent elevation=0 id=transparent><span slot=title>Transparent, elevation 0</span></tm-app-bar>
+        <tm-app-bar position=static disable-gutters id=no-gutters><span slot=title>Disable gutters</span></tm-app-bar>
+    </section>
+
+    <h2>Sticky and absolute</h2>
+    <section>
+        <div class=frame id=sticky-frame tabindex=0 role=region aria-label="Sticky demo">
+            <tm-app-bar position=sticky id=sticky><span slot=title>Sticky</span></tm-app-bar>
+            <p>Scroll this box.</p>
+            <p>The app bar stays at the top of it.</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            <p>Suspendisse malesuada lacus ex, sit amet blandit leo lobortis eget.</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            <p>Suspendisse malesuada lacus ex, sit amet blandit leo lobortis eget.</p>
+        </div>
+        <div class=frame tabindex=0 role=region aria-label="Absolute demo">
+            <tm-app-bar position=absolute id=absolute><span slot=title>Absolute</span></tm-app-bar>
+            <p class=pad>Absolute: at the top right of its positioned container, over the content.</p>
+        </div>
+    </section>
+
+    <h2>Theming</h2>
+    <section class=themed>
+        <tm-app-bar position=static id=themed><span slot=title>Primary from the theme</span></tm-app-bar>
+    </section>
+    </main>
+</body>
+</html>
