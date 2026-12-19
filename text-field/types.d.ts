@@ -58,6 +58,13 @@ export interface EndUserProps {
     maxRows: number;
     /** Custom validity message (from face-up). */
     validationMessage: string;
+    /**
+     * Forwarded to the inner <input> or <textarea>, which is what gets focus:
+     * the accessible name of a field without a visible label.  MUI:
+     * slotProps.htmlInput['aria-label'].  Named after the attribute, so the
+     * native el.ariaLabel (which sets the attribute) works too.
+     */
+    'aria-label': string;
 }
 
 export interface AllProps extends EndUserProps {

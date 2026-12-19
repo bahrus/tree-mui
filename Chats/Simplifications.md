@@ -201,3 +201,23 @@ Please add this now.
 ### Suggested next step
 
 Item 2 above is the first real accessibility bug the scan has turned up, and it's the same thing as Button's ARIA forwarding. When you're comfortable with the approach, tm-text-field's `aria-label` (and `aria-describedby`, which Reference Target would also cover) is where I'd start.
+
+## Bruce's Response - Fix Item 2
+
+Please fix Item 2 above.
+
+
+## Claude's Implementation Notes - Item 2
+
+**Status:** fixed. The whole suite passed 228 of 228 (`--repeat-each 3`). Nothing is committed.
+
+- **[text-field/el-maker.mjs](../text-field/el-maker.mjs):** `aria-label` on `tm-text-field` is forwarded to the inner `<input>` and `<textarea>`. It uses the same approach as button-base: a prop named after the attribute and a ` :=` merge, so later changes are followed and the native `el.ariaLabel` works too. It's in `EndUserProps` (MUI: `slotProps.htmlInput['aria-label']`).
+- **[demo/text-field.html](../demo/text-field.html):** the "Weight" field has `aria-label=weight`, as in MUI's demo.
+- **[tests/a11y.spec.mjs](../tests/a11y.spec.mjs):** the two "Weight" entries are out of `known`, and the scan passes without them. The contrast entry (MUI's own colors) stays.
+- **A new test in [tests/text-field.spec.mjs](../tests/text-field.spec.mjs)** checks:
+  - the field is a textbox named "weight";
+  - setting `el.ariaLabel` renames it;
+  - on a multiline field, the label reaches the `<textarea>`;
+  - on a labelled field, an `aria-label` overrides the label's text, and removing it gives the name back to the label.
+
+**Only `aria-label`, for now.** `aria-describedby` and `aria-labelledby` from the page would point at ids outside the shadow root, so forwarding them doesn't work. `shadowrootreferencetarget` (see the Reference Target section above) is the better route for references from the page to the field.

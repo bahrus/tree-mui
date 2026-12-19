@@ -30,6 +30,7 @@ const props = {
     type: 'type',
     placeholder: 'placeholder',
     autoComplete: 'autoComplete',
+    'aria-label': 'aria-label',
     autoFocus: 'autoFocus',
     pattern: 'pattern',
     minLength: 'minLength',
@@ -165,6 +166,19 @@ const merges = [
         }
     },
     {
+        // The host isn't what gets focus, so an aria-label on it would name
+        // nothing (axe: "Form elements must have labels").  The prop is named
+        // after the attribute, so truth-sourcer follows later changes, as in
+        // button-base.  A removed attribute comes through as '', which ARIA
+        // reads as absent: the <label> names the control again.
+        ifKeyIn: [props['aria-label']],
+        ifAllOf: [props.inputEl],
+        assign: {
+            '?.inputEl?.aria-label :=': '?.aria-label',
+            '?.textareaEl?.aria-label :=': '?.aria-label',
+        }
+    },
+    {
         ifKeyIn: [props.type],
         ifAllOf: [props.inputEl, props.type],
         assign: {
@@ -263,6 +277,7 @@ const raConfig = {
         props.type, props.placeholder, props.autoComplete, props.autoFocus,
         props.multiline, props.rows, props.minRows, props.maxRows, props.formDisabled,
         props.pattern, props.minLength, props.maxLength, props.min, props.max, props.step,
+        props['aria-label'],
     ],
     weakRef: {
         properties: elementRefs,
@@ -355,6 +370,8 @@ const withAttrs = {
     [`_${props.minRows}`]: { mapsTo: props.minRows, instanceOf: 'Number' },
     [props.maxRows]: 'max-rows',
     [`_${props.maxRows}`]: { mapsTo: props.maxRows, instanceOf: 'Number' },
+    [props['aria-label']]: 'aria-label',
+    [`_${props['aria-label']}`]: { mapsTo: props['aria-label'], sourceOfTruth: true },
 };
 
 /** @type {ElMakerConfig<AP>} */

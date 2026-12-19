@@ -144,6 +144,24 @@ test('the show-password adornment can change the type', async ({ page }) => {
     await expect(control(page, 'adornment-password')).toHaveAttribute('type', 'text');
 });
 
+test('aria-label names the native control, and follows later changes', async ({ page }) => {
+    // A field with no visible label, as in MUI's adornment demo.
+    await expect(page.getByRole('textbox', { name: 'weight', exact: true })).toBeVisible();
+    const host = page.locator('#adornment-weight');
+    // The native property sets the attribute, which is forwarded.
+    await host.evaluate(el => el.ariaLabel = 'weight in kg');
+    await expect(page.getByRole('textbox', { name: 'weight in kg' })).toBeVisible();
+    // On a multiline field it reaches the textarea.
+    await host.evaluate(el => el.multiline = true);
+    await expect(host.locator('textarea')).toHaveAttribute('aria-label', 'weight in kg');
+    // A labelled field: removing aria-label gives the name back to the label.
+    const labelled = page.locator('#outlined-basic');
+    await labelled.evaluate(el => el.setAttribute('aria-label', 'Override'));
+    await expect(page.getByRole('textbox', { name: 'Override' })).toBeVisible();
+    await labelled.evaluate(el => el.removeAttribute('aria-label'));
+    await expect(page.getByRole('textbox', { name: 'Outlined', exact: true })).toBeVisible();
+});
+
 test('autofocus focuses the native control', async ({ page }) => {
     await expect(page.locator('#color tm-text-field[autofocus] input')).toBeFocused();
 });

@@ -45,7 +45,8 @@
                         "maxLength",
                         "min",
                         "max",
-                        "step"
+                        "step",
+                        "aria-label"
                     ],
                     "weakRef": {
                         "properties": [
@@ -223,6 +224,18 @@
                                 "?.inputEl?.step :=": "?.step",
                                 "?.textareaEl?.minlength :=": "?.minLength",
                                 "?.textareaEl?.maxlength :=": "?.maxLength"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.aria-label :=": "?.aria-label",
+                                "?.textareaEl?.aria-label :=": "?.aria-label"
                             }
                         },
                         {
@@ -529,6 +542,11 @@
                 "_maxRows": {
                     "mapsTo": "maxRows",
                     "instanceOf": "Number"
+                },
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
                 }
             }
         },

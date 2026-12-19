@@ -81,7 +81,7 @@
     <h2>Input Adornments</h2>
     <div class="row m" id=adornments>
         <tm-text-field id=adornment-kg label="With normal TextField"><span slot=start-adornment>kg</span></tm-text-field>
-        <tm-text-field id=adornment-weight helper-text="Weight"><span slot=end-adornment>kg</span></tm-text-field>
+        <tm-text-field id=adornment-weight helper-text="Weight" aria-label=weight><span slot=end-adornment>kg</span></tm-text-field>
         <tm-text-field id=adornment-password label="Password" type=password>
             <button slot=end-adornment class=icon-btn type=button aria-label="show the password"
                 onclick="const tf = this.closest('tm-text-field'); const show = tf.type === 'password'; tf.type = show ? 'text' : 'password'; this.ariaLabel = show ? 'hide the password' : 'show the password';">

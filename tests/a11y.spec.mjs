@@ -39,18 +39,6 @@ const pages = {
 const known = [
     {
         page: 'text-field',
-        rule: 'label',
-        target: '#adornment-weight',
-        why: 'MUI\'s demo labels this field with aria-label on the inner input (inputProps). tm-text-field doesn\'t forward ARIA to its input yet (see Chats/Simplifications.md, item 4).',
-    },
-    {
-        page: 'text-field',
-        rule: 'label-title-only',
-        target: '#adornment-weight',
-        why: 'The same field: its only text is the helper text.',
-    },
-    {
-        page: 'text-field',
         rule: 'color-contrast',
         target: 'tm-text-field[helper-text="Incorrect entry."]',
         why: 'MUI\'s own colors: the error red (#d32f2f) on the filled variant\'s background (#f0f0f0) is 4.36:1, under 4.5:1.',
