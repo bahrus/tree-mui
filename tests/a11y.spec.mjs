@@ -11,26 +11,42 @@ import AxeBuilder from '@axe-core/playwright';
  * take it out when it's fixed.
  */
 
-/** What each page needs before it has settled. */
-const pages = {
-    'button': async page => {
+/**
+ * The scans, by name: which demo page (the name, unless `page` says
+ * otherwise), and what it needs before it has settled.
+ */
+const scans = {
+    'button': { settle: async page => {
         await expect(page.locator('#text-basic button')).toBeVisible();
         await expect(page.locator('#text tm-button[href] a .content')).toBeAttached();
-    },
-    'icon-button': async page => {
+    } },
+    'icon-button': { settle: async page => {
         await expect(page.locator('#delete button')).toBeVisible();
         await expect(page.locator('#to-top a .content')).toBeAttached();
-    },
-    'text-field': async page => {
+    } },
+    'text-field': { settle: async page => {
         await expect(page.locator('#outlined-basic input')).toBeVisible();
         await expect(page.locator('#adornment-kg .adornment.start')).toBeVisible();
-    },
-    'text-field-ssr': async page => {
+    } },
+    'text-field-ssr': { settle: async page => {
         // after the handoff from the server-rendered stand-ins
         await expect(page.locator('.stand-in')).toHaveCount(0);
         await expect(page.locator('#first-name input')).toBeVisible();
-    },
+    } },
+    'accordion': { settle: settleAccordion },
+    // Collapsed details are hidden (content-visibility), so axe skips them: scan them open too.
+    'accordion-expanded': { page: 'accordion', settle: async page => {
+        await settleAccordion(page);
+        await page.locator('tm-accordion:not([disabled])').evaluateAll(els => els.forEach(e => e.expanded = true));
+        await expect(page.locator('#basic-1 details')).toHaveAttribute('open');
+        await page.waitForTimeout(400); // the collapse transition
+    } },
 };
+
+async function settleAccordion(page) {
+    await expect(page.locator('#basic-1 .summary')).toBeVisible();
+    await expect(page.locator('#agree button')).toBeVisible();
+}
 
 /**
  * Violations we know about and have decided not to fix yet, by page, rule and
@@ -48,9 +64,9 @@ const known = [
 const matches = (k, name, rule, node) =>
     k.page === name && k.rule === rule && JSON.stringify(node.target).includes(JSON.stringify(k.target).slice(1, -1));
 
-for (const [name, settle] of Object.entries(pages)) {
+for (const [name, { page: pageName = name, settle }] of Object.entries(scans)) {
     test(`${name}: no accessibility violations beyond the known ones`, async ({ page }) => {
-        await page.goto(`./demo/${name}.html`);
+        await page.goto(`./demo/${pageName}.html`);
         await settle(page);
         const { violations } = await new AxeBuilder({ page }).analyze();
 

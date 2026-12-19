@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-accordion demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { max-width: 600px; }
+        .secondary { color: rgba(0, 0, 0, 0.6); }
+        .themed {
+            --mui-palette-background-paper: #f3e5f5;
+            --mui-palette-divider: rgba(106, 27, 154, 0.3);
+            --mui-shape-borderRadius: 12px;
+        }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-accordion</h1>
+
+    <h2>Basic accordion</h2>
+    <section id=basic>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-accordion imp-h="tree-mui/accordion/root.html" id=basic-1>
+            <script type=precede data-extends=el-maker src="tree-mui/accordion/el-maker.json"></script>
+            <span slot=summary>Accordion 1</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </tm-accordion>
+        <tm-accordion id=basic-2>
+            <span slot=summary>Accordion 2</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </tm-accordion>
+        <tm-accordion expanded id=basic-actions>
+            <span slot=summary>Accordion Actions</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button slot=actions imp-h="tree-mui/button/root.html" id=cancel>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Cancel
+            </tm-button>
+            <tm-button slot=actions id=agree>Agree</tm-button>
+        </tm-accordion>
+    </section>
+
+    <h2>Expand icon</h2>
+    <section id=expand-icon>
+        <tm-accordion>
+            <span slot=summary>Accordion 1</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="m20 12-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </tm-accordion>
+        <tm-accordion>
+            <span slot=summary>Accordion 2</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="m7 10 5 5 5-5z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </tm-accordion>
+    </section>
+
+    <h2>Expanded by default</h2>
+    <section id=expanded-default>
+        <tm-accordion expanded id=expanded-1>
+            <span slot=summary>Expanded by default</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </tm-accordion>
+        <tm-accordion>
+            <span slot=summary>Header</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+            malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </tm-accordion>
+    </section>
+
+    <h2>Disabled item</h2>
+    <section id=disabled>
+        <tm-accordion>
+            <span slot=summary>Accordion 1</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        </tm-accordion>
+        <tm-accordion>
+            <span slot=summary>Accordion 2</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        </tm-accordion>
+        <tm-accordion disabled id=disabled-item>
+            <span slot=summary>Disabled Accordion</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        </tm-accordion>
+    </section>
+
+    <h2>Controlled accordion (one open at a time)</h2>
+    <!-- MUI's demo keeps the open panel in React state.  Here a click on a
+         summary reaches the host (the event is composed), and closes the others. -->
+    <section id=controlled onclick="const own = event.target.closest('tm-accordion'); if (own && event.composedPath().some(n => n.classList?.contains('summary'))) for (const a of this.querySelectorAll('tm-accordion')) if (a !== own) a.expanded = false;">
+        <tm-accordion id=panel1>
+            <span slot=summary style="width: 33%; flex-shrink: 0">General settings</span><span slot=summary class=secondary>I am an accordion</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Nulla facilisi. Phasellus sollicitudin nulla et quam mattis feugiat.
+            Aliquam eget maximus est, id dignissim quam.
+        </tm-accordion>
+        <tm-accordion id=panel2>
+            <span slot=summary style="width: 33%; flex-shrink: 0">Users</span><span slot=summary class=secondary>You are currently not an owner</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Donec placerat, lectus sed mattis semper, neque lectus feugiat lectus,
+            varius pulvinar diam eros in elit. Pellentesque convallis laoreet laoreet.
+        </tm-accordion>
+        <tm-accordion id=panel3>
+            <span slot=summary style="width: 33%; flex-shrink: 0">Advanced settings</span><span slot=summary class=secondary>Filtering has been entirely disabled for whole web server</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Nunc vitae orci ultricies, auctor nunc in, volutpat nisl. Integer sit
+            amet egestas eros, vitae egestas augue.
+        </tm-accordion>
+        <tm-accordion id=panel4>
+            <span slot=summary style="width: 33%; flex-shrink: 0">Personal data</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Nunc vitae orci ultricies, auctor nunc in, volutpat nisl. Integer sit
+            amet egestas eros, vitae egestas augue.
+        </tm-accordion>
+    </section>
+
+    <h2>Disable gutters</h2>
+    <section id=gutters>
+        <tm-accordion disable-gutters expanded id=no-gutters>
+            <span slot=summary>No gutters: no margin, and the summary stays 48px</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        </tm-accordion>
+        <tm-accordion disable-gutters>
+            <span slot=summary>Another one</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        </tm-accordion>
+    </section>
+
+    <h2>Square and outlined</h2>
+    <section id=variants>
+        <div><tm-accordion square id=square>
+            <span slot=summary>Square</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            No rounded corners.
+        </tm-accordion></div>
+        <p></p>
+        <div><tm-accordion variant=outlined id=outlined>
+            <span slot=summary>Outlined</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            A border instead of a shadow.
+        </tm-accordion></div>
+    </section>
+
+    <h2>Theming</h2>
+    <section class=themed id=theming>
+        <tm-accordion id=themed-1>
+            <span slot=summary>Themed</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Paper color, divider and corner radius from MUI's CSS variables.
+        </tm-accordion>
+        <tm-accordion>
+            <span slot=summary>Themed</span>
+            <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            Paper color, divider and corner radius from MUI's CSS variables.
+        </tm-accordion>
+    </section>
+    </main>
+</body>
+</html>

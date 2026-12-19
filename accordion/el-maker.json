@@ -1,0 +1,186 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "expanded",
+                    "disabled",
+                    "square"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "expanded",
+                        "disabled",
+                        "disableGutters",
+                        "square",
+                        "variant"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "detailsEl",
+                            "summaryEl",
+                            "actionsEl",
+                            "actionsSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_toggle_of_detailsEl_assignFromEvent": {
+                            "?.toggleEvent": "?."
+                        },
+                        "on_slotchange_of_actionsSlot_assign": {
+                            "?.actions": "?.actionsSlot?.assignedElements"
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.detailsEl": "?.clone?.querySelector?.details",
+                                "?.summaryEl": "?.clone?.querySelector?.summary",
+                                "?.actionsEl": "?.clone?.querySelector?..actions",
+                                "?.actionsSlot": "?.clone?.querySelector?.[name=actions]"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "actionsSlot"
+                            ],
+                            "assign": {
+                                "?.actions": "?.actionsSlot?.assignedElements"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "actions"
+                            ],
+                            "ifAllOf": [
+                                "actionsEl"
+                            ],
+                            "assign": {
+                                "?.actionsEl?.classList?.toggle =*": [
+                                    [
+                                        "filled",
+                                        "!!?.actions?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "toggleEvent"
+                            ],
+                            "ifAllOf": [
+                                "detailsEl"
+                            ],
+                            "assign": {
+                                "?.expanded ?=": [
+                                    "?.disabled",
+                                    "?.expanded",
+                                    "?.detailsEl?.open"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "expanded",
+                                "toggleEvent"
+                            ],
+                            "ifAllOf": [
+                                "detailsEl"
+                            ],
+                            "assign": {
+                                "?.detailsEl?.open": "!!?.expanded"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disabled"
+                            ],
+                            "ifAllOf": [
+                                "summaryEl"
+                            ],
+                            "assign": {
+                                "?.summaryEl?.tabIndex ?=": [
+                                    "?.disabled",
+                                    -1,
+                                    0
+                                ],
+                                "?.summaryEl?.ariaDisabled ?=": [
+                                    "?.disabled",
+                                    "true",
+                                    null
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableGutters"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-gutters",
+                                        "!!?.disableGutters"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableGutters": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "expanded": "expanded",
+                "_expanded": {
+                    "mapsTo": "expanded",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disabled": "disabled",
+                "_disabled": {
+                    "mapsTo": "disabled",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "square": "square",
+                "_square": {
+                    "mapsTo": "square",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "elevation"
+                },
+                "disableGutters": "disable-gutters",
+                "_disableGutters": {
+                    "mapsTo": "disableGutters",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

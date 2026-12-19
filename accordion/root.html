@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-accordion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-accordion>
+        <template shadowrootmode="open" shadowrootdelegatesfocus>
+            <style adopt>
+                /*
+                 * MUI's Accordion, AccordionSummary, AccordionDetails and AccordionActions
+                 * in one element.  Colors follow MUI's CSS-variables theme names, with
+                 * MUI's default light-theme values as fallbacks, as in tm-button.
+                 */
+                :host {
+                    --_paper: var(--mui-palette-background-paper, #fff);
+                    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    --_divider: var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+                    --_focus: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12));
+                    --_active: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+                    --_disabled-bg: var(--mui-palette-action-disabledBackground, rgba(0, 0, 0, 0.12));
+                    --_disabled-opacity: var(--mui-palette-action-disabledOpacity, 0.38);
+                    --_radius: var(--mui-shape-borderRadius, 4px);
+                    --_shadow-1: var(--mui-shadows-1, 0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12));
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                    /*
+                     * MUI's Collapse times the height transition from the content's
+                     * height (about 200-300ms for a paragraph).  CSS can't, so this is
+                     * fixed, and can be themed.
+                     */
+                    --_collapse-duration: var(--tm-accordion-collapse-duration, 250ms);
+
+                    /* ---------- Accordion (a Paper) ---------- */
+                    display: block;
+                    position: relative;
+                    overflow-anchor: none;
+                    background-color: var(--_paper);
+                    color: var(--_text);
+                    box-shadow: var(--_shadow-1);
+                    border-radius: 0;
+                    transition: margin 150ms var(--_ease) 0ms;
+                    /* Typography body1, as MUI's CssBaseline gives the page */
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-weight: 400;
+                    font-size: 1rem;
+                    line-height: 1.5;
+                    letter-spacing: 0.00938em;
+                    /* lets the collapse transition run to and from height: auto */
+                    interpolate-size: allow-keywords;
+                }
+                :host([hidden]) { display: none; }
+                :host([variant=outlined]) {
+                    box-shadow: none;
+                    border: 1px solid var(--_divider);
+                }
+
+                /* Only the ends of a run of accordions are rounded, unless square. */
+                :host(:not([square]):first-of-type) {
+                    border-top-left-radius: var(--_radius);
+                    border-top-right-radius: var(--_radius);
+                }
+                :host(:not([square]):last-of-type) {
+                    border-bottom-left-radius: var(--_radius);
+                    border-bottom-right-radius: var(--_radius);
+                }
+
+                /* The divider line between stacked accordions. */
+                :host::before {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    top: -1px;
+                    right: 0;
+                    height: 1px;
+                    opacity: 1;
+                    background-color: var(--_divider);
+                    transition:
+                        opacity 150ms var(--_ease) 0ms,
+                        background-color 150ms var(--_ease) 0ms;
+                }
+                :host(:first-of-type)::before { display: none; }
+                :host([expanded])::before { opacity: 0; }
+
+                /* Expanded: a gap around it, except at the ends. */
+                :host([expanded]:not([disable-gutters])) { margin: 16px 0; }
+                :host([expanded]:not([disable-gutters]):first-of-type) { margin-top: 0; }
+                :host([expanded]:not([disable-gutters]):last-of-type) { margin-bottom: 0; }
+
+                :host([disabled]) { background-color: var(--_disabled-bg); }
+
+                /* ---------- the <details> that does the opening and closing ---------- */
+                .root {
+                    display: block;
+                    border-radius: inherit;
+                }
+
+                /* ---------- AccordionSummary (the <summary>) ---------- */
+                .summary {
+                    /* no disclosure marker: display isn't list-item, and Safari's */
+                    list-style: none;
+                    position: relative;
+                    box-sizing: border-box;
+                    -webkit-tap-highlight-color: transparent;
+                    outline: 0;
+                    border-radius: inherit;
+                    cursor: pointer;
+                    user-select: none;
+
+                    display: flex;
+                    align-items: center;
+                    min-height: 48px;
+                    padding: 0 16px;
+                    transition:
+                        min-height 150ms var(--_ease) 0ms,
+                        background-color 150ms var(--_ease) 0ms;
+                }
+                .summary::-webkit-details-marker { display: none; }
+                .summary:focus-visible { background-color: var(--_focus); }
+                /*
+                 * <details> has no disabled: the summary is taken out of the tab order
+                 * and marked aria-disabled by a merge, and the pointer is stopped here.
+                 */
+                :host([disabled]) .summary {
+                    opacity: var(--_disabled-opacity);
+                    cursor: default;
+                    pointer-events: none;
+                }
+                :host([expanded]:not([disable-gutters])) .summary { min-height: 64px; }
+
+                /*
+                 * The heading (MUI: slotProps.heading, an <h3>), inside the summary.  It's
+                 * also the summary's content (MUI: AccordionSummary-content).
+                 */
+                .content {
+                    all: unset;
+                    display: flex;
+                    flex-grow: 1;
+                    text-align: start;
+                    margin: 12px 0;
+                }
+                :host(:not([disable-gutters])) .content { transition: margin 150ms var(--_ease) 0ms; }
+                :host([expanded]:not([disable-gutters])) .content { margin: 20px 0; }
+
+                .expand-icon {
+                    display: flex;
+                    color: var(--_active);
+                    transform: rotate(0deg);
+                    transition: transform 150ms var(--_ease) 0ms;
+                }
+                :host([expanded]) .expand-icon { transform: rotate(180deg); }
+                .expand-icon ::slotted(svg) {
+                    width: 1em;
+                    height: 1em;
+                    font-size: 1.5rem;
+                    fill: currentColor;
+                    flex-shrink: 0;
+                }
+
+                /* ---------- Collapse: the details' content box ---------- */
+                /*
+                 * Closed, the browser hides it (content-visibility), which also keeps it
+                 * out of the tab order and the accessibility tree, and lets the page's
+                 * find open it.  The height animates to and from auto; content-visibility
+                 * switches at the end when closing.
+                 */
+                .root::details-content {
+                    height: 0;
+                    overflow: hidden;
+                    transition:
+                        height var(--_collapse-duration) var(--_ease) 0ms,
+                        content-visibility var(--_collapse-duration) var(--_ease) 0ms allow-discrete;
+                }
+                .root[open]::details-content { height: auto; }
+
+                /* ---------- AccordionDetails ---------- */
+                .details { padding: 8px 16px 16px; }
+
+                /* ---------- AccordionActions ---------- */
+                .actions {
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    padding: 8px;
+                    gap: 8px;
+                }
+                /* Nothing (not even the padding) without actions. */
+                .actions:not(.filled) { display: none; }
+            </style>
+            <details class=root part=root>
+                <summary class=summary part=summary>
+                    <h3 class=content part="heading content"><slot name=summary></slot></h3>
+                    <span class=expand-icon part=expand-icon><slot name=expand-icon></slot></span>
+                </summary>
+                <div class=details part=details><slot></slot></div>
+                <div class=actions part=actions><slot name=actions></slot></div>
+            </details>
+        </template>
+        <span slot=summary>Accordion</span>
+        <svg slot=expand-icon viewBox="0 0 24 24" aria-hidden=true><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    </tm-accordion>
+</body>
+</html>
