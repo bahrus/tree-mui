@@ -1,0 +1,39 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "open",
+                    "invisible"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "open",
+                        "invisible"
+                    ]
+                }
+            },
+            "withAttrs": {
+                "open": "open",
+                "_open": {
+                    "mapsTo": "open",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "invisible": "invisible",
+                "_invisible": {
+                    "mapsTo": "invisible",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

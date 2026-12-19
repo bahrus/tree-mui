@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-backdrop demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; gap: 16px; align-items: center; }
+        /* Before the elements are defined, keep the backdrops' content out of the page. */
+        tm-backdrop:not(:defined) { display: none; }
+        /* MUI's demo: sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }} */
+        #basic, #slow { color: #fff; z-index: 1201; }
+        /* transitionDuration={{ enter: 1000, exit: 500 }} */
+        #slow { --tm-backdrop-enter-duration: 1000ms; --tm-backdrop-exit-duration: 500ms; }
+        #themed { --mui-palette-Backdrop-bg: rgba(25, 118, 210, 0.4); color: #fff; z-index: 1201; }
+
+        /* A stand-in for MUI's <CircularProgress color="inherit" />, which tree-mui doesn't have yet. */
+        .progress { display: inline-block; width: 40px; height: 40px; animation: progress-rotate 1.4s linear infinite; }
+        .progress svg { display: block; }
+        .progress circle {
+            stroke: currentColor; stroke-dasharray: 80px, 200px; stroke-dashoffset: 0;
+            animation: progress-dash 1.4s ease-in-out infinite;
+        }
+        @keyframes progress-rotate { 100% { transform: rotate(360deg); } }
+        @keyframes progress-dash {
+            0% { stroke-dasharray: 1px, 200px; stroke-dashoffset: 0; }
+            50% { stroke-dasharray: 100px, 200px; stroke-dashoffset: -15px; }
+            100% { stroke-dasharray: 1px, 200px; stroke-dashoffset: -126px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .progress, .progress circle { animation-duration: 0s; } }
+
+        /* The invisible backdrop's demo: a menu that closes on a click anywhere else. */
+        .menu-anchor { position: relative; }
+        .menu {
+            position: absolute; top: 100%; left: 0; z-index: 1301; margin: 4px 0 0; padding: 8px 0;
+            list-style: none; background: #fff; border-radius: 4px; min-width: 160px;
+            box-shadow: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
+        }
+        .menu li { padding: 6px 16px; }
+        #click-away { z-index: 1300; }
+        #click-away:not([open]) + .menu { display: none; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-backdrop</h1>
+
+    <h2>Example</h2>
+    <section>
+        <!-- FIRST tm-button: imp-h + precede define it -->
+        <tm-button imp-h="tree-mui/button/root.html" id=show onclick="document.getElementById('basic').open = true">
+            <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+            Show backdrop
+        </tm-button>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-backdrop imp-h="tree-mui/backdrop/root.html" id=basic onclick="this.open = false">
+            <script type=precede data-extends=el-maker src="tree-mui/backdrop/el-maker.json"></script>
+            <span class=progress role=progressbar aria-label=Loading>
+                <svg viewBox="22 22 44 44" aria-hidden=true><circle cx=44 cy=44 r=20.2 fill=none stroke-width=3.6></circle></svg>
+            </span>
+        </tm-backdrop>
+    </section>
+
+    <h2>Transition duration</h2>
+    <section>
+        <tm-button id=show-slow onclick="document.getElementById('slow').open = true">Show slowly</tm-button>
+        <tm-backdrop id=slow onclick="this.open = false">
+            <span class=progress role=progressbar aria-label=Loading>
+                <svg viewBox="22 22 44 44" aria-hidden=true><circle cx=44 cy=44 r=20.2 fill=none stroke-width=3.6></circle></svg>
+            </span>
+        </tm-backdrop>
+    </section>
+
+    <h2>Invisible</h2>
+    <section>
+        <!-- An invisible backdrop catches the click that closes a menu, as MUI's Menu does -->
+        <div class=menu-anchor>
+            <tm-button id=show-menu onclick="document.getElementById('click-away').open = true">Open menu</tm-button>
+            <tm-backdrop id=click-away invisible onclick="this.open = false"></tm-backdrop>
+            <ul class=menu id=menu>
+                <li>Profile</li>
+                <li>My account</li>
+                <li>Logout</li>
+            </ul>
+        </div>
+    </section>
+
+    <h2>Theming</h2>
+    <section>
+        <tm-button id=show-themed onclick="document.getElementById('themed').open = true">Show themed backdrop</tm-button>
+        <tm-backdrop id=themed onclick="this.open = false">Click anywhere to close</tm-backdrop>
+    </section>
+    </main>
+</body>
+</html>

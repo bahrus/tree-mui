@@ -65,6 +65,12 @@ const scans = {
         await expect(page.locator('#fallback-letter .letter')).toBeVisible();
         await expect(page.locator('#fallback-icon .fallback')).toBeVisible();
     } },
+    'backdrop': { settle: async page => {
+        // Scanned open, so the backdrop and its content are in the page.
+        await expect(page.locator('#show button')).toBeVisible();
+        await page.locator('#show').click();
+        await expect.poll(() => page.locator('#basic').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+    } },
 };
 
 async function settleAccordion(page) {

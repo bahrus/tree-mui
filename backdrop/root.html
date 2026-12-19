@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-backdrop</title>
+</head>
+<body>
+    <tm-backdrop>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Backdrop.  The host is the box, so page CSS colors and stacks
+                 * it the way MUI's sx does: tm-backdrop { color: #fff; z-index: 1201; }.
+                 *
+                 * MUI fades it with Fade: opacity over 225ms in, 195ms out, and
+                 * visibility: hidden once it's out.  Visibility goes visible at the
+                 * start of a transition and hidden at its end, so one shared
+                 * transition does both directions.  A hidden backdrop takes no clicks
+                 * and is out of the accessibility tree.
+                 */
+                :host {
+                    position: fixed;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background-color: var(--mui-palette-Backdrop-bg, rgba(0, 0, 0, 0.5));
+                    -webkit-tap-highlight-color: transparent;
+                    opacity: 0;
+                    visibility: hidden;
+                    --tm-backdrop-duration: var(--tm-backdrop-exit-duration, 195ms);
+                    transition:
+                        opacity var(--tm-backdrop-duration) cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility var(--tm-backdrop-duration);
+                }
+                :host([open]) {
+                    opacity: 1;
+                    visibility: visible;
+                    --tm-backdrop-duration: var(--tm-backdrop-enter-duration, 225ms);
+                }
+                /* MUI's Fade appears: a backdrop that's open from the start fades in too. */
+                @starting-style {
+                    :host([open]) { opacity: 0; }
+                }
+                :host([invisible]) { background-color: transparent; }
+                :host([hidden]) { display: none; }
+            </style>
+            <slot></slot>
+        </template>
+    </tm-backdrop>
+</body>
+</html>
