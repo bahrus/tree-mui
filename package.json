@@ -30,6 +30,7 @@
     "build-backdrop": "node backdrop/el-maker.mjs",
     "build-badge": "node badge/el-maker.mjs",
     "build-bottom-navigation": "node bottom-navigation/el-maker.mjs",
+    "build-breadcrumbs": "node breadcrumbs/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {

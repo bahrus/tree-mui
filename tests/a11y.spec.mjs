@@ -80,6 +80,10 @@ const scans = {
         await expect(page.locator('#themed').getByRole('radio', { name: 'Favorites' })).toBeChecked();
         await page.waitForTimeout(400); // the label transitions
     } },
+    'breadcrumbs': { settle: async page => {
+        await expect(page.locator('#collapsed .collapsed')).toBeVisible();
+        await expect(page.getByRole('navigation', { name: /^breadcrumb/ })).toHaveCount(9);
+    } },
 };
 
 async function settleAccordion(page) {

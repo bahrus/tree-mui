@@ -1,0 +1,144 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {},
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "aria-label",
+                        "maxItems",
+                        "itemsBeforeCollapse",
+                        "itemsAfterCollapse",
+                        "expandText"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "navEl",
+                            "itemsSlot",
+                            "countEl",
+                            "collapsedBtn"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "add",
+                            "focus"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_itemsSlot_assign": {
+                            "?.countEl?.value": "?.itemsSlot?.assignedElements|?.length"
+                        },
+                        "on_click_of_collapsedBtn_assign": {
+                            "?.navEl?.classList?.add": "expanded",
+                            "?.itemsSlot?.assignedElements|?.0?.focus|": true
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.navEl": "?.clone?.querySelector?..nav",
+                                "?.itemsSlot": "?.clone?.querySelector?..items",
+                                "?.countEl": "?.clone?.querySelector?..count",
+                                "?.collapsedBtn": "?.clone?.querySelector?..collapsed"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label"
+                            ],
+                            "ifAllOf": [
+                                "navEl"
+                            ],
+                            "assign": {
+                                "?.navEl?.aria-label :=": "?.aria-label"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "itemsSlot",
+                                "countEl"
+                            ],
+                            "assign": {
+                                "?.countEl?.value": "?.itemsSlot?.assignedElements|?.length"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "maxItems",
+                                "countEl"
+                            ],
+                            "ifAllOf": [
+                                "countEl"
+                            ],
+                            "assign": {
+                                "?.countEl?.max": "?.maxItems"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "expandText",
+                                "collapsedBtn"
+                            ],
+                            "ifAllOf": [
+                                "collapsedBtn"
+                            ],
+                            "assign": {
+                                "?.collapsedBtn?.aria-label :=": "?.expandText"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "itemsBeforeCollapse",
+                                "itemsAfterCollapse"
+                            ],
+                            "assign": {
+                                "items-before-collapse :=": "?.itemsBeforeCollapse",
+                                "items-after-collapse :=": "?.itemsAfterCollapse"
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "maxItems": 8,
+                        "itemsBeforeCollapse": 1,
+                        "itemsAfterCollapse": 1,
+                        "expandText": "Show path"
+                    }
+                }
+            },
+            "withAttrs": {
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                },
+                "maxItems": "max-items",
+                "_maxItems": {
+                    "mapsTo": "maxItems",
+                    "instanceOf": "Number"
+                },
+                "itemsBeforeCollapse": "items-before-collapse",
+                "_itemsBeforeCollapse": {
+                    "mapsTo": "itemsBeforeCollapse",
+                    "instanceOf": "Number"
+                },
+                "itemsAfterCollapse": "items-after-collapse",
+                "_itemsAfterCollapse": {
+                    "mapsTo": "itemsAfterCollapse",
+                    "instanceOf": "Number"
+                },
+                "expandText": "expand-text",
+                "_expandText": {
+                    "mapsTo": "expandText"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

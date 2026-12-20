@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-breadcrumbs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-breadcrumbs aria-label=breadcrumb>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Breadcrumbs.  The children are the page's own links, and
+                 * the current page last, with aria-current=page:
+                 *   <tm-breadcrumbs aria-label=breadcrumb>
+                 *       <a href="/">MUI</a> <a href="/core">Core</a>
+                 *       <span aria-current=page>Breadcrumbs</span>
+                 *   </tm-breadcrumbs>
+                 *
+                 * They share one slot, in a wrapping flex row.  (MUI wraps each
+                 * in an <li>; a slot per child would need the config to name
+                 * slots by position, which it can't.)
+                 *
+                 * Separators are ::before on each child but the first, placed in
+                 * the gap outside it: not part of the link (no underline, no
+                 * click), and with empty alt text, so not read out.
+                 *
+                 * Collapsing (more children than max-items): a hidden number
+                 * input holds the child count, with max-items as its max, and
+                 * :out-of-range does the comparing (see tm-badge).  The middle
+                 * children are hidden and the "…" button takes their place, by
+                 * flex order; reading-flow keeps the tab order visual.
+                 * Scripts (the first instance's precede script) aren't counted
+                 * by position: :nth-child(… of :not(script)).
+                 */
+                :host {
+                    display: block;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-size: 1rem;
+                    font-weight: 400;
+                    line-height: 1.5;
+                    letter-spacing: 0.00938em;
+                    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    --tm-breadcrumbs-gap: 8px;
+                }
+                :host([hidden]) { display: none; }
+                .count { display: none; }
+
+                .nav {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    reading-flow: flex-visual;
+                }
+
+                /* MUI's demos: <Link underline="hover" color="inherit">, and the
+                   current page in text.primary.  Page CSS wins over these. */
+                .items::slotted(a) {
+                    color: inherit;
+                    text-decoration: none;
+                }
+                .items::slotted(a:hover) { text-decoration: underline; }
+                .items::slotted([aria-current=page]) {
+                    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                }
+
+                /* Separators: MUI's 8px either side.  The glyph sits centered in a
+                   box of --tm-breadcrumbs-separator-width. */
+                .items::slotted(:nth-child(n+2 of :not(script))),
+                .collapsed {
+                    position: relative;
+                    margin-left: calc(2 * var(--tm-breadcrumbs-gap) + var(--tm-breadcrumbs-separator-width, 0.5em));
+                }
+                .items::slotted(:nth-child(n+2 of :not(script)))::before,
+                .collapsed::before {
+                    content: var(--tm-breadcrumbs-separator, "/") / "";
+                    position: absolute;
+                    top: 50%;
+                    right: calc(100% + var(--tm-breadcrumbs-gap));
+                    width: var(--tm-breadcrumbs-separator-width, 0.5em);
+                    transform: translateY(-50%);
+                    display: flex;
+                    justify-content: center;
+                    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    text-decoration: none;
+                    pointer-events: none;
+                    user-select: none;
+                }
+
+                /* MUI's BreadcrumbCollapsed */
+                .collapsed {
+                    display: none;
+                    order: 1;
+                    align-items: center;
+                    justify-content: center;
+                    box-sizing: border-box;
+                    margin-right: 4px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 2px;
+                    font: inherit;
+                    color: var(--mui-palette-grey-700, #616161);
+                    background-color: var(--mui-palette-grey-100, #f5f5f5);
+                    cursor: pointer;
+                    outline: 0;
+                }
+                /* the separator before it sits outside its 4px margin */
+                .collapsed { margin-left: calc(2 * var(--tm-breadcrumbs-gap) + var(--tm-breadcrumbs-separator-width, 0.5em) + 4px); }
+                .collapsed::before { right: calc(100% + var(--tm-breadcrumbs-gap) + 4px); }
+                .collapsed:hover, .collapsed:focus-visible {
+                    background-color: var(--mui-palette-grey-200, #eeeeee);
+                }
+                .collapsed:active { background-color: #dbdbdb; }
+                .collapsed svg {
+                    width: 24px;
+                    height: 16px;
+                    fill: currentColor;
+                }
+                :host([items-before-collapse="0"]) .collapsed { margin-left: 4px; }
+                :host([items-before-collapse="0"]) .collapsed::before { display: none; }
+                .count:out-of-range ~ .nav:not(.expanded) .collapsed { display: flex; }
+
+                /* What collapses: all but the first items-before-collapse and the
+                   last items-after-collapse (0 to 3 each).  Generated. */
+                :host([items-before-collapse="0"]) .items::slotted(:nth-child(n+1 of :not(script))) { order: 2; }
+                :host([items-before-collapse="1"]) .items::slotted(:nth-child(n+2 of :not(script))) { order: 2; }
+                :host([items-before-collapse="2"]) .items::slotted(:nth-child(n+3 of :not(script))) { order: 2; }
+                :host([items-before-collapse="3"]) .items::slotted(:nth-child(n+4 of :not(script))) { order: 2; }
+                :host([items-before-collapse="0"][items-after-collapse="0"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+1 of :not(script)):nth-last-child(n+1)) { display: none; }
+                :host([items-before-collapse="0"][items-after-collapse="1"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+1 of :not(script)):nth-last-child(n+2)) { display: none; }
+                :host([items-before-collapse="0"][items-after-collapse="2"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+1 of :not(script)):nth-last-child(n+3)) { display: none; }
+                :host([items-before-collapse="0"][items-after-collapse="3"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+1 of :not(script)):nth-last-child(n+4)) { display: none; }
+                :host([items-before-collapse="1"][items-after-collapse="0"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+2 of :not(script)):nth-last-child(n+1)) { display: none; }
+                :host([items-before-collapse="1"][items-after-collapse="1"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+2 of :not(script)):nth-last-child(n+2)) { display: none; }
+                :host([items-before-collapse="1"][items-after-collapse="2"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+2 of :not(script)):nth-last-child(n+3)) { display: none; }
+                :host([items-before-collapse="1"][items-after-collapse="3"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+2 of :not(script)):nth-last-child(n+4)) { display: none; }
+                :host([items-before-collapse="2"][items-after-collapse="0"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+3 of :not(script)):nth-last-child(n+1)) { display: none; }
+                :host([items-before-collapse="2"][items-after-collapse="1"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+3 of :not(script)):nth-last-child(n+2)) { display: none; }
+                :host([items-before-collapse="2"][items-after-collapse="2"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+3 of :not(script)):nth-last-child(n+3)) { display: none; }
+                :host([items-before-collapse="2"][items-after-collapse="3"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+3 of :not(script)):nth-last-child(n+4)) { display: none; }
+                :host([items-before-collapse="3"][items-after-collapse="0"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+4 of :not(script)):nth-last-child(n+1)) { display: none; }
+                :host([items-before-collapse="3"][items-after-collapse="1"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+4 of :not(script)):nth-last-child(n+2)) { display: none; }
+                :host([items-before-collapse="3"][items-after-collapse="2"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+4 of :not(script)):nth-last-child(n+3)) { display: none; }
+                :host([items-before-collapse="3"][items-after-collapse="3"]) .count:out-of-range ~ .nav:not(.expanded) .items::slotted(:nth-child(n+4 of :not(script)):nth-last-child(n+4)) { display: none; }
+            </style>
+            <input class=count type=number tabindex=-1 aria-hidden=true>
+            <nav class=nav part=root>
+                <slot class=items></slot>
+                <button class=collapsed part=collapsed type=button aria-label="Show path"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"/></svg></button>
+            </nav>
+        </template>
+        <a href="#">MUI</a>
+        <a href="#">Core</a>
+        <span aria-current=page>Breadcrumbs</span>
+    </tm-breadcrumbs>
+</body>
+</html>

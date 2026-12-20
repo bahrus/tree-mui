@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-breadcrumbs demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .stack > * + * { margin-top: 16px; }
+        /* Custom separators (MUI: separator="›", separator="-", separator={<NavigateNextIcon fontSize="small" />}) */
+        #separator-chevron { --tm-breadcrumbs-separator: "›"; }
+        #separator-dash { --tm-breadcrumbs-separator: "-"; }
+        #separator-icon { --tm-breadcrumbs-separator: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' fill='rgba(0,0,0,0.6)'%3E%3Cpath d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E"); --tm-breadcrumbs-separator-width: 20px; }
+        /* With icons (MUI: <Link sx={{ display: 'flex', alignItems: 'center' }}><HomeIcon sx={{ mr: 0.5 }} fontSize="inherit" />) */
+        #icons > * { display: flex; align-items: center; }
+        #icons svg { width: 1em; height: 1em; margin-right: 4px; fill: currentColor; }
+        .themed { --mui-palette-text-secondary: #5d4037; --mui-palette-text-primary: #3e2723; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-breadcrumbs</h1>
+    <!-- A page has one breadcrumb trail, named "breadcrumb".  This one has nine, so each is named apart (axe: landmark-unique). -->
+
+    <h2>Basic breadcrumbs</h2>
+    <!-- FIRST instance: imp-h + precede import the template and define the element -->
+    <tm-breadcrumbs imp-h="tree-mui/breadcrumbs/root.html" id=basic aria-label=breadcrumb>
+        <script type=precede data-extends=el-maker src="tree-mui/breadcrumbs/el-maker.json"></script>
+        <a href="#basic">MUI</a>
+        <a href="#basic">Core</a>
+        <span aria-current=page>Breadcrumbs</span>
+    </tm-breadcrumbs>
+
+    <h2>Active last breadcrumb</h2>
+    <tm-breadcrumbs id=active aria-label="breadcrumb, active last">
+        <a href="#active">MUI</a>
+        <a href="#active">Core</a>
+        <a href="#active" aria-current=page>Breadcrumbs</a>
+    </tm-breadcrumbs>
+
+    <h2>Custom separator</h2>
+    <div class=stack>
+        <tm-breadcrumbs id=separator-chevron aria-label="breadcrumb, chevron separator">
+            <a href="#separator-chevron">MUI</a>
+            <a href="#separator-chevron">Core</a>
+            <span aria-current=page>Breadcrumb</span>
+        </tm-breadcrumbs>
+        <tm-breadcrumbs id=separator-dash aria-label="breadcrumb, dash separator">
+            <a href="#separator-dash">MUI</a>
+            <a href="#separator-dash">Core</a>
+            <span aria-current=page>Breadcrumb</span>
+        </tm-breadcrumbs>
+        <tm-breadcrumbs id=separator-icon aria-label="breadcrumb, icon separator">
+            <a href="#separator-icon">MUI</a>
+            <a href="#separator-icon">Core</a>
+            <span aria-current=page>Breadcrumb</span>
+        </tm-breadcrumbs>
+    </div>
+
+    <h2>Breadcrumbs with icons</h2>
+    <tm-breadcrumbs id=icons aria-label="breadcrumb, with icons">
+        <a href="#icons"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> MUI</a>
+        <a href="#icons"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67M11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8"/></svg> Core</a>
+        <span aria-current=page><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 12c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2M6 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m12-8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m-4 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m4-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m-4-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m-4-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"/></svg> Breadcrumb</span>
+    </tm-breadcrumbs>
+
+    <h2>Collapsed breadcrumbs</h2>
+    <tm-breadcrumbs id=collapsed max-items=2 aria-label="breadcrumb, collapsed">
+        <a href="#collapsed">Home</a>
+        <a href="#collapsed">Catalog</a>
+        <a href="#collapsed">Accessories</a>
+        <a href="#collapsed">New Collection</a>
+        <span aria-current=page>Belts</span>
+    </tm-breadcrumbs>
+
+    <h2>Collapsed, two before and two after</h2>
+    <tm-breadcrumbs id=collapsed-2-2 max-items=4 items-before-collapse=2 items-after-collapse=2 expand-text="Show all" aria-label="breadcrumb, collapsed, two and two">
+        <a href="#collapsed-2-2">Home</a>
+        <a href="#collapsed-2-2">Catalog</a>
+        <a href="#collapsed-2-2">Accessories</a>
+        <a href="#collapsed-2-2">Belts</a>
+        <a href="#collapsed-2-2">Leather</a>
+        <span aria-current=page>Brown</span>
+    </tm-breadcrumbs>
+
+    <h2>Theming</h2>
+    <tm-breadcrumbs id=themed class=themed aria-label="breadcrumb, themed">
+        <a href="#themed">MUI</a>
+        <a href="#themed">Core</a>
+        <span aria-current=page>Breadcrumbs</span>
+    </tm-breadcrumbs>
+    </main>
+</body>
+</html>
