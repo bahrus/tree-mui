@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-button-group demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .column { display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; }
+        .row { display: flex; gap: 16px; align-items: flex-start; }
+        .wide { width: 400px; }
+        .themed { --mui-palette-primary-main: #00695c; --mui-palette-primary-dark: #004d40; --mui-shape-borderRadius: 12px; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-button-group</h1>
+
+    <h2>Basic button group</h2>
+    <div class=column>
+        <!-- FIRST instances: imp-h + precede import the templates and define the elements -->
+        <tm-button-group imp-h="tree-mui/button-group/root.html" id=outlined aria-label="Basic button group">
+            <script type=precede data-extends=el-maker src="tree-mui/button-group/el-maker.json"></script>
+            <tm-button imp-h="tree-mui/button/root.html" id=outlined-one>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                One
+            </tm-button>
+            <tm-button id=outlined-two>Two</tm-button>
+            <tm-button id=outlined-three>Three</tm-button>
+        </tm-button-group>
+        <tm-button-group id=contained variant=contained aria-label="Contained button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+        <tm-button-group id=text variant=text aria-label="Text button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+    </div>
+
+    <h2>Sizes and colors</h2>
+    <div class=column>
+        <tm-button-group id=small size=small aria-label="Small button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+        <tm-button-group id=secondary color=secondary aria-label="Medium-sized button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+        <tm-button-group id=large size=large aria-label="Large button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+    </div>
+
+    <h2>Vertical group</h2>
+    <div class=row>
+        <tm-button-group id=vertical orientation=vertical aria-label="Vertical button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+        <tm-button-group id=vertical-contained orientation=vertical variant=contained aria-label="Vertical contained button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+        <tm-button-group id=vertical-text orientation=vertical variant=text aria-label="Vertical text button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+    </div>
+
+    <h2>Split button</h2>
+    <!-- MUI's split button, without its menu: the arrow is a second button -->
+    <tm-button-group id=split variant=contained aria-label="Button group with a nested menu">
+        <tm-button>Squash and merge</tm-button>
+        <tm-button size=small aria-label="select merge strategy" aria-haspopup=menu id=split-arrow><svg slot=start-icon viewBox="0 0 24 24" aria-hidden=true style="width:20px;height:20px;fill:currentColor"><path d="m7 10 5 5 5-5z"/></svg></tm-button>
+    </tm-button-group>
+
+    <h2>Disabled elevation</h2>
+    <tm-button-group id=no-elevation variant=contained disable-elevation aria-label="Disabled button group">
+        <tm-button>One</tm-button>
+        <tm-button>Two</tm-button>
+    </tm-button-group>
+
+    <h2>Disabled</h2>
+    <div class=column>
+        <tm-button-group id=disabled disabled aria-label="Disabled group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+        <!-- A button's own disabled stays: the group doesn't set disabled unless it has it -->
+        <tm-button-group id=one-disabled variant=contained aria-label="Group with one disabled button">
+            <tm-button>One</tm-button>
+            <tm-button disabled id=one-disabled-two>Two</tm-button>
+            <tm-button>Three</tm-button>
+        </tm-button-group>
+    </div>
+
+    <h2>Full width</h2>
+    <div class=wide>
+        <tm-button-group id=full-width full-width variant=contained aria-label="Full width button group">
+            <tm-button>One</tm-button>
+            <tm-button>Two</tm-button>
+        </tm-button-group>
+    </div>
+
+    <h2>Theming</h2>
+    <tm-button-group id=themed class=themed variant=contained aria-label="Themed button group">
+        <tm-button>One</tm-button>
+        <tm-button>Two</tm-button>
+        <tm-button>Three</tm-button>
+    </tm-button-group>
+    </main>
+</body>
+</html>

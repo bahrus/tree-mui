@@ -1,0 +1,244 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {},
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "buttons",
+                        "aria-label",
+                        "variant",
+                        "color",
+                        "size",
+                        "orientation",
+                        "disabled",
+                        "disableElevation",
+                        "disableRipple",
+                        "fullWidth"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "itemsSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_itemsSlot_assign": {
+                            "?.buttons": "?.itemsSlot?.assignedElements|"
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.itemsSlot": "?.clone?.querySelector?..items"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "itemsSlot"
+                            ],
+                            "assign": {
+                                "?.buttons": "?.itemsSlot?.assignedElements|"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label"
+                            ],
+                            "ifAllOf": [
+                                "rootEl"
+                            ],
+                            "assign": {
+                                "?.rootEl?.aria-label :=": "?.aria-label"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "variant",
+                                "buttons"
+                            ],
+                            "ifAllOf": [
+                                "buttons"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.variant": "?.variant"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "fullWidth",
+                                "buttons"
+                            ],
+                            "ifAllOf": [
+                                "buttons"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.fullWidth": "?.fullWidth"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "color",
+                                "buttons"
+                            ],
+                            "ifAllOf": [
+                                "color",
+                                "buttons"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.color": "?.color"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "size",
+                                "buttons"
+                            ],
+                            "ifAllOf": [
+                                "size",
+                                "buttons"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.size": "?.size"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disabled",
+                                "buttons"
+                            ],
+                            "ifAllOf": [
+                                "disabled",
+                                "buttons"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.disabled": true,
+                                "?.disabledPassed": true
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "disabledPassed"
+                            ],
+                            "ifNoneOf": [
+                                "disabled"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.disabled": false,
+                                "?.disabledPassed": false
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableRipple",
+                                "buttons"
+                            ],
+                            "ifAllOf": [
+                                "disableRipple",
+                                "buttons"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.disableRipple": true,
+                                "?.disableRipplePassed": true
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "disableRipplePassed"
+                            ],
+                            "ifNoneOf": [
+                                "disableRipple"
+                            ],
+                            "assign": {
+                                "?.buttons?.@each?.disableRipple": false,
+                                "?.disableRipplePassed": false
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableElevation",
+                                "fullWidth"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-elevation",
+                                        "!!?.disableElevation"
+                                    ],
+                                    [
+                                        "full-width",
+                                        "!!?.fullWidth"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "fullWidth": false,
+                        "disableElevation": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "outlined"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color"
+                },
+                "size": "size",
+                "_size": {
+                    "mapsTo": "size"
+                },
+                "orientation": "orientation",
+                "_orientation": {
+                    "mapsTo": "orientation",
+                    "sourceOfTruth": true,
+                    "valIfNull": "horizontal"
+                },
+                "disabled": "disabled",
+                "_disabled": {
+                    "mapsTo": "disabled",
+                    "instanceOf": "Boolean"
+                },
+                "disableElevation": "disable-elevation",
+                "_disableElevation": {
+                    "mapsTo": "disableElevation",
+                    "instanceOf": "Boolean"
+                },
+                "disableRipple": "disable-ripple",
+                "_disableRipple": {
+                    "mapsTo": "disableRipple",
+                    "instanceOf": "Boolean"
+                },
+                "fullWidth": "full-width",
+                "_fullWidth": {
+                    "mapsTo": "fullWidth",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

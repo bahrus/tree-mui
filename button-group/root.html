@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-button-group</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-button-group aria-label="Basic button group">
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ButtonGroup.  The children are tm-buttons.
+                 *
+                 * The group tells each button where it sits, through the
+                 * inherited custom property --tm-grouped: h-first, h-middle,
+                 * h-last (v- when vertical), or single.  tm-button's style
+                 * queries apply MUI's grouped rules from it: square inner
+                 * corners, dividers, overlapping outlined borders, no shadow.
+                 * (A group can't style a button's inner <button> from outside:
+                 * ::slotted() can't be followed by ::part().)
+                 *
+                 * The el-maker config passes variant (and color, size,
+                 * disabled, … when set on the group) to the buttons.
+                 */
+                :host {
+                    display: inline-flex;
+                    vertical-align: middle;
+                    border-radius: var(--mui-shape-borderRadius, 4px);
+                }
+                :host([hidden]) { display: none; }
+                :host([full-width]) { display: flex; width: 100%; }
+
+                .root {
+                    display: flex;
+                    flex: 1;
+                    border-radius: inherit;
+                }
+                :host([orientation=vertical]) .root { flex-direction: column; }
+                /* MUI: the group carries the contained shadow, not the buttons. */
+                :host([variant=contained]) .root {
+                    box-shadow: var(--mui-shadows-2, 0px 3px 1px -2px rgba(0,0,0,0.2), 0px 2px 2px 0px rgba(0,0,0,0.14), 0px 1px 5px 0px rgba(0,0,0,0.12));
+                }
+                :host([variant=contained][disable-elevation]) .root { box-shadow: none; }
+
+                /* Each button's place.  Scripts (the first instance's precede
+                   script) don't count. */
+                .items::slotted(*) { --tm-grouped: h-middle; }
+                .items::slotted(:nth-child(1 of :not(script))) { --tm-grouped: h-first; }
+                .items::slotted(:nth-last-child(1 of :not(script))) { --tm-grouped: h-last; }
+                :host([orientation=vertical]) .items::slotted(*) { --tm-grouped: v-middle; }
+                :host([orientation=vertical]) .items::slotted(:nth-child(1 of :not(script))) { --tm-grouped: v-first; }
+                :host([orientation=vertical]) .items::slotted(:nth-last-child(1 of :not(script))) { --tm-grouped: v-last; }
+                .items::slotted(:nth-child(1 of :not(script)):nth-last-child(1 of :not(script))) { --tm-grouped: single; }
+            </style>
+            <div class=root part=root role=group>
+                <slot class=items></slot>
+            </div>
+        </template>
+        <tm-button>One</tm-button>
+        <tm-button>Two</tm-button>
+        <tm-button>Three</tm-button>
+    </tm-button-group>
+</body>
+</html>

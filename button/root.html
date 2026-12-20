@@ -170,6 +170,62 @@
                     box-shadow: none;
                 }
 
+                /* ---------- in a tm-button-group (MUI: ButtonGroup's grouped styles) ----------
+                 * The group sets --tm-grouped on each button: its place (first, middle,
+                 * last, or single) and the group's orientation (h or v).  These style
+                 * queries read it, so the button applies MUI's grouped rules with its
+                 * own variant, color and state.  Unset, none of this applies. */
+                @container style(--tm-grouped: h-first) or style(--tm-grouped: h-middle) or style(--tm-grouped: h-last) or style(--tm-grouped: v-first) or style(--tm-grouped: v-middle) or style(--tm-grouped: v-last) or style(--tm-grouped: single) {
+                    .root { min-width: 40px; }
+                    :host([variant=contained]) .root:is(*, :hover, :focus-visible, :active) { box-shadow: none; }
+                }
+                /* The side toward the next button: square corners and a divider. */
+                @container style(--tm-grouped: h-first) or style(--tm-grouped: h-middle) {
+                    .root {
+                        border-top-right-radius: 0;
+                        border-bottom-right-radius: 0;
+                    }
+                    :host([variant=text]) .root { border-right: 1px solid rgb(from var(--_main) r g b / 0.5); }
+                    :host([variant=text][color=inherit]) .root { border-right-color: rgba(0, 0, 0, 0.23); }
+                    :host([variant=contained]) .root { border-right: 1px solid var(--_dark); }
+                    :host([variant=contained][color=inherit]) .root { border-right-color: var(--mui-palette-grey-400, #bdbdbd); }
+                    :host(:disabled[variant=text]) .root,
+                    :host(:disabled[variant=contained]) .root { border-right-color: var(--_disabled); }
+                    :host([variant=outlined]) .root,
+                    :host(:disabled[variant=outlined]) .root { border-right-color: transparent; }
+                    :host([variant=outlined]) .root:hover { border-right-color: currentColor; }
+                }
+                @container style(--tm-grouped: v-first) or style(--tm-grouped: v-middle) {
+                    .root {
+                        border-bottom-left-radius: 0;
+                        border-bottom-right-radius: 0;
+                    }
+                    :host([variant=text]) .root { border-bottom: 1px solid rgb(from var(--_main) r g b / 0.5); }
+                    :host([variant=text][color=inherit]) .root { border-bottom-color: rgba(0, 0, 0, 0.23); }
+                    :host([variant=contained]) .root { border-bottom: 1px solid var(--_dark); }
+                    :host([variant=contained][color=inherit]) .root { border-bottom-color: var(--mui-palette-grey-400, #bdbdbd); }
+                    :host(:disabled[variant=text]) .root,
+                    :host(:disabled[variant=contained]) .root { border-bottom-color: var(--_disabled); }
+                    :host([variant=outlined]) .root,
+                    :host(:disabled[variant=outlined]) .root { border-bottom-color: transparent; }
+                    :host([variant=outlined]) .root:hover { border-bottom-color: currentColor; }
+                }
+                /* The side toward the previous button: square corners; outlined borders overlap. */
+                @container style(--tm-grouped: h-last) or style(--tm-grouped: h-middle) {
+                    .root {
+                        border-top-left-radius: 0;
+                        border-bottom-left-radius: 0;
+                    }
+                    :host([variant=outlined]) .root { margin-left: -1px; }
+                }
+                @container style(--tm-grouped: v-last) or style(--tm-grouped: v-middle) {
+                    .root {
+                        border-top-left-radius: 0;
+                        border-top-right-radius: 0;
+                    }
+                    :host([variant=outlined]) .root { margin-top: -1px; }
+                }
+
                 /* ---------- startIcon, endIcon ---------- */
                 .icon { display: none; }
                 .content.has-start .icon.start,

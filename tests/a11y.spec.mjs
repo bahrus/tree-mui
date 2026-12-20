@@ -68,6 +68,8 @@ const scans = {
     'backdrop': { settle: async page => {
         // Scanned open, so the backdrop and its content are in the page.
         await expect(page.locator('#show button')).toBeVisible();
+        // Wait for tm-backdrop too: open set before it's defined is lost.
+        await expect.poll(() => page.locator('#basic').evaluate(el => !!el.shadowRoot && 'open' in el)).toBe(true);
         await page.locator('#show').click();
         await expect.poll(() => page.locator('#basic').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
     } },
@@ -83,6 +85,11 @@ const scans = {
     'breadcrumbs': { settle: async page => {
         await expect(page.locator('#collapsed .collapsed')).toBeVisible();
         await expect(page.getByRole('navigation', { name: /^breadcrumb/ })).toHaveCount(9);
+    } },
+    'button-group': { settle: async page => {
+        await expect(page.locator('#themed > tm-button').first()).toHaveAttribute('variant', 'contained');
+        await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
+        await page.waitForTimeout(400); // the buttons' color transitions
     } },
 };
 
