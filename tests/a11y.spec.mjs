@@ -91,6 +91,16 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'checkbox': { settle: async page => {
+        await expect(page.locator('#terms')).toHaveJSProperty('childText', 'I accept the terms');
+        await expect(page.locator('#parent .control')).toHaveJSProperty('indeterminate', true);
+        await expect(page.locator('#label-required .label-text')).toHaveText('Required');
+    } },
+    'checkbox-ssr': { settle: async page => {
+        // after the handoff from the server-rendered stand-ins
+        await expect(page.locator('.stand-in')).toHaveCount(0);
+        await expect(page.locator('#terms .label-text')).toHaveText('I accept the terms');
+    } },
 };
 
 async function settleAccordion(page) {

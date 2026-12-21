@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-checkbox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-checkbox name=remember>
+        <template shadowrootmode="open" shadowrootdelegatesfocus>
+            <style adopt>
+                /*
+                 * MUI's Checkbox, with FormControlLabel built in: the label
+                 * prop, or the children, label the box.
+                 *
+                 * The box is a native <input type=checkbox>, invisible and on
+                 * top of the icons, so the keyboard, the label, Space, and the
+                 * checked and indeterminate states all come from the browser.
+                 * The CSS reads them from the input (:checked, :indeterminate),
+                 * so the host needs no state attributes of its own.
+                 *
+                 * Colors follow MUI's CSS-variables theme names, with MUI's
+                 * default light-theme values as fallbacks.
+                 */
+                :host {
+                    --_main: var(--mui-palette-primary-main, #1976d2);
+                    --_unchecked: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    --_text-disabled: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+                    --_disabled: var(--mui-palette-action-disabled, rgba(0, 0, 0, 0.26));
+                    --_hover-opacity: var(--mui-palette-action-hoverOpacity, 0.04);
+                    --_font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                    /* MUI: fontSize of the SvgIcon.  small 1.25rem, medium 1.5rem. */
+                    --_icon-size: var(--tm-checkbox-icon-size, 1.5rem);
+
+                    display: inline-flex;
+                    vertical-align: middle;
+                    font-family: var(--_font-family);
+                }
+                :host([hidden]) { display: none; }
+                :host([size=small]) { --_icon-size: var(--tm-checkbox-icon-size, 1.25rem); }
+                :host([size=large]) { --_icon-size: var(--tm-checkbox-icon-size, 2.1875rem); }
+
+                :host([color=secondary]) { --_main: var(--mui-palette-secondary-main, #9c27b0); }
+                :host([color=error]) { --_main: var(--mui-palette-error-main, #d32f2f); }
+                :host([color=info]) { --_main: var(--mui-palette-info-main, #0288d1); }
+                :host([color=success]) { --_main: var(--mui-palette-success-main, #2e7d32); }
+                :host([color=warning]) { --_main: var(--mui-palette-warning-main, #ed6c02); }
+                :host([color=default]) { --_main: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54)); }
+
+                /* ---------- FormControlLabel ---------- */
+                .root {
+                    display: inline-flex;
+                    align-items: center;
+                    vertical-align: middle;
+                    cursor: pointer;
+                    -webkit-tap-highlight-color: transparent;
+                    color: var(--_text);
+                }
+                /*
+                 * With a label, MUI's FormControlLabel pulls the box out by
+                 * its padding, so the icon lines up with the text around it.
+                 */
+                .root:is(.labelled, .child-labelled) { margin-left: -11px; margin-right: 16px; }
+                :host([label-placement=start]) .root { flex-direction: row-reverse; }
+                :host([label-placement=start]) .root:is(.labelled, .child-labelled) { margin-left: 16px; margin-right: -11px; }
+                :host([label-placement=top]) .root { flex-direction: column-reverse; }
+                :host([label-placement=bottom]) .root { flex-direction: column; }
+                :host(:is([label-placement=top], [label-placement=bottom])) .root:is(.labelled, .child-labelled) { margin-left: 16px; margin-right: 0; }
+                .label {
+                    font-size: 1rem;
+                    font-weight: 400;
+                    line-height: 1.5;
+                    letter-spacing: 0.00938em;
+                }
+                .root:not(.labelled, .child-labelled) .label { display: none; }
+                /* The label prop wins over the children (whitespace included) */
+                .root.labelled .label-slot { display: none; }
+                /* MUI: FormControlLabel's asterisk, hidden from screen readers (empty alt text) */
+                :host([required]) .label::after { content: "\2009*" / ""; }
+                :host(:disabled) .root { cursor: default; }
+                :host(:disabled) .label { color: var(--_text-disabled); }
+
+                /* ---------- SwitchBase ---------- */
+                .button {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    padding: 9px;
+                    border-radius: 50%;
+                    color: var(--_unchecked);
+                    transition: background-color 150ms var(--_ease);
+                }
+                .button:has(.control:is(:checked, :indeterminate)) { color: var(--_main); }
+                :host(:disabled) .button { color: var(--_disabled); }
+                .button:hover {
+                    background-color: rgb(from var(--_main) r g b / var(--_hover-opacity));
+                }
+                @media (hover: none) {
+                    .button:hover { background-color: transparent; }
+                }
+                :host(:is(:disabled, [disable-ripple])) .button:hover { background-color: transparent; }
+
+                /*
+                 * The real checkbox: on top, covering the circle, and invisible.
+                 * Clicks, focus, Space and the label all go to it.
+                 */
+                .control {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                    opacity: 0;
+                    z-index: 1;
+                    cursor: inherit;
+                }
+
+                /* ---------- Icons ---------- */
+                .icon {
+                    display: none;
+                    width: var(--_icon-size);
+                    height: var(--_icon-size);
+                    align-items: center;
+                    justify-content: center;
+                    font-size: var(--_icon-size);
+                }
+                .icon svg {
+                    width: 1em;
+                    height: 1em;
+                    fill: currentColor;
+                    flex-shrink: 0;
+                }
+                ::slotted(*) { font-size: inherit; }
+                /* MUI shows the indeterminate icon whenever indeterminate is set */
+                .control:not(:checked, :indeterminate) ~ .unchecked,
+                .control:checked:not(:indeterminate) ~ .checked,
+                .control:indeterminate ~ .indeterminate { display: inline-flex; }
+
+                /* ---------- TouchRipple (centered, as in SwitchBase) ---------- */
+                .ripple-root {
+                    position: absolute;
+                    inset: 0;
+                    overflow: hidden;
+                    border-radius: inherit;
+                    pointer-events: none;
+                }
+                :host([disable-ripple]) .ripple-root { display: none; }
+                .ripple, .focus-ripple {
+                    position: absolute;
+                    inset: 0;
+                    border-radius: 50%;
+                }
+                .ripple {
+                    background-color: currentColor;
+                    opacity: 0;
+                    transition: opacity 550ms var(--_ease);
+                }
+                .button:active .ripple {
+                    opacity: 0.3;
+                    transition: none;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                @keyframes tm-ripple-enter {
+                    from { scale: 0; opacity: 0.1; }
+                    to { scale: 1; opacity: 0.3; }
+                }
+                /* Keyboard focus: a pulsating ripple (MUI focusRipple). */
+                .focus-ripple {
+                    display: none;
+                    opacity: 0.3;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                .focus-ripple::before {
+                    content: "";
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    border-radius: 50%;
+                    background-color: currentColor;
+                    animation: tm-pulsate 2500ms var(--_ease) 200ms infinite;
+                }
+                .control:focus-visible ~ .ripple-root .focus-ripple { display: block; }
+                @keyframes tm-pulsate {
+                    0% { scale: 1; }
+                    50% { scale: 0.92; }
+                    100% { scale: 1; }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .ripple, .focus-ripple, .focus-ripple::before { animation: none; }
+                }
+                @media (forced-colors: active) {
+                    .button { color: CanvasText; }
+                    .button:has(.control:is(:checked, :indeterminate)) { color: Highlight; }
+                    :host(:disabled) .button { color: GrayText; }
+                }
+            </style>
+            <label class=root part=root>
+                <span class=button part=button>
+                    <input type=checkbox class=control part=input>
+                    <span class="icon unchecked" part=icon><slot name=icon><svg viewBox="0 0 24 24" aria-hidden=true focusable=false><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></slot></span>
+                    <span class="icon checked" part=checked-icon><slot name=checked-icon><svg viewBox="0 0 24 24" aria-hidden=true focusable=false><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></slot></span>
+                    <span class="icon indeterminate" part=indeterminate-icon><slot name=indeterminate-icon><svg viewBox="0 0 24 24" aria-hidden=true focusable=false><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg></slot></span>
+                    <span class=ripple-root part=ripple><span class=ripple></span><span class=focus-ripple></span></span>
+                </span>
+                <span class=label part=label><span class=label-text></span><slot class=label-slot></slot></span>
+            </label>
+        </template>
+        Remember me
+    </tm-checkbox>
+</body>
+</html>

@@ -1,0 +1,353 @@
+{
+    "assignFeatures": {
+        "faceUp": {
+            "customData": {
+                "integrateWithRoundabout": true,
+                "valueless": true,
+                "control": ".control"
+            }
+        },
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "indeterminate",
+                    "disabled",
+                    "required"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "checked",
+                        "indeterminate",
+                        "value",
+                        "label",
+                        "labelPlacement",
+                        "color",
+                        "size",
+                        "required",
+                        "disableRipple",
+                        "formDisabled",
+                        "aria-label"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "buttonEl",
+                            "inputEl",
+                            "labelTextEl",
+                            "labelSlot",
+                            "formEl"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "toggle",
+                            "toggleAttribute",
+                            "revalidate",
+                            "trim",
+                            "hasAttribute",
+                            "closest"
+                        ]
+                    },
+                    "compacts": {
+                        "on_input_of_inputEl_assign": {
+                            "?.checked": "?.inputEl?.checked",
+                            "?.indeterminate": "?.inputEl?.indeterminate"
+                        },
+                        "on_slotchange_of_labelSlot_assign": {
+                            "?.childText": "?.textContent?.trim|"
+                        },
+                        "on_reset_of_formEl_assign": {
+                            "?.checked": "?.hasAttribute?.checked"
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.buttonEl": "?.clone?.querySelector?..button",
+                                "?.inputEl": "?.clone?.querySelector?..control",
+                                "?.labelTextEl": "?.clone?.querySelector?..label-text",
+                                "?.labelSlot": "?.clone?.querySelector?..label-slot",
+                                "?.formEl": "?.faceUp?.form",
+                                "?.childText": "?.textContent?.trim|"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl +=": {
+                                    "on": "input",
+                                    "get": {
+                                        "key": "toggle"
+                                    },
+                                    "?.checked =!": ".",
+                                    "?.indeterminate": false
+                                }
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?. +=": {
+                                    "on": "input",
+                                    "get": {
+                                        "key": "unchecking"
+                                    },
+                                    "dispatch": {
+                                        "type": "tm-unchecked",
+                                        "eventCtr": "Event",
+                                        "bubbles": false,
+                                        "composed": false,
+                                        "at": "?.inputEl?.closest?..button:not(:has(:checked)),.root"
+                                    }
+                                },
+                                "?.buttonEl +=": {
+                                    "on": "tm-unchecked",
+                                    "get": {
+                                        "key": "unchecked"
+                                    },
+                                    "?.faceUp?.value": null
+                                }
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "checked"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.checked ?=": [
+                                    [
+                                        "?.inputEl?.checked",
+                                        "!==",
+                                        "?.checked"
+                                    ],
+                                    "!!?.checked"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "indeterminate"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.indeterminate": "!!?.indeterminate"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "checked",
+                                "value"
+                            ],
+                            "assign": {
+                                "?.faceUp?.value ?=": [
+                                    "?.checked",
+                                    "?.value",
+                                    null
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "value"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.value": "?.value"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disabled",
+                                "formDisabled"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.disabled ?=": [
+                                    "?.disabled",
+                                    true,
+                                    "?.formDisabled"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "required"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.required": "!!?.required",
+                                "?.faceUp?.required": "!!?.required"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.inputEl?.aria-label :=": "?.aria-label"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "label"
+                            ],
+                            "ifAllOf": [
+                                "labelTextEl"
+                            ],
+                            "assign": {
+                                "?.labelTextEl?.textContent": "?.label"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "label",
+                                "childText"
+                            ],
+                            "ifAllOf": [
+                                "rootEl"
+                            ],
+                            "assign": {
+                                "?.rootEl?.classList?.toggle =*": [
+                                    [
+                                        "labelled",
+                                        "!!?.label"
+                                    ],
+                                    [
+                                        "child-labelled",
+                                        "!!?.childText"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "labelPlacement"
+                            ],
+                            "assign": {
+                                "label-placement :=": "?.labelPlacement"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableRipple"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-ripple",
+                                        "!!?.disableRipple"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "checked",
+                                "required",
+                                "disabled",
+                                "formDisabled"
+                            ],
+                            "ifAllOf": [
+                                "inputEl"
+                            ],
+                            "assign": {
+                                "?.faceUp?.revalidate|": true
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "label": "",
+                        "labelPlacement": "end",
+                        "disableRipple": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "checked": "checked",
+                "_checked": {
+                    "mapsTo": "checked",
+                    "instanceOf": "Boolean"
+                },
+                "indeterminate": "indeterminate",
+                "_indeterminate": {
+                    "mapsTo": "indeterminate",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "required": "required",
+                "_required": {
+                    "mapsTo": "required",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "value": "value",
+                "_value": {
+                    "mapsTo": "value",
+                    "sourceOfTruth": true,
+                    "valIfNull": "on"
+                },
+                "label": "label",
+                "_label": {
+                    "mapsTo": "label"
+                },
+                "labelPlacement": "label-placement",
+                "_labelPlacement": {
+                    "mapsTo": "labelPlacement"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "primary"
+                },
+                "size": "size",
+                "_size": {
+                    "mapsTo": "size",
+                    "sourceOfTruth": true,
+                    "valIfNull": "medium"
+                },
+                "disableRipple": "disable-ripple",
+                "_disableRipple": {
+                    "mapsTo": "disableRipple",
+                    "instanceOf": "Boolean"
+                },
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

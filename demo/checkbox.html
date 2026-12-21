@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-checkbox demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .group { display: flex; flex-direction: column; align-items: flex-start; padding-left: 11px; }
+        .children { display: flex; flex-direction: column; margin-left: 24px; }
+        .pink { --mui-palette-primary-main: #d81b60; }
+        fieldset { border: 0; padding: 0; margin: 0; }
+        legend { padding: 0; margin-bottom: 4px; font-size: 1rem; color: rgba(0,0,0,.6); }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-checkbox</h1>
+
+    <h2>Basic checkboxes</h2>
+    <div>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-checkbox imp-h="tree-mui/checkbox/root.html" id=basic-checked aria-label="Checkbox demo" checked>
+            <script type=precede data-extends=el-maker src="tree-mui/checkbox/el-maker.json"></script>
+        </tm-checkbox>
+        <tm-checkbox id=basic aria-label="Checkbox demo 2"></tm-checkbox>
+        <tm-checkbox id=basic-disabled aria-label="Checkbox demo 3" disabled></tm-checkbox>
+        <tm-checkbox id=basic-disabled-checked aria-label="Checkbox demo 4" disabled checked></tm-checkbox>
+    </div>
+
+    <h2>Label</h2>
+    <div class=group>
+        <tm-checkbox id=label-plain checked>Label</tm-checkbox>
+        <tm-checkbox id=label-required required label="Required"></tm-checkbox>
+        <tm-checkbox id=label-disabled disabled>Disabled</tm-checkbox>
+    </div>
+
+    <h2>Size</h2>
+    <div>
+        <tm-checkbox id=size-small size=small checked aria-label="Small"></tm-checkbox>
+        <tm-checkbox id=size-medium checked aria-label="Medium"></tm-checkbox>
+        <tm-checkbox id=size-large size=large checked aria-label="Large"></tm-checkbox>
+        <tm-checkbox id=size-custom style="--tm-checkbox-icon-size: 28px" checked aria-label="Custom size"></tm-checkbox>
+    </div>
+
+    <h2>Color</h2>
+    <div>
+        <tm-checkbox id=color-default-checked checked aria-label="Primary"></tm-checkbox>
+        <tm-checkbox id=color-secondary color=secondary checked aria-label="Secondary"></tm-checkbox>
+        <tm-checkbox id=color-success color=success checked aria-label="Success"></tm-checkbox>
+        <tm-checkbox id=color-default color=default checked aria-label="Default"></tm-checkbox>
+        <tm-checkbox id=color-themed class=pink checked aria-label="Themed"></tm-checkbox>
+    </div>
+
+    <h2>Icon</h2>
+    <div>
+        <tm-checkbox id=icon-heart aria-label="Favorite">
+            <svg slot=icon viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden=true><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>
+            <svg slot=checked-icon viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden=true><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </tm-checkbox>
+        <tm-checkbox id=icon-bookmark aria-label="Bookmark">
+            <svg slot=icon viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden=true><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></svg>
+            <svg slot=checked-icon viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden=true><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        </tm-checkbox>
+    </div>
+
+    <h2>Controlled</h2>
+    <div>
+        <tm-checkbox id=controlled checked aria-label="Controlled"></tm-checkbox>
+        <output id=controlled-output>checked</output>
+    </div>
+
+    <h2>Indeterminate</h2>
+    <div class=group id=parent-group>
+        <tm-checkbox id=parent indeterminate>Parent</tm-checkbox>
+        <div class=children>
+            <tm-checkbox id=child-1 checked>Child 1</tm-checkbox>
+            <tm-checkbox id=child-2>Child 2</tm-checkbox>
+        </div>
+    </div>
+
+    <h2>Label placement</h2>
+    <div>
+        <tm-checkbox id=placement-top label-placement=top>Top</tm-checkbox>
+        <tm-checkbox id=placement-start label-placement=start>Start</tm-checkbox>
+        <tm-checkbox id=placement-bottom label-placement=bottom>Bottom</tm-checkbox>
+        <tm-checkbox id=placement-end label-placement=end>End</tm-checkbox>
+    </div>
+
+    <h2>Form</h2>
+    <form id=form>
+        <fieldset class=group id=toppings>
+            <legend>Pick your toppings</legend>
+            <tm-checkbox id=gilad name=toppings value=gilad checked>Gilad Gray</tm-checkbox>
+            <tm-checkbox id=jason name=toppings value=jason>Jason Killian</tm-checkbox>
+            <tm-checkbox id=antoine name=toppings value=antoine checked>Antoine Llorca</tm-checkbox>
+        </fieldset>
+        <div class=group>
+            <tm-checkbox id=terms name=terms required>I accept the terms</tm-checkbox>
+        </div>
+        <button type=submit>Submit</button>
+        <button type=reset>Reset</button>
+        <label><input type=checkbox id=disable-toppings> Disable the toppings</label>
+        <pre id=form-output></pre>
+    </form>
+
+    <script>
+        // Page code, as in MUI's demos: the element itself has none.
+        const controlled = document.getElementById('controlled');
+        controlled.addEventListener('change', () => {
+            document.getElementById('controlled-output').value = controlled.checked ? 'checked' : 'unchecked';
+        });
+
+        // The parent shows whether all, some or none of the children are checked;
+        // checking it checks them all.
+        const parent = document.getElementById('parent');
+        const children = [...document.querySelectorAll('#parent-group .children tm-checkbox')];
+        const syncParent = () => {
+            const count = children.filter(c => c.checked).length;
+            parent.checked = count === children.length;
+            parent.indeterminate = count > 0 && count < children.length;
+        };
+        parent.addEventListener('change', () => {
+            for (const c of children) c.checked = parent.checked;
+        });
+        for (const c of children) c.addEventListener('change', syncParent);
+
+        document.getElementById('form').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('form-output').textContent =
+                JSON.stringify([...new FormData(e.target)]);
+        });
+        document.getElementById('disable-toppings').addEventListener('change', e => {
+            document.getElementById('toppings').disabled = e.target.checked;
+        });
+    </script>
+    </main>
+</body>
+</html>

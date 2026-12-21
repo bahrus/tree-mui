@@ -4,6 +4,8 @@ How to serve a page where a component's fields work **before any JavaScript load
 
 The worked example is [demo/text-field-ssr.html](../demo/text-field-ssr.html) (`tm-text-field`), tested by [tests/text-field-ssr.spec.mjs](../tests/text-field-ssr.spec.mjs). The design discussion behind it is in [Chats/SSR.md](../Chats/SSR.md).
 
+A second example is [demo/checkbox-ssr.html](../demo/checkbox-ssr.html) (`tm-checkbox`), tested by [tests/checkbox-ssr.spec.mjs](../tests/checkbox-ssr.spec.mjs). It follows the same steps, with two differences: soak-up brings `checked` over instead of `value`, and the `checked` attribute is repeated on the real element as the default that a form reset goes back to.
+
 ## What the user gets
 
 | Phase | What's on screen | Can the user interact? |
