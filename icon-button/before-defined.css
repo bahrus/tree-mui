@@ -1,0 +1,44 @@
+/*
+ * <tm-icon-button> before it is defined: its light DOM (an <svg>) sized and
+ * colored like the real button, so the icon doesn't fill the page while the
+ * scripts load (see docs/SSR.md, "Components with no state").  Include it
+ * once per page, in the page's <style>.
+ *
+ * The first button gets its shadow root from imp-h before it is defined;
+ * imp-h then changes its precede script's type to cede, which turns these
+ * rules off for it.
+ */
+tm-icon-button:not(:defined):not(:has(> script[type=cede])) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 8px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+
+    > svg {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
+        flex-shrink: 0;
+    }
+
+    &[size=small] { padding: 5px; font-size: 1.125rem; }
+    &[size=large] { padding: 12px; font-size: 1.75rem; }
+    &[color=inherit] { color: inherit; }
+    &[color=primary] { color: var(--mui-palette-primary-main, #1976d2); }
+    &[color=secondary] { color: var(--mui-palette-secondary-main, #9c27b0); }
+    &[color=error] { color: var(--mui-palette-error-main, #d32f2f); }
+    &[color=info] { color: var(--mui-palette-info-main, #0288d1); }
+    &[color=success] { color: var(--mui-palette-success-main, #2e7d32); }
+    &[color=warning] { color: var(--mui-palette-warning-main, #ed6c02); }
+    &[edge=start] { margin-left: -12px; }
+    &[edge=end] { margin-right: -12px; }
+    &[edge=start][size=small] { margin-left: -3px; }
+    &[edge=end][size=small] { margin-right: -3px; }
+}

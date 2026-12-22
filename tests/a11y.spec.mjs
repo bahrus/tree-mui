@@ -45,6 +45,10 @@ const scans = {
         await expect(page.locator('#closable .close')).toBeVisible();
         await expect(page.locator('#undo button')).toBeVisible();
     } },
+    'card-ssr': { settle: async page => {
+        await expect(page.locator('#themed')).toHaveJSProperty('variant', 'outlined');
+        await expect(page.locator('#learn-more button')).toBeVisible();
+    } },
     'card': { settle: async page => {
         await expect(page.locator('#learn-more button')).toBeVisible();
         await expect(page.locator('#settings button')).toBeVisible();

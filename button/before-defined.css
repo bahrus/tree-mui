@@ -1,0 +1,53 @@
+/*
+ * <tm-button> before it is defined: its light DOM (the label) styled like the
+ * real button: text, outlined and contained, in three sizes (see
+ * docs/SSR.md, "Components with no state").  Include it once per page, in
+ * the page's <style>.  Not covered: start and end icons, loading, full width.
+ *
+ * The first button gets its shadow root from imp-h before it is defined;
+ * imp-h then changes its precede script's type to cede, which turns these
+ * rules off for it.
+ */
+tm-button:not(:defined):not(:has(> script[type=cede])) {
+    --_main: var(--mui-palette-primary-main, #1976d2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    box-sizing: border-box;
+    min-width: 64px;
+    padding: 6px 8px;
+    border-radius: var(--mui-shape-borderRadius, 4px);
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.75;
+    letter-spacing: 0.02857em;
+    text-transform: uppercase;
+    color: var(--_main);
+
+    &[color=secondary] { --_main: var(--mui-palette-secondary-main, #9c27b0); }
+    &[color=error] { --_main: var(--mui-palette-error-main, #d32f2f); }
+    &[color=info] { --_main: var(--mui-palette-info-main, #0288d1); }
+    &[color=success] { --_main: var(--mui-palette-success-main, #2e7d32); }
+    &[color=warning] { --_main: var(--mui-palette-warning-main, #ed6c02); }
+
+    &[variant=outlined] {
+        padding: 5px 15px;
+        border: 1px solid rgb(from var(--_main) r g b / 0.5);
+    }
+    &[variant=contained] {
+        padding: 6px 16px;
+        color: var(--mui-palette-primary-contrastText, #fff);
+        background-color: var(--_main);
+        box-shadow: var(--mui-shadows-2, 0px 3px 1px -2px rgba(0,0,0,0.2), 0px 2px 2px 0px rgba(0,0,0,0.14), 0px 1px 5px 0px rgba(0,0,0,0.12));
+    }
+    &[variant=contained][disable-elevation] { box-shadow: none; }
+
+    &[size=small] { font-size: 0.8125rem; padding: 4px 5px; }
+    &[size=small][variant=outlined] { padding: 3px 9px; }
+    &[size=small][variant=contained] { padding: 4px 10px; }
+    &[size=large] { font-size: 0.9375rem; padding: 8px 11px; }
+    &[size=large][variant=outlined] { padding: 7px 21px; }
+    &[size=large][variant=contained] { padding: 8px 22px; }
+}

@@ -1,0 +1,140 @@
+/*
+ * <tm-card> before it is defined: its light DOM, laid out like the real card
+ * (see docs/SSR.md, "Components with no state").  Include it once per page,
+ * in the page's <style>.  It costs nothing per card.
+ *
+ * The real card puts each child in a section by its slot attribute.  Here
+ * the host is a grid, and `order` does the same: header, media, content,
+ * actions, whatever the order in the markup.  Every part spans the whole
+ * width, in its own row; the columns are only for the actions, side by side.
+ * So the card's own width, when it has none set, comes out as the real
+ * card's: the widest part.  (A wrapping flex row would add up all the parts'
+ * widths.)  Grid items' margins don't collapse, as inside the real card's
+ * padded sections, and the host's ::before and ::after are the content's
+ * top and bottom padding.
+ *
+ * The header's avatar and action are positioned beside the title and
+ * subheader, which keep room for them in their margins.
+ *
+ * Measurements and colors come from root.html, with the same MUI variables.
+ *
+ * The first card gets its shadow root from imp-h before it is defined; imp-h
+ * then changes its precede script's type to cede, which turns these rules
+ * off for it.
+ *
+ * Assumes MUI's sizes for the parts it can't measure: a 40px avatar, a 40px
+ * icon button as the header action, and title and subheader on one line
+ * each when there's an avatar.
+ */
+tm-card:not(:defined):not(:has(> script[type=cede])) {
+    --_text-secondary: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+
+    display: grid;
+    /* Up to six actions side by side; the last column takes the rest. */
+    grid-template-columns: repeat(6, auto) 1fr;
+    align-items: start;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: var(--mui-palette-background-paper, #fff);
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    border-radius: var(--mui-shape-borderRadius, 4px);
+    box-shadow: var(--mui-shadows-1, 0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12));
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+
+    &[raised] {
+        box-shadow: var(--mui-shadows-8, 0px 5px 5px -3px rgba(0,0,0,0.2), 0px 8px 10px 1px rgba(0,0,0,0.14), 0px 3px 14px 2px rgba(0,0,0,0.12));
+    }
+    &[variant=outlined] {
+        box-shadow: none;
+        border: 1px solid var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+    }
+    &[square] { border-radius: 0; }
+
+    /* Everything but the actions: the whole width, in its own row */
+    > :not([slot=actions], script) { grid-column: 1 / -1; }
+
+    /* ---------- CardHeader ---------- */
+    > [slot=avatar] {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+    }
+    > [slot=header-action] {
+        position: absolute;
+        /* MUI: margin -4px -8px -4px 0, inside the header's 16px padding */
+        top: 12px;
+        right: 8px;
+    }
+    > :is([slot=title], [slot=subheader]) {
+        margin: 0 16px;
+        font-weight: 400;
+    }
+    > [slot=title] {
+        order: 1;
+        margin-top: 16px;
+        font-size: 1.5rem;
+        line-height: 1.334;
+        letter-spacing: 0em;
+    }
+    > [slot=subheader] {
+        order: 2;
+        margin-bottom: 16px;
+        color: var(--_text-secondary);
+        font-size: 1rem;
+        line-height: 1.5;
+        letter-spacing: 0.00938em;
+    }
+    &:not(:has(> [slot=subheader])) > [slot=title] { margin-bottom: 16px; }
+    &:not(:has(> [slot=title])) > [slot=subheader] { margin-top: 16px; }
+
+    /* Room for the avatar and the action */
+    &:has(> [slot=avatar]) > :is([slot=title], [slot=subheader]) {
+        margin-left: 72px;
+        /* typography body2 for both, with an avatar */
+        font-size: 0.875rem;
+        line-height: 1.43;
+        letter-spacing: 0.01071em;
+    }
+    &:has(> [slot=header-action]) > :is([slot=title], [slot=subheader]) { margin-right: 48px; }
+    /* The header is at least as tall as the avatar: 40px and 16px around it */
+    &:has(> [slot=avatar]):not(:has(> [slot=subheader])) > [slot=title] {
+        margin-block: calc(36px - 0.875rem * 1.43 / 2);
+    }
+
+    /* ---------- CardMedia ---------- */
+    > [slot=media] {
+        order: 3;
+        display: block;
+        width: 100%;
+        object-fit: cover;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    /* ---------- CardContent: the children with no slot ---------- */
+    > :not([slot], script) {
+        order: 4;
+        margin-left: 16px;
+        margin-right: 16px;
+    }
+    /* The content's padding: 16px, and 24px at the bottom without actions */
+    &:has(> :not([slot], script))::before,
+    &:has(> :not([slot], script))::after {
+        content: "";
+        order: 4;
+        grid-column: 1 / -1;
+        height: 16px;
+    }
+    &:has(> :not([slot], script)):not(:has(> [slot=actions]))::after { height: 24px; }
+
+    /* ---------- CardActions ---------- */
+    > [slot=actions] {
+        order: 5;
+        align-self: center;
+        justify-self: start;
+        margin: 8px 0 8px 8px;
+    }
+    &[disable-spacing] > [slot=actions]:nth-child(n + 2 of [slot=actions]) { margin-left: 0; }
+}

@@ -88,3 +88,81 @@ tm-card:not(:defined) > [slot=title] { grid-area: title; … }
 4. The naming: `before-defined.css` for components with no state, `stand-in.css` for those with stand-ins.  Or one name for both?  Your call.
 
 Shall I go ahead with B?
+
+## Bruce's Response I
+
+Yes, please proceed with B.
+
+## Claude's Implementation Notes I
+
+Done.  Before any element is defined, every card, and every part of every card, is at the same pixel as after.  The test checks that.
+
+### What I added or changed
+
+| File | What |
+|---|---|
+| [card/before-defined.css](../card/before-defined.css) | **New.**  Lays out tm-card's light DOM like the real card. |
+| [button/before-defined.css](../button/before-defined.css) | **New.**  tm-button: text, outlined, contained, three sizes, colors. |
+| [icon-button/before-defined.css](../icon-button/before-defined.css) | **New.**  tm-icon-button: the SVG at 24px in its round box, sizes, colors, edge. |
+| [demo/card-ssr.html](../demo/card-ssr.html) | **New.**  The card demo, plus the three includes.  demo/card.html is unchanged, for comparison. |
+| [tests/card-ssr.spec.mjs](../tests/card-ssr.spec.mjs) | **New.**  2 tests. |
+| [tests/a11y.spec.mjs](../tests/a11y.spec.mjs) | An axe scan of the new demo. |
+| [docs/SSR.md](../docs/SSR.md) | A new section, "Components with no state", and a known limitation. |
+| README.md | The card row's server rendering column, and the demo URL. |
+
+### How the card CSS works
+
+1. **The selector:** `tm-card:not(:defined):not(:has(> script[type=cede]))`.  It turns itself off when the element is defined.  It's also off for the first card once imp-h has given it its shadow root, since imp-h then changes its precede script's type to `cede`.
+2. **A grid, with `order`.**  Each part goes by its slot attribute, whatever the markup's order: title, subheader, media, content, actions.
+3. **Every part spans the whole width, in its own row.  The columns are only for the actions**, side by side.
+4. **My first try was a wrapping flex row.**  The layout matched, but a card with no width set came out too wide: 291px instead of 275, 345 instead of 316.  Chrome sizes a wrapping flex row by adding up all its items' widths.  The grid gives the widest part, as the real card does.
+5. **The header's avatar and action are positioned** beside the title and subheader.  Those keep room for them in their margins (72px, 48px).
+6. **The content's padding is the host's `::before` and `::after`**, as grid items.  So the children's own margins are left alone.  Grid items' margins don't collapse, as inside the real card's padded sections.
+7. **Empty sections take no room by themselves.**  That's the part the real card needs script for.
+8. **Colors and measurements come from root.html**, with the same MUI variables.  The themed card matches too.
+
+### The payload
+
+| File | As written | Without comments |
+|---|---|---|
+| card | 5.3 KB | 2.6 KB |
+| button | 2.3 KB | 1.6 KB |
+| icon-button | 1.7 KB | 1.1 KB |
+
+Once per page, and nothing per card.  That's more than the 1 to 2 KB I estimated for card.  The comments are sent too, since the include copies the file as is.  A build step could strip them.  Gzipped, the three are about 2 KB.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| card-ssr.spec.mjs | 2/2 |
+| `--repeat-each 25 --workers 8` | 50/50 |
+| card, button, icon-button specs (the elements are unchanged) | 50/50 |
+| a11y, card-ssr | No violations |
+| Full suite | 232/232 |
+
+The tests cover:
+
+1. **Before any script:**
+   - nothing is defined, and nothing has a shadow root;
+   - the cards have their paper, radius and border;
+   - the icon is 24px;
+   - the button text is uppercase;
+   - the image is visible and named.
+2. **After definition:** every card's box, and each of its children's, compared exactly with before.
+3. **The in-between state** (imp-h has run, tm-card isn't defined yet): the first card has its shadow root and the rules have let go of it, while the others still use them.
+
+**One test detail:** the test waits for the Roboto stylesheet's font faces before `document.fonts.load()`.  Until they exist, it resolves at once, and the button text measured 7px wide.
+
+### Known limitations
+
+1. **The first card can still move once.**  imp-h gives it its shadow root before el-maker's config arrives, and until then its empty sections aren't hidden.  On the demo, the first card is 32px taller for the time of one request.  That happens today on every page using imp-h, with or without these files.  It's in docs/SSR.md.  A fix would mean the first instance waits for el-maker before attaching, or a card placed below the fold.
+2. **It assumes MUI's sizes for what CSS can't measure:**
+   - a 40px avatar;
+   - a 40px icon button as the header action;
+   - with an avatar, title and subheader on one line each.
+
+   The real card centers the avatar against the text.  Here it's placed at the top.  That's the same when the text is two lines, as in MUI's demos.
+3. **Up to six actions in a row.**  A seventh starts a new row.
+4. **The button file doesn't cover** start and end icons, loading, or full width.
+5. **The naming question:** I kept `before-defined.css` for components with no state and `stand-in.css` for those with stand-ins.  They do different jobs.

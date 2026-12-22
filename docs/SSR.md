@@ -6,6 +6,8 @@ The worked example is [demo/text-field-ssr.html](../demo/text-field-ssr.html) (`
 
 A second example is [demo/checkbox-ssr.html](../demo/checkbox-ssr.html) (`tm-checkbox`), tested by [tests/checkbox-ssr.spec.mjs](../tests/checkbox-ssr.spec.mjs). It follows the same steps, with two differences: soak-up brings `checked` over instead of `value`, and the `checked` attribute is repeated on the real element as the default that a form reset goes back to.
 
+Components with no state, such as `tm-card`, need none of the stand-in machinery: see [Components with no state](#components-with-no-state) below.
+
 ## What the user gets
 
 | Phase | What's on screen | Can the user interact? |
@@ -183,8 +185,36 @@ Also try it by hand with DevTools' network throttling set to 3G.
 - [ ] The page includes `/ssr/stand-ins.css` and the component's `stand-in.css` in its `<style>`.
 - [ ] A test with requests held back.
 
+## Components with no state
+
+A read-only component such as `tm-card` is already server-rendered: everything it shows is light DOM, in slots, sent once.  Before it is defined, only its look is missing.  So there are no stand-ins, no soak-up and no be-gone, and nothing is sent twice.
+
+Instead, a small CSS file per component, `<component>/before-defined.css`, lays out the light DOM like the real thing until the element is defined.  The page includes it once, as it does the stand-in files, at no cost per element:
+
+```html
+<style>
+    <!-- #include virtual="/card/before-defined.css" -->
+    <!-- #include virtual="/button/before-defined.css" -->
+    <!-- #include virtual="/icon-button/before-defined.css" -->
+</style>
+```
+
+The worked example is [demo/card-ssr.html](../demo/card-ssr.html), tested by [tests/card-ssr.spec.mjs](../tests/card-ssr.spec.mjs): every card, and every part of every card, is at the same pixel before and after the elements are defined.  The design discussion is in [Chats/SSRForCard.md](../Chats/SSRForCard.md).
+
+How to write one:
+
+1. **Select the element until it is defined, except the first one:** `tm-card:not(:defined):not(:has(> script[type=cede]))`.  imp-h gives the first element its shadow root before it is defined, and then changes its precede script's type to `cede`.  From then on the shadow DOM lays it out; light DOM rules would fight it (page CSS beats `::slotted`).
+2. **Use the slot attributes as hooks.**  The light DOM already says where each child goes.
+3. **Order the parts with `order`**, so the markup's order doesn't matter, as with slots.
+4. **For several items side by side** (card actions), use a grid with columns for them only, and give everything else `grid-column: 1 / -1` in its own row.  A wrapping flex row would also work, but its width when none is set is the sum of all its items' widths, not the widest.
+5. **Padding around a group of loose children** (card content) can come from the host's `::before` and `::after`, as grid items, so the children's own margins are left alone.  Grid items' margins don't collapse, as inside a padded section.
+6. **Copy the measurements and the MUI variables** from the component's `root.html`.
+7. **Nested components need their own file.**  A card page also includes the button and icon button files; without them, an icon button's SVG fills the page width.
+8. **Test it** as for stand-ins: hold back `imp-h.js` and `el-maker/def.js`, wait for the web fonts, record every box, release, and compare.  Wait for the font stylesheet's faces to exist before `document.fonts.load()`, or it resolves at once with nothing loaded.
+
 ## Known limitations
 
 - **Focus is lost at the handoff.** If the user is typing in a stand-in when the component is defined, focus drops to `<body>`, because soak-up removes the focused input. The text carries over. A fix would belong in soak-up (refocus the element that absorbed the focused source), plus a way for the component to pass focus to its inner input.
 - **Empty fields submit `""`** after the handoff, as a native input would. The non-SSR page leaves an untouched field without a `value` attribute out of the form data.
+- **The first element of each kind can still move once.**  imp-h gives it its shadow root before el-maker's config has loaded, and until then the shadow DOM's script-driven parts are missing.  For tm-card: its sections with nothing in them aren't hidden yet, so the first card is 32px taller until it is defined (one request, the card's `el-maker.json`).  This happens on every page that uses imp-h, with or without these files.
 - **A web font arriving late** moves the whole page, stand-ins included. It has nothing to do with the handoff. Preloading the font, or a fallback font with matching metrics, would mostly remove it.
