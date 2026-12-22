@@ -34,18 +34,26 @@
             --mui-palette-divider: rgba(106, 27, 154, 0.3);
             --mui-shape-borderRadius: 16px;
         }
-
-        /*
-         * Until each element is defined, its light DOM is laid out like the
-         * real thing (see docs/SSR.md, "Components with no state").
-         */
+    </style>
+    <!--
+        Until each element is defined, its light DOM is laid out like the real
+        thing (see docs/SSR.md, "Components with no state").  One <style> per
+        element: be-gone removes each one when its element is defined.
+    -->
+    <style be-gone-when-defined=tm-card>
         <!-- #include virtual="/card/before-defined.css" -->
+    </style>
+    <style be-gone-when-defined=tm-button>
         <!-- #include virtual="/button/before-defined.css" -->
+    </style>
+    <style be-gone-when-defined=tm-icon-button>
         <!-- #include virtual="/icon-button/before-defined.css" -->
     </style>
 </head>
 <body>
-    <be-hive></be-hive>
+    <be-hive>
+        <script type=emc src="be-gone/emc.json"></script>
+    </be-hive>
     <main>
     <h1>tm-card, server-rendered</h1>
     <p>

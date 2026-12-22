@@ -76,6 +76,8 @@ test('before any element is defined, the light DOM is laid out exactly as the re
 
     // no layout shift: every card, and every part of every card
     expect(await boxes(page)).toEqual(before);
+    // and the before-defined styles are gone, each once its element is defined
+    await expect(page.locator('style[be-gone-when-defined]')).toHaveCount(0);
 });
 
 test('the first card takes its shadow root from imp-h, and the rules let go of it', async ({ page }) => {
@@ -88,6 +90,10 @@ test('the first card takes its shadow root from imp-h, and the rules let go of i
     await expect(page.locator('#basic')).toHaveCSS('display', 'block');
     // ...and still on for the others
     await expect(page.locator('#outlined')).toHaveCSS('display', 'grid');
+    // tm-card's styles stay until tm-card is defined; tm-button's go with tm-button
+    await expect(page.locator('style[be-gone-when-defined=tm-button]')).toHaveCount(0);
+    await expect(page.locator('style[be-gone-when-defined=tm-card]')).toHaveCount(1);
     release();
     await expect(page.locator('#outlined')).toHaveCSS('display', 'block');
+    await expect(page.locator('style[be-gone-when-defined=tm-card]')).toHaveCount(0);
 });

@@ -166,3 +166,52 @@ The tests cover:
 3. **Up to six actions in a row.**  A seventh starts a new row.
 4. **The button file doesn't cover** start and end icons, loading, or full width.
 5. **The naming question:** I kept `before-defined.css` for components with no state and `stand-in.css` for those with stand-ins.  They do different jobs.
+
+
+## Bruce's Response II
+
+Can you find a way to delete the styles as they become no longer needed, as the web component upgrades?
+
+## Claude's Implementation Notes II
+
+Yes.  be-gone already does it: `be-gone-when-defined` waits for `customElements.whenDefined()` on each listed tag, then removes the element it's on.  It works on a `<style>` in `<head>`, too.
+
+### What I changed
+
+1. **[demo/card-ssr.html](../demo/card-ssr.html):** one `<style>` per component, each removed when its own element is defined:
+   ```html
+   <style be-gone-when-defined=tm-card>
+       <!-- #include virtual="/card/before-defined.css" -->
+   </style>
+   <style be-gone-when-defined=tm-button>
+       <!-- #include virtual="/button/before-defined.css" -->
+   </style>
+   <style be-gone-when-defined=tm-icon-button>
+       <!-- #include virtual="/icon-button/before-defined.css" -->
+   </style>
+   ```
+   And be-hive registers be-gone: `<script type=emc src="be-gone/emc.json">`.
+2. **[tests/card-ssr.spec.mjs](../tests/card-ssr.spec.mjs):**
+   - after the handoff, no `style[be-gone-when-defined]` is left, and still no layout shift;
+   - in the in-between state (tm-button defined, tm-card not yet), tm-button's style is gone, tm-card's is still there, and goes once tm-card is defined.
+3. **[docs/SSR.md](../docs/SSR.md):** the "Components with no state" section shows the pattern.
+
+### Why it's safe
+
+The rules already stop matching once the element is defined (`:not(:defined)`).  So removing them changes nothing on screen.  It only leaves the page less CSS to match.  If be-hive doesn't load, or loads late, the styles stay and do no harm.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| card-ssr.spec.mjs | 2/2 |
+| `--repeat-each 25 --workers 8` | 50/50 |
+| Full suite | 232/232 |
+
+### The stand-in pages (your call)
+
+I left text-field-ssr and checkbox-ssr as they are.  Their CSS can't go when the element is defined: soak-up absorbs the stand-ins a moment later.  Removing the styles then would show the unstyled stand-ins next to the real elements.  Their styles are needed until the stand-ins are gone.
+
+`be-gone-when-missing` can't watch for that from a `<style>`: it looks inside the element it's on.  But there's a simple way: **put the `<style>` inside the stand-ins' wrapper**, `<div be-gone-when-missing=div style="display:contents">`.  be-gone already removes the wrapper when the last stand-in is gone, so the style would go with it, at exactly the right moment.  A `<style>` isn't a `div`, so it doesn't keep the wrapper alive.
+
+The cost: the shared `ssr/stand-ins.css` would be included once per scope, not once per page.  Shall I do it?

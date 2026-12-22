@@ -189,15 +189,22 @@ Also try it by hand with DevTools' network throttling set to 3G.
 
 A read-only component such as `tm-card` is already server-rendered: everything it shows is light DOM, in slots, sent once.  Before it is defined, only its look is missing.  So there are no stand-ins, no soak-up and no be-gone, and nothing is sent twice.
 
-Instead, a small CSS file per component, `<component>/before-defined.css`, lays out the light DOM like the real thing until the element is defined.  The page includes it once, as it does the stand-in files, at no cost per element:
+Instead, a small CSS file per component, `<component>/before-defined.css`, lays out the light DOM like the real thing until the element is defined.  The page includes it once, as it does the stand-in files, at no cost per element.  Each goes in its own `<style>`, which [be-gone](https://www.npmjs.com/package/be-gone) removes once its element is defined:
 
 ```html
-<style>
+<style be-gone-when-defined=tm-card>
     <!-- #include virtual="/card/before-defined.css" -->
-    <!-- #include virtual="/button/before-defined.css" -->
-    <!-- #include virtual="/icon-button/before-defined.css" -->
 </style>
+<style be-gone-when-defined=tm-button>
+    <!-- #include virtual="/button/before-defined.css" -->
+</style>
+…
+<be-hive>
+    <script type=emc src="be-gone/emc.json"></script>
+</be-hive>
 ```
+
+The rules stop matching by themselves once the element is defined (`:not(:defined)`), so removing them changes nothing on screen: it just leaves the page with less CSS to match.  Without be-hive, or if it loads late, they stay, and do no harm.
 
 The worked example is [demo/card-ssr.html](../demo/card-ssr.html), tested by [tests/card-ssr.spec.mjs](../tests/card-ssr.spec.mjs): every card, and every part of every card, is at the same pixel before and after the elements are defined.  The design discussion is in [Chats/SSRForCard.md](../Chats/SSRForCard.md).
 
