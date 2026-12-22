@@ -1,0 +1,37 @@
+/*
+ * Stand-ins for <tm-checkbox>: a native checkbox in its label, styled to
+ * occupy the same box as a labelled <tm-checkbox>: the same margins as MUI's
+ * FormControlLabel, and an 18px box with 12px around it, as the 24px icon
+ * (with its 3px inset) in its 9px padding.  So the handoff causes no layout
+ * shift.  Colors come from the same MUI variables as root.html.
+ *
+ * Include it after /ssr/stand-ins.css.  The markup (the second class scopes
+ * these rules, so other components' stand-ins can share the page):
+ *
+ *   <div class="stand-in tm-checkbox" be-gone-when-missing="*">
+ *       <label data-id="{{| xLabel}}"><input type=checkbox name=x data-id="{{x}}"><span>Label</span></label>
+ *   </div>
+ *
+ * The -11px margin pulls the box out, as on the real element: give the
+ * container room for it (the demo pads its fieldset by 11px).
+ */
+.stand-in.tm-checkbox label {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: -11px;
+    margin-right: 16px;
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.00938em;
+    cursor: pointer;
+}
+.stand-in.tm-checkbox input {
+    width: 18px;
+    height: 18px;
+    margin: 12px;
+    accent-color: var(--mui-palette-primary-main, #1976d2);
+    cursor: inherit;
+}
+/* The asterisk, hidden from the accessible name, as in tm-checkbox */
+.stand-in.tm-checkbox input[required] + span::after { content: "\2009*" / ""; }

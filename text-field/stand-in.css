@@ -1,0 +1,73 @@
+/*
+ * Stand-ins for <tm-text-field>: native label + input + helper text, styled
+ * to occupy the same box as an outlined <tm-text-field> (same font, padding
+ * and default input width), so the handoff causes no layout shift.  The
+ * outline is an inset box-shadow, so it adds no width.  Colors come from the
+ * same MUI variables as root.html.
+ *
+ * Include it after /ssr/stand-ins.css.  The markup (the second class scopes
+ * these rules, so other components' stand-ins can share the page):
+ *
+ *   <div class="stand-in tm-text-field" be-gone-when-missing="*">
+ *       <label data-id="{{| xLabel}}"><span>Label</span><input name=x data-id="{{x}}" placeholder=" "></label>
+ *       <p data-id="{{| xHelper}}">Helper text</p>
+ *   </div>
+ *
+ * placeholder=" " is needed: the label floats when the placeholder isn't shown.
+ */
+.stand-in.tm-text-field {
+    --_accent: var(--mui-palette-primary-main, #1976d2);
+    --_text-secondary: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: top;
+    font-size: 1rem;
+    line-height: 1.4375em;
+    letter-spacing: 0.00938em;
+}
+.stand-in.tm-text-field label { display: contents; }
+.stand-in.tm-text-field input {
+    font: inherit;
+    letter-spacing: inherit;
+    color: currentColor;
+    height: 1.4375em;
+    padding: 16.5px 14px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--mui-shape-borderRadius, 4px);
+    box-sizing: content-box;
+    background: none;
+    outline: 0;
+    box-shadow: inset 0 0 0 1px rgba(var(--mui-palette-common-onBackgroundChannel, 0 0 0) / 0.23);
+}
+.stand-in.tm-text-field input:hover { box-shadow: inset 0 0 0 1px var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87)); }
+.stand-in.tm-text-field input:focus { box-shadow: inset 0 0 0 2px var(--_accent); }
+.stand-in.tm-text-field input:disabled { color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38)); }
+.stand-in.tm-text-field label > span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    padding: 0 4px;
+    transform-origin: top left;
+    transform: translate(10px, 16px);
+    color: var(--_text-secondary);
+    pointer-events: none;
+    white-space: nowrap;
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), color 200ms;
+}
+.stand-in.tm-text-field:has(input:focus, input:not(:placeholder-shown)) label > span {
+    transform: translate(10px, -9px) scale(0.75);
+    background: var(--mui-palette-background-default, white);
+}
+.stand-in.tm-text-field:has(input:focus) label > span { color: var(--_accent); }
+/* The asterisk, hidden from the accessible name, as in tm-text-field */
+.stand-in.tm-text-field:has(input[required]) label > span::after { content: "\2009*" / ""; }
+.stand-in.tm-text-field p {
+    margin: 3px 14px 0;
+    font-size: 0.75rem;
+    line-height: 1.66;
+    letter-spacing: 0.03333em;
+    color: var(--_text-secondary);
+}

@@ -14,7 +14,7 @@
         import 'el-maker/def.js';
     </script>
     <script>
-        // Debugging aid: open the page with ?highlight to tint the stand-ins,
+        // Debugging aid: open the page with ?highlight to outline the stand-ins,
         // so it's clear when they are showing and when tm-checkbox takes over.
         if (new URLSearchParams(location.search).has('highlight')) {
             document.documentElement.classList.add('highlight-stand-ins');
@@ -22,7 +22,7 @@
     </script>
     <style>
         body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
-        .highlight-stand-ins .stand-in label { background-color: #fff3cd; }
+        /* Room for the -11px margin that lines the boxes up with the text */
         fieldset.fields {
             display: flex;
             flex-direction: column;
@@ -33,40 +33,11 @@
         }
 
         /*
-         * Until every stand-in has been absorbed, keep the real elements hidden.
-         * This rule stays in the page: it stops matching by itself once the
-         * stand-ins are gone, so the stand-ins and the real checkboxes never
-         * show at the same time.  (The first <tm-checkbox> gets its shadow DOM
-         * from imp-h before it is defined, so it would otherwise render early.)
+         * The stand-ins' styles, and the rule that hides the real elements
+         * until the stand-ins are gone, come from includes (see docs/SSR.md).
          */
-        fieldset:has(.stand-in) tm-checkbox { display: none; }
-
-        /*
-         * The stand-ins: a native checkbox in its label, styled to occupy the
-         * same box as a labelled <tm-checkbox>: the same margins as MUI's
-         * FormControlLabel, and an 18px box with 12px around it, as the 24px
-         * icon (with its 3px inset) in its 9px padding.  So the handoff causes
-         * no layout shift.
-         */
-        .stand-in label {
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
-            margin-left: -11px;
-            margin-right: 16px;
-            font-size: 1rem;
-            line-height: 1.5;
-            letter-spacing: 0.00938em;
-            cursor: pointer;
-        }
-        .stand-in input {
-            width: 18px;
-            height: 18px;
-            margin: 12px;
-            accent-color: #1976d2;
-            cursor: inherit;
-        }
-        .stand-in input[required] + span::after { content: "\2009*" / ""; }
+        <!-- #include virtual="/ssr/stand-ins.css" -->
+        <!-- #include virtual="/checkbox/stand-in.css" -->
     </style>
 </head>
 <body>
@@ -91,13 +62,13 @@
         <fieldset class=fields itemscope name=preferences>
             <!-- These temporary elements are functional stand-ins while the web component loads -->
             <div be-gone-when-missing=div style="display:contents">
-                <div class=stand-in be-gone-when-missing="*">
+                <div class="stand-in tm-checkbox" be-gone-when-missing="*">
                     <label data-id="{{| newsletterLabel}}"><input type=checkbox name=newsletter value=yes data-id="{{newsletter}}" checked><span>Email me the newsletter</span></label>
                 </div>
-                <div class=stand-in be-gone-when-missing="*">
+                <div class="stand-in tm-checkbox" be-gone-when-missing="*">
                     <label data-id="{{| offersLabel}}"><input type=checkbox name=offers value=yes data-id="{{offers}}"><span>Send me offers from partners</span></label>
                 </div>
-                <div class=stand-in be-gone-when-missing="*">
+                <div class="stand-in tm-checkbox" be-gone-when-missing="*">
                     <label data-id="{{| termsLabel}}"><input type=checkbox name=terms data-id="{{terms}}" required><span>I accept the terms</span></label>
                 </div>
             </div>

@@ -25,7 +25,8 @@ On the DevTools "3G" profile, the stand-ins were usable after 0.8 s, and `tm-tex
 | [soak-up](https://www.npmjs.com/package/soak-up) (`enh-soak-up`) | When the component is defined, copies properties from the stand-ins into it (`value`, `label`, …), then removes them |
 | [be-gone](https://www.npmjs.com/package/be-gone) (`be-gone-when-missing`) | Removes the stand-ins' wrapper elements once they're empty |
 | [id-generation](https://www.npmjs.com/package/id-generation) (`-id`, via be-hive) | Gives each stand-in an id, so soak-up can find it (`#{{firstName}}`) |
-| One CSS rule | Keeps the real elements hidden until every stand-in is gone |
+| [ssr/stand-ins.css](../ssr/stand-ins.css) | Keeps the real elements hidden until every stand-in is gone; the components' font; the `?highlight` aid |
+| `<component>/stand-in.css` | Each component's stand-in styles, e.g. [text-field/stand-in.css](../text-field/stand-in.css) |
 
 ## Step by step
 
@@ -130,17 +131,32 @@ The component must also be able to render as soon as it is defined. soak-up remo
 
 ### 6. CSS
 
-**Hide the real elements while any stand-in is left:**
+The stand-in CSS lives in files, and the page includes them inline, inside its `<style>`, with server side includes.  Inline, so the stand-ins are styled with the first bytes, with no extra request:
 
-```css
-fieldset:has(.stand-in) tm-text-field { display: none; }
+```html
+<style>
+    /* the page's own layout */
+    <!-- #include virtual="/ssr/stand-ins.css" -->
+    <!-- #include virtual="/text-field/stand-in.css" -->
+</style>
 ```
 
-Leave it in the page: it stops matching once the last stand-in is gone, so the stand-ins and the real elements never show at the same time. It also hides the first element early on, which would otherwise render as an empty field as soon as imp-h gives it its shadow DOM.
+The files are plain CSS, so a page without server side includes can link them instead, at the cost of a request.  In an app that installs tree-mui from npm, the paths start with `/node_modules/tree-mui/`.
 
-**Make each stand-in occupy exactly the real element's box:** the same font, `line-height`, padding and default width. Draw borders as an inset `box-shadow`, so they add no width. Copy the measurements from the component's own styles. The text-field demo's `.stand-in` rules show how, including the floating label (`:has(input:focus, input:not(:placeholder-shown))`).
+**[ssr/stand-ins.css](../ssr/stand-ins.css)** is shared by every component:
 
-**Optional debugging aid:** the text-field demo tints the stand-ins when opened with `?highlight`, through a small inline script in `<head>` that adds a class, so it's clear which fields are which.
+- **The hiding rule:** `fieldset[itemscope]:has(.stand-in) [enh-soak-up] { display: none; }`.  Every real element in a scope has `enh-soak-up`, so one rule fits every component.  It stops matching once the last stand-in is gone, so the stand-ins and the real elements never show at the same time.  It also hides the first element early on, which would otherwise render as soon as imp-h gives it its shadow DOM.
+- **The components' font and text color**, from the same variables (`--tm-font-family`, `--mui-palette-text-primary`).  So a page with another font, or a theme, still has no shift at the handoff.
+- **A debugging aid:** a page that adds the class `highlight-stand-ins` gets the stand-ins outlined.  The demos add it when opened with `?highlight`, through a small inline script in `<head>`.
+
+**Each component's `stand-in.css`** makes its stand-in occupy exactly the real element's box: the same font size, `line-height`, padding, margins and default width.  Draw borders as an inset `box-shadow`, so they add no width.  Copy the measurements, and the MUI color variables, from the component's own `root.html`.  Each stand-in has a second class, the element's name (`class="stand-in tm-text-field"`), which scopes these rules.  So stand-ins of several components can share a page.
+
+The page keeps only its own layout, such as how the fields flow in the fieldset.
+
+Two things to know about spa-ssi's includes:
+
+- **Never write an include directive in a comment in an included file.**  The server expands it too.  A file that names itself that way includes itself forever, and the request hangs.
+- **Included files aren't processed for includes of their own** (not reliably).  So the page includes the shared file and the component file side by side.
 
 ### 7. Test it
 
@@ -163,7 +179,8 @@ Also try it by hand with DevTools' network throttling set to 3G.
 - [ ] Default values repeated as attributes on the real elements.
 - [ ] `-id` on the last element of the scope; no `disabled` on the scope.
 - [ ] `imp-h` and the `precede` script on the first element only.
-- [ ] The hiding rule, and stand-in styles that match the component's box.
+- [ ] A `<component>/stand-in.css` whose styles match the component's box, scoped by `.stand-in.tm-<component>`.
+- [ ] The page includes `/ssr/stand-ins.css` and the component's `stand-in.css` in its `<style>`.
 - [ ] A test with requests held back.
 
 ## Known limitations

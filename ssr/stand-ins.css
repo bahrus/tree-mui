@@ -1,0 +1,40 @@
+/*
+ * Shared by the stand-ins of every tree-mui component (see docs/SSR.md).
+ * Include it with a server side include inside the page's <style>, before
+ * the components' own stand-in.css files (see docs/SSR.md for the markup).
+ * Or link it as a stylesheet, at the cost of a request.
+ *
+ * Don't write an include directive in a comment in this file, or in any
+ * included file: the server would expand it too, and this one would
+ * include itself forever.
+ */
+
+/*
+ * Until every stand-in has been absorbed, keep the real elements hidden.
+ * It stops matching by itself once the stand-ins are gone, so the
+ * stand-ins and the real elements never show at the same time.  (The first
+ * element gets its shadow DOM from imp-h before it is defined, so it would
+ * otherwise render early.)  Every real element in an SSR scope has
+ * enh-soak-up, so this rule fits every component.
+ */
+fieldset[itemscope]:has(.stand-in) [enh-soak-up] { display: none; }
+
+/*
+ * The components' font and text color, from the same variables, so a page
+ * with another font, or a themed page, still has no layout shift or color
+ * change at the handoff.
+ */
+.stand-in {
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+}
+
+/*
+ * Debugging aid: a page that adds the class highlight-stand-ins (the demos
+ * do, when opened with ?highlight) outlines the stand-ins, so it's clear
+ * when they are showing.  An outline takes no room.
+ */
+.highlight-stand-ins .stand-in {
+    outline: 2px dashed #f0ad4e;
+    outline-offset: 2px;
+}

@@ -14,7 +14,7 @@
         import 'el-maker/def.js';
     </script>
     <script>
-        // Debugging aid: open the page with ?highlight to tint the stand-ins,
+        // Debugging aid: open the page with ?highlight to outline the stand-ins,
         // so it's clear when they are showing and when tm-text-field takes over.
         if (new URLSearchParams(location.search).has('highlight')) {
             document.documentElement.classList.add('highlight-stand-ins');
@@ -22,8 +22,6 @@
     </script>
     <style>
         body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
-        .highlight-stand-ins .stand-in input { background-color: #fff3cd; }
-        .highlight-stand-ins .stand-in label > span { background-color: #fff3cd; }
         fieldset.fields {
             display: flex;
             flex-wrap: wrap;
@@ -35,73 +33,11 @@
         }
 
         /*
-         * Until every stand-in has been absorbed, keep the real elements hidden.
-         * This rule stays in the page: it stops matching by itself once the
-         * stand-ins are gone, so the stand-ins and the real fields never show
-         * at the same time.  (The first <tm-text-field> gets its shadow DOM from
-         * imp-h before it is defined, so it would otherwise render early.)
+         * The stand-ins' styles, and the rule that hides the real elements
+         * until the stand-ins are gone, come from includes (see docs/SSR.md).
          */
-        fieldset:has(.stand-in) tm-text-field { display: none; }
-
-        /*
-         * The stand-ins: native label + input + helper text, styled to occupy the
-         * same box as an outlined <tm-text-field> (same font, padding and
-         * default input width), so the handoff causes no layout shift.
-         * The outline is an inset box-shadow, so it adds no width.
-         */
-        .stand-in {
-            position: relative;
-            display: inline-flex;
-            flex-direction: column;
-            vertical-align: top;
-            font-size: 1rem;
-            line-height: 1.4375em;
-            letter-spacing: 0.00938em;
-        }
-        .stand-in input {
-            font: inherit;
-            letter-spacing: inherit;
-            color: currentColor;
-            height: 1.4375em;
-            padding: 16.5px 14px;
-            margin: 0;
-            border: 0;
-            border-radius: 4px;
-            box-sizing: content-box;
-            background: none;
-            outline: 0;
-            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.23);
-        }
-        .stand-in input:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.87); }
-        .stand-in input:focus { box-shadow: inset 0 0 0 2px #1976d2; }
-        .stand-in input:disabled { color: rgba(0, 0, 0, 0.38); }
-        .stand-in label { display: contents; }
-        .stand-in label > span {
-            position: absolute;
-            left: 0;
-            top: 0;
-            z-index: 1;
-            padding: 0 4px;
-            transform-origin: top left;
-            transform: translate(10px, 16px);
-            color: rgba(0, 0, 0, 0.6);
-            pointer-events: none;
-            white-space: nowrap;
-            transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), color 200ms;
-        }
-        .stand-in:has(input:focus, input:not(:placeholder-shown)) label > span {
-            transform: translate(10px, -9px) scale(0.75);
-            background: white;
-        }
-        .stand-in:has(input:focus) label > span { color: #1976d2; }
-        .stand-in:has(input[required]) label > span::after { content: "\2009*"; }
-        .stand-in p {
-            margin: 3px 14px 0;
-            font-size: 0.75rem;
-            line-height: 1.66;
-            letter-spacing: 0.03333em;
-            color: rgba(0, 0, 0, 0.6);
-        }
+        <!-- #include virtual="/ssr/stand-ins.css" -->
+        <!-- #include virtual="/text-field/stand-in.css" -->
     </style>
 </head>
 <body>
@@ -126,14 +62,14 @@
         <fieldset class=fields itemscope name=person>
             <!-- These temporary elements are functional stand-ins while the web component loads -->
             <div be-gone-when-missing=div style="display:contents">
-                <div class=stand-in be-gone-when-missing="*">
+                <div class="stand-in tm-text-field" be-gone-when-missing="*">
                     <label data-id="{{| firstNameLabel}}"><span>First name</span><input name=firstName data-id="{{firstName}}" required placeholder=" "></label>
                     <p data-id="{{| firstNameHelper}}">As it appears on your passport</p>
                 </div>
-                <div class=stand-in be-gone-when-missing="*">
+                <div class="stand-in tm-text-field" be-gone-when-missing="*">
                     <label data-id="{{| lastNameLabel}}"><span>Last name</span><input name=lastName data-id="{{lastName}}" value="Smith" placeholder=" "></label>
                 </div>
-                <div class=stand-in be-gone-when-missing="*">
+                <div class="stand-in tm-text-field" be-gone-when-missing="*">
                     <label data-id="{{| emailLabel}}"><span>Email</span><input name=email data-id="{{email}}" type=email placeholder=" "></label>
                 </div>
             </div>
