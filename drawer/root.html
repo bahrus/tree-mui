@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-drawer</title>
+</head>
+<body>
+    <tm-drawer>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Drawer.  The children are the drawer's content.
+                 *
+                 * The paper sits in one of two places, and a merge moves it:
+                 * - temporary (the default): in a <dialog>, opened with
+                 *   showModal().  The browser gives the top layer, the inert
+                 *   page behind, the focus trap, focus return, and, with
+                 *   closedby=any, closing on Escape or a click outside;
+                 * - persistent and permanent: in a plain <div>, docked at the
+                 *   edge, with no dialog role.
+                 *
+                 * The slide and the backdrop fade are MUI's: in over 225ms,
+                 * easing out; out over 195ms, sharp.  The dialog animates out of
+                 * the top layer with transition-behavior: allow-discrete.
+                 *
+                 * Colors follow MUI's CSS-variables theme names, with MUI's
+                 * default light-theme values as fallbacks.
+                 */
+                :host {
+                    --_enter: var(--tm-drawer-enter-duration, 225ms);
+                    --_exit: var(--tm-drawer-exit-duration, 195ms);
+                    --_ease-out: cubic-bezier(0, 0, 0.2, 1);
+                    --_sharp: cubic-bezier(0.4, 0, 0.6, 1);
+                    /* where the paper slides from, by anchor */
+                    --_away: -100% 0;
+                    --_divider: var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+
+                    display: block;
+                    flex: 0 0 auto;
+                }
+                :host([anchor=right]) { --_away: 100% 0; }
+                :host([anchor=top]) { --_away: 0 -100%; }
+                :host([anchor=bottom]) { --_away: 0 100%; }
+                :host([hidden]) { display: none; }
+                /* temporary: the host takes no room; the dialog is in the top layer */
+                :host(:not([variant=persistent]):not([variant=permanent])) { display: contents; }
+
+                /* ---------- The paper ---------- */
+                .paper {
+                    box-sizing: border-box;
+                    display: flex;
+                    flex-direction: column;
+                    overflow-y: auto;
+                    height: 100%;
+                    outline: 0;
+                    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    background-color: var(--mui-palette-background-paper, #fff);
+                    -webkit-overflow-scrolling: touch;
+                }
+                :host(:is([anchor=top], [anchor=bottom])) .paper {
+                    height: auto;
+                    max-height: 100%;
+                }
+
+                /* ---------- temporary: the dialog ---------- */
+                .dialog {
+                    position: fixed;
+                    inset: 0 auto 0 0;
+                    box-sizing: border-box;
+                    width: auto;
+                    height: 100%;
+                    max-width: none;
+                    max-height: none;
+                    margin: 0;
+                    padding: 0;
+                    border: 0;
+                    overflow: visible;
+                    color: inherit;
+                    background: none;
+                    outline: 0;
+                    display: none;
+                    flex-direction: column;
+                    translate: var(--_away);
+                    transition:
+                        translate var(--_exit) var(--_sharp),
+                        overlay var(--_exit) allow-discrete,
+                        display var(--_exit) allow-discrete;
+                }
+                .dialog[open] {
+                    display: flex;
+                    translate: 0 0;
+                    transition:
+                        translate var(--_enter) var(--_ease-out),
+                        overlay var(--_enter) allow-discrete,
+                        display var(--_enter) allow-discrete;
+                }
+                @starting-style {
+                    .dialog[open] { translate: var(--_away); }
+                }
+                :host([anchor=right]) .dialog { inset: 0 0 0 auto; }
+                :host([anchor=top]) .dialog { inset: 0 0 auto 0; }
+                :host([anchor=bottom]) .dialog { inset: auto 0 0 0; }
+                :host(:is([anchor=top], [anchor=bottom])) .dialog {
+                    width: 100%;
+                    height: auto;
+                    max-height: 100%;
+                }
+                .dialog > .paper {
+                    flex: 1 1 auto;
+                    min-height: 0;
+                    /* MUI: elevation 16 */
+                    box-shadow: var(--mui-shadows-16, 0px 8px 10px -5px rgba(0,0,0,0.2), 0px 16px 24px 2px rgba(0,0,0,0.14), 0px 6px 30px 5px rgba(0,0,0,0.12));
+                }
+
+                /* MUI's Backdrop, faded with the same durations */
+                .dialog::backdrop {
+                    background-color: transparent;
+                    transition:
+                        background-color var(--_exit) cubic-bezier(0.4, 0, 0.2, 1),
+                        overlay var(--_exit) allow-discrete,
+                        display var(--_exit) allow-discrete;
+                }
+                .dialog[open]::backdrop {
+                    background-color: var(--mui-palette-Backdrop-bg, rgba(0, 0, 0, 0.5));
+                    transition:
+                        background-color var(--_enter) cubic-bezier(0.4, 0, 0.2, 1),
+                        overlay var(--_enter) allow-discrete,
+                        display var(--_enter) allow-discrete;
+                }
+                @starting-style {
+                    .dialog[open]::backdrop { background-color: transparent; }
+                }
+                :host([hide-backdrop]) .dialog[open]::backdrop { background-color: transparent; }
+
+                /* ---------- persistent and permanent: docked ---------- */
+                .dock > .paper {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    z-index: var(--mui-zIndex-drawer, 1200);
+                    border-right: 1px solid var(--_divider);
+                }
+                :host([anchor=right]) .dock > .paper {
+                    left: auto;
+                    right: 0;
+                    border-right: 0;
+                    border-left: 1px solid var(--_divider);
+                }
+                :host([anchor=top]) .dock > .paper {
+                    right: 0;
+                    border-right: 0;
+                    border-bottom: 1px solid var(--_divider);
+                }
+                :host([anchor=bottom]) .dock > .paper {
+                    top: auto;
+                    bottom: 0;
+                    right: 0;
+                    border-right: 0;
+                    border-top: 1px solid var(--_divider);
+                }
+                /* persistent: slides in and out; hidden once out (MUI's Slide) */
+                :host([variant=persistent]) .dock > .paper {
+                    transition:
+                        translate var(--_enter) var(--_ease-out),
+                        visibility 0s;
+                }
+                :host([variant=persistent]:not([open])) .dock > .paper {
+                    translate: var(--_away);
+                    visibility: hidden;
+                    transition:
+                        translate var(--_exit) var(--_sharp),
+                        visibility var(--_exit);
+                }
+            </style>
+            <dialog class=dialog part=dialog closedby=any></dialog>
+            <div class=dock part=dock>
+                <div class=paper part=paper><slot></slot></div>
+            </div>
+        </template>
+    </tm-drawer>
+</body>
+</html>

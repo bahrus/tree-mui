@@ -1,0 +1,218 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "open"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "open",
+                        "anchor",
+                        "variant",
+                        "hideBackdrop",
+                        "aria-label",
+                        "closeRequestedAt"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "dialogEl",
+                            "dockEl",
+                            "paperEl"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "append",
+                            "showModal",
+                            "close",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_cancel_of_dialogEl_assignFromEvent": {
+                            "?.closeRequestedAt": "?.timeStamp"
+                        },
+                        "when_closeRequestedAt_changes_dispatch": "close"
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.dialogEl": "?.clone?.querySelector?..dialog",
+                                "?.dockEl": "?.clone?.querySelector?..dock",
+                                "?.paperEl": "?.clone?.querySelector?..paper"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "variant",
+                                "paperEl"
+                            ],
+                            "ifAllOf": [
+                                "paperEl"
+                            ],
+                            "assign": {
+                                "?.dialogEl?.append ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "temporary"
+                                    ],
+                                    "?.paperEl"
+                                ],
+                                "?.dockEl?.append ?=": [
+                                    [
+                                        "?.variant",
+                                        "!==",
+                                        "temporary"
+                                    ],
+                                    "?.paperEl"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "open",
+                                "variant",
+                                "paperEl"
+                            ],
+                            "ifAllOf": [
+                                "dialogEl"
+                            ],
+                            "assign": {
+                                "?.dialogEl?.close ?=": [
+                                    [
+                                        "?.variant",
+                                        "!==",
+                                        "temporary"
+                                    ],
+                                    "tm-drawer",
+                                    [
+                                        "!?.open",
+                                        "tm-drawer"
+                                    ]
+                                ],
+                                "?.dialogEl?.returnValue ?=": [
+                                    "?.open",
+                                    [
+                                        [
+                                            "?.variant",
+                                            "===",
+                                            "temporary"
+                                        ],
+                                        ""
+                                    ]
+                                ],
+                                "?.dialogEl?.showModal ?=": [
+                                    "?.open",
+                                    [
+                                        [
+                                            "?.variant",
+                                            "===",
+                                            "temporary"
+                                        ],
+                                        true
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "dialogEl"
+                            ],
+                            "assign": {
+                                "?.dialogEl +=": {
+                                    "on": "close",
+                                    "get": {
+                                        "key": "closed"
+                                    },
+                                    "fromLHS": {
+                                        "?.open ?=": [
+                                            "!?.open",
+                                            [
+                                                [
+                                                    "?.returnValue",
+                                                    "!==",
+                                                    "tm-drawer"
+                                                ],
+                                                false
+                                            ]
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "hideBackdrop"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "hide-backdrop",
+                                        "!!?.hideBackdrop"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label"
+                            ],
+                            "ifAllOf": [
+                                "dialogEl"
+                            ],
+                            "assign": {
+                                "?.dialogEl?.aria-label :=": "?.aria-label"
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "hideBackdrop": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "open": "open",
+                "_open": {
+                    "mapsTo": "open",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "anchor": "anchor",
+                "_anchor": {
+                    "mapsTo": "anchor",
+                    "sourceOfTruth": true,
+                    "valIfNull": "left"
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "temporary"
+                },
+                "hideBackdrop": "hide-backdrop",
+                "_hideBackdrop": {
+                    "mapsTo": "hideBackdrop",
+                    "instanceOf": "Boolean"
+                },
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

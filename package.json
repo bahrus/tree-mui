@@ -35,6 +35,7 @@
     "build-checkbox": "node checkbox/el-maker.mjs",
     "build-chip": "node chip/el-maker.mjs",
     "build-circular-progress": "node circular-progress/el-maker.mjs",
+    "build-drawer": "node drawer/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-drawer demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        output { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); margin-left: 8px; }
+
+        /* The demo's stand-ins for MUI's List, ListItemButton, ListItemIcon and Divider */
+        .list { list-style: none; margin: 0; padding: 8px 0; }
+        .list button {
+            all: unset;
+            box-sizing: border-box;
+            display: flex; align-items: center;
+            width: 100%; padding: 8px 16px;
+            font: 400 1rem/1.5 Roboto, Helvetica, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .list button:hover { background-color: rgba(0, 0, 0, 0.04); }
+        .list button:focus-visible { background-color: rgba(0, 0, 0, 0.12); }
+        .list svg { width: 24px; height: 24px; flex: none; margin-right: 32px; fill: rgba(0, 0, 0, 0.54); }
+        .divider { margin: 0; border: 0; border-bottom: 1px solid rgba(0, 0, 0, 0.12); }
+
+        /* MUI's demo: 250px wide at the sides, full width at the top and bottom */
+        tm-drawer:is(:not([anchor]), [anchor=left], [anchor=right])::part(paper) { width: 250px; }
+
+        /*
+         * Persistent and permanent drawers are fixed to the viewport's edge, as
+         * in MUI.  MUI's docs show them in iframes; here a frame with a
+         * transform holds them, since a transform contains fixed descendants.
+         */
+        .frame {
+            position: relative;
+            display: flex;
+            height: 360px;
+            overflow: hidden;
+            transform: translateZ(0);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+        }
+        .frame > .content { flex: 1; min-width: 0; padding: 24px; }
+        .frame tm-drawer::part(paper) { width: 240px; }
+        .frame p { margin: 16px 0 0; line-height: 1.5; }
+        /* persistent: the content moves over, as in MUI's demo */
+        #persistent-frame > .content { transition: margin 195ms cubic-bezier(0.4, 0, 0.6, 1); }
+        #persistent-frame:has(tm-drawer[open]) > .content {
+            margin-left: 240px;
+            transition: margin 225ms cubic-bezier(0, 0, 0.2, 1);
+        }
+        /* permanent: the drawer keeps its room in the row */
+        #permanent { width: 240px; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-drawer</h1>
+
+    <h2>Temporary drawer</h2>
+    <div class=row>
+        <!-- FIRST tm-button: imp-h + precede define it -->
+        <tm-button id=open-left imp-h="tree-mui/button/root.html">
+            <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+            left
+        </tm-button>
+        <tm-button id=open-right>right</tm-button>
+        <tm-button id=open-top>top</tm-button>
+        <tm-button id=open-bottom>bottom</tm-button>
+        <output id=close-log></output>
+    </div>
+    <!-- FIRST instance: imp-h + precede import the template and define the element -->
+    <tm-drawer id=drawer-left aria-label="Mail folders" imp-h="tree-mui/drawer/root.html">
+        <script type=precede data-extends=el-maker src="tree-mui/drawer/el-maker.json"></script>
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Inbox</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Starred</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Send email</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Drafts</button></li>
+        </ul>
+        <hr class=divider>
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>All mail</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Trash</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Spam</button></li>
+        </ul>
+    </tm-drawer>
+    <tm-drawer id=drawer-right anchor=right aria-label="Mail folders">
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Inbox</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Starred</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Send email</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Drafts</button></li>
+        </ul>
+        <hr class=divider>
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>All mail</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Trash</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Spam</button></li>
+        </ul>
+    </tm-drawer>
+    <tm-drawer id=drawer-top anchor=top aria-label="Mail folders">
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Inbox</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Starred</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Send email</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Drafts</button></li>
+        </ul>
+        <hr class=divider>
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>All mail</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Trash</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Spam</button></li>
+        </ul>
+    </tm-drawer>
+    <tm-drawer id=drawer-bottom anchor=bottom aria-label="Mail folders">
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Inbox</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Starred</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Send email</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Drafts</button></li>
+        </ul>
+        <hr class=divider>
+        <ul class=list>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>All mail</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Trash</button></li>
+            <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Spam</button></li>
+        </ul>
+    </tm-drawer>
+
+    <h2>Persistent drawer</h2>
+    <div class=frame id=persistent-frame>
+        <tm-drawer id=persistent variant=persistent>
+            <nav aria-label="Mail folders, persistent">
+                <ul class=list>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Inbox</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Starred</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Send email</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Drafts</button></li>
+                </ul>
+                <hr class=divider>
+                <ul class=list>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>All mail</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Trash</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Spam</button></li>
+                </ul>
+            </nav>
+        </tm-drawer>
+        <div class=content>
+            <tm-button id=toggle-persistent variant=outlined>Toggle drawer</tm-button>
+            <p>The drawer is beside the content, not over it, and the page behind stays usable.  The content moves over while it's open.</p>
+        </div>
+    </div>
+
+    <h2>Permanent drawer</h2>
+    <div class=frame>
+        <tm-drawer id=permanent variant=permanent>
+            <nav aria-label="Mail folders, permanent">
+                <ul class=list>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Inbox</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Starred</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Send email</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Drafts</button></li>
+                </ul>
+                <hr class=divider>
+                <ul class=list>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>All mail</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>Trash</button></li>
+                    <li><button type=button><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg>Spam</button></li>
+                </ul>
+            </nav>
+        </tm-drawer>
+        <div class=content>
+            <p>Always there, at the edge: on desktops, MUI's choice for navigation.</p>
+        </div>
+    </div>
+
+    <script>
+        // Page code, as in MUI's demos: the element itself has none.
+        for (const anchor of ['left', 'right', 'top', 'bottom']) {
+            const drawer = document.getElementById(`drawer-${anchor}`);
+            document.getElementById(`open-${anchor}`).addEventListener('click', () => drawer.open = true);
+            // MUI's demo: choosing an item closes the drawer
+            drawer.addEventListener('click', e => { if (e.target.closest('button')) drawer.open = false; });
+            drawer.addEventListener('close', () => document.getElementById('close-log').value = `Closed ${anchor}`);
+        }
+        const persistent = document.getElementById('persistent');
+        document.getElementById('toggle-persistent').addEventListener('click', () => persistent.open = !persistent.open);
+    </script>
+    </main>
+</body>
+</html>
