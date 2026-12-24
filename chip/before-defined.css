@@ -1,0 +1,180 @@
+/*
+ * <tm-chip> before it is defined: its light DOM laid out like the real chip
+ * (see docs/SSR.md, "Components with no state").  Include it once per page,
+ * in the page's <style>.  It costs nothing per chip.
+ *
+ * The real chip pads its label, a span around the children.  The children's
+ * text is a bare text node here, with no box to pad, so the host carries the
+ * label's padding, and the avatar, icon and delete icon take it back with
+ * their margins: margin = the real margin, less (or plus) the padding.
+ * `order` puts the avatar and icon first and the delete icon last, whatever
+ * the order in the markup, as the slots do.
+ *
+ * Two parts of the real chip aren't light DOM:
+ * - a label given as the label attribute: ::before shows it;
+ * - the default delete icon: ::after draws it, with the same path as a mask.
+ *
+ * Before it is defined a chip isn't a button or a link yet, and its delete
+ * icon isn't a button: it only looks the same.
+ *
+ * Measurements and colors come from root.html, with the same MUI variables.
+ *
+ * The first chip gets its shadow root from imp-h before it is defined; imp-h
+ * then changes its precede script's type to cede, which turns these rules
+ * off for it.
+ *
+ * Assumes the label attribute and children text aren't both there (the real
+ * chip shows only the attribute), and at most one of avatar and icon.
+ */
+tm-chip:not(:defined):not(:has(> script[type=cede])) {
+    --_main: var(--mui-palette-primary-main, #1976d2);
+    --_dark: var(--mui-palette-primary-dark, #1565c0);
+    --_contrast: var(--mui-palette-primary-contrastText, #fff);
+    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    --_selected: var(--mui-palette-action-selected, rgba(0, 0, 0, 0.08));
+    --_icon: var(--mui-palette-Chip-defaultIconColor, #616161);
+    --_border: var(--mui-palette-Chip-defaultBorder, #bdbdbd);
+    --_delete: rgb(from var(--_text) r g b / 0.26);
+    --_height: 32px;
+    /* the label's padding, and the real margins of the parts around it */
+    --_pad: 12px;
+    --_adorn-left: 5px;
+    --_adorn-right: -6px;
+    --_avatar-size: 24px;
+    --_avatar-font: 0.75rem;
+    --_icon-size: 1.5rem;
+    --_delete-left: -6px;
+    --_delete-right: 5px;
+    --_delete-size: 22px;
+
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    vertical-align: middle;
+    box-sizing: border-box;
+    height: var(--_height);
+    padding: 0 var(--_pad);
+    border-radius: calc(var(--_height) / 2);
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-size: 0.8125rem;
+    color: var(--_text);
+    background-color: var(--_selected);
+    white-space: nowrap;
+
+    &[size=small] {
+        --_height: 24px;
+        --_pad: 8px;
+        --_adorn-left: 4px;
+        --_adorn-right: -4px;
+        --_avatar-size: 18px;
+        --_avatar-font: 0.625rem;
+        --_icon-size: 18px;
+        --_delete-left: -4px;
+        --_delete-right: 4px;
+        --_delete-size: 16px;
+    }
+    &[variant=outlined] {
+        --_pad: 11px;
+        --_adorn-left: 4px;
+        background-color: transparent;
+        border: 1px solid var(--_border);
+    }
+    &[variant=outlined][size=small] {
+        --_pad: 7px;
+        --_adorn-left: 2px;
+        --_delete-right: 3px;
+    }
+
+    &[color=secondary] {
+        --_main: var(--mui-palette-secondary-main, #9c27b0);
+        --_dark: var(--mui-palette-secondary-dark, #7b1fa2);
+        --_contrast: var(--mui-palette-secondary-contrastText, #fff);
+    }
+    &[color=error] {
+        --_main: var(--mui-palette-error-main, #d32f2f);
+        --_dark: var(--mui-palette-error-dark, #c62828);
+        --_contrast: var(--mui-palette-error-contrastText, #fff);
+    }
+    &[color=info] {
+        --_main: var(--mui-palette-info-main, #0288d1);
+        --_dark: var(--mui-palette-info-dark, #01579b);
+        --_contrast: var(--mui-palette-info-contrastText, #fff);
+    }
+    &[color=success] {
+        --_main: var(--mui-palette-success-main, #2e7d32);
+        --_dark: var(--mui-palette-success-dark, #1b5e20);
+        --_contrast: var(--mui-palette-success-contrastText, #fff);
+    }
+    &[color=warning] {
+        --_main: var(--mui-palette-warning-main, #ed6c02);
+        --_dark: var(--mui-palette-warning-dark, #e65100);
+        --_contrast: var(--mui-palette-warning-contrastText, #fff);
+    }
+    /* filled, with a color */
+    &:not([variant=outlined]):is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning]) {
+        --_delete: rgb(from var(--_contrast) r g b / 0.7);
+        color: var(--_contrast);
+        background-color: var(--_main);
+    }
+    &[variant=outlined]:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning]) {
+        --_delete: rgb(from var(--_main) r g b / 0.7);
+        color: var(--_main);
+        border-color: rgb(from var(--_main) r g b / 0.7);
+    }
+    &[disabled] {
+        opacity: var(--mui-palette-action-disabledOpacity, 0.38);
+    }
+
+    /* the label attribute */
+    &[label]:not([label=""])::before {
+        content: attr(label);
+    }
+
+    /* avatar and icon */
+    > :is([slot=avatar], [slot=icon]) {
+        order: -1;
+        flex: none;
+        margin-left: calc(var(--_adorn-left) - var(--_pad));
+        margin-right: calc(var(--_adorn-right) + var(--_pad));
+        color: var(--_icon);
+    }
+    > [slot=avatar] {
+        width: var(--_avatar-size);
+        height: var(--_avatar-size);
+        font-size: var(--_avatar-font);
+    }
+    > [slot=icon] {
+        width: 1em;
+        height: 1em;
+        font-size: var(--_icon-size);
+        fill: currentColor;
+    }
+    &:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning]) {
+        > [slot=avatar] {
+            color: var(--_contrast);
+            background-color: var(--_dark);
+        }
+        > [slot=icon] { color: inherit; }
+    }
+
+    /* the delete icon: the page's, or the default one */
+    > [slot=delete-icon],
+    &[deletable]:not(:has(> [slot=delete-icon]))::after {
+        order: 1;
+        flex: none;
+        width: var(--_delete-size);
+        height: var(--_delete-size);
+        margin-left: calc(var(--_delete-left) + var(--_pad));
+        margin-right: calc(var(--_delete-right) - var(--_pad));
+    }
+    > [slot=delete-icon] {
+        fill: currentColor;
+        color: var(--_delete);
+    }
+    &:not([deletable]) > [slot=delete-icon] { display: none; }
+    &[deletable]:not(:has(> [slot=delete-icon]))::after {
+        content: "";
+        background-color: var(--_delete);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z'/%3E%3C/svg%3E") center / 100% no-repeat;
+    }
+}

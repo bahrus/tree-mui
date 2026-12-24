@@ -86,3 +86,68 @@ Please now add support for the MUI Chip component equivalent, and provide implem
 
 1. **SSR.**  A chip is mostly static, so the card approach (`before-defined.css`) would fit.  I can add it if you like.
 2. **Contrast.**  The demo uses MUI's default, primary and success colors, and axe passes.  MUI's filled `info` and `warning` (white on #0288d1, #ed6c02) fall below 4.5:1.  If they're used, they'd go on the known list.
+
+## Bruce's Response I
+
+Please add support for SSR. 
+
+
+## Claude's Implementation Notes II
+
+### What I added or changed
+
+| File | What |
+|---|---|
+| [chip/before-defined.css](../chip/before-defined.css) | Lays out the chip's light DOM like the real chip, until it is defined. |
+| [avatar/before-defined.css](../avatar/before-defined.css) | The same for tm-avatar: the circle and its letter.  The chip demo needs it. |
+| [demo/chip-ssr.html](../demo/chip-ssr.html) | The chip demo, plus the two files, each in a `<style be-gone-when-defined>`. |
+| [tests/chip-ssr.spec.mjs](../tests/chip-ssr.spec.mjs) | 3 tests. |
+| [tests/a11y.spec.mjs](../tests/a11y.spec.mjs) | An axe scan of the new demo.  No known violations. |
+| [docs/SSR.md](../docs/SSR.md) | The chip as a second example, one new tip, two known limitations. |
+| README.md | The components table row, the demo URL. |
+
+### How it works
+
+It's the card approach: no stand-ins, nothing sent twice.  A chip is mostly light DOM already.  Four things weren't:
+
+| Missing before definition | What the CSS does |
+|---|---|
+| The label's padding.  The text is a bare text node, with no box to pad. | The host gets the padding.  The avatar, icon and delete icon take it back with their margins: the real margin, less (or plus) the padding. |
+| The `label` attribute's text (the chip array). | `::before { content: attr(label) }`. |
+| The default delete icon. | `::after`, with MUI's CancelIcon path as a mask.  Only when `deletable`, and no `delete-icon` child. |
+| The order of the parts. | `order`: avatar and icon first, delete icon last, as the slots do. |
+
+The first chip gets its shadow root from imp-h early.  Its precede script then becomes `cede`, and the rules let go of it, as for the card.
+
+### tm-avatar
+
+The chip demo has avatars, so tm-avatar needed a file too.  Two details:
+
+1. **The image can't show** until tm-avatar is defined.  It's in the shadow DOM, and CSS can't turn the `src` attribute into an image.  Until then it's a gray circle of the same size.  No shift.
+2. **In a chip's avatar slot, the chip sets the size and color.**  So the avatar file leaves those alone for `[slot=avatar]`.  Otherwise its page CSS would beat the chip's `::slotted` rules, once the chip is defined but the avatar isn't.
+
+### Tests
+
+| Test | What |
+|---|---|
+| Before and after | Nothing defined: the chips look right (colors, radius, border, opacity, the label attribute, the delete icon).  Then every chip, every child and the text of every chip are at the same pixel after definition.  The styles are gone. |
+| The delete icon | `::after` has no box of its own.  So its position comes from the host's edge, padding and margin.  It matches the real delete button's, to the pixel. |
+| In between | tm-chip's config held back: the first chip has its shadow root, the others still use the light DOM rules.  tm-avatar's style is gone, tm-chip's stays.  An avatar in a chip keeps its 24px meanwhile. |
+
+| Run | Result |
+|---|---|
+| tests/chip-ssr.spec.mjs and the two chip axe scans, repeated 20 times, 8 workers | 100/100 |
+| Full suite | 246/246 (242 before, plus 4) |
+
+I also compared screenshots before and after definition.  They're the same, except the two avatar images appearing.
+
+### Limitations
+
+1. **Before definition, a chip only looks like a chip.**  It isn't a button or a link yet, and its delete icon isn't a button.  The card's buttons are the same.  For a chip that must work without JavaScript, the server could render a real `<a>` or `<button>` around it.  I didn't, since it would be sent twice.
+2. **Both a `label` attribute and children text**: the real chip shows only the attribute.  The CSS shows both.  Rare, so I left it as an assumption in the file.
+3. **Avatar and icon together** in one chip aren't handled.  MUI doesn't show both either.
+4. **A colored chip with an avatar**, once the chip is defined but the avatar isn't, shows the avatar's gray instead of the chip's dark color.  Only for that moment.
+
+### One mistake of mine, no harm done
+
+While editing docs/SSR.md, I put text with backticks in a double-quoted shell command.  Bash ran them as commands.  One was `label`, which on Windows is the volume-label command.  It showed drive C's label and prompted for a new one.  With no input, it changed nothing: I checked, and the label is still "OS".  No file was changed by that command.  I made the edits again from a script file.

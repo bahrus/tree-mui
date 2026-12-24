@@ -208,6 +208,8 @@ The rules stop matching by themselves once the element is defined (`:not(:define
 
 The worked example is [demo/card-ssr.html](../demo/card-ssr.html), tested by [tests/card-ssr.spec.mjs](../tests/card-ssr.spec.mjs): every card, and every part of every card, is at the same pixel before and after the elements are defined.  The design discussion is in [Chats/SSRForCard.md](../Chats/SSRForCard.md).
 
+A second example is [demo/chip-ssr.html](../demo/chip-ssr.html), tested by [tests/chip-ssr.spec.mjs](../tests/chip-ssr.spec.mjs).  It also includes [avatar/before-defined.css](../avatar/before-defined.css), for the avatars in the chips.
+
 How to write one:
 
 1. **Select the element until it is defined, except the first one:** `tm-card:not(:defined):not(:has(> script[type=cede]))`.  imp-h gives the first element its shadow root before it is defined, and then changes its precede script's type to `cede`.  From then on the shadow DOM lays it out; light DOM rules would fight it (page CSS beats `::slotted`).
@@ -216,12 +218,15 @@ How to write one:
 4. **For several items side by side** (card actions), use a grid with columns for them only, and give everything else `grid-column: 1 / -1` in its own row.  A wrapping flex row would also work, but its width when none is set is the sum of all its items' widths, not the widest.
 5. **Padding around a group of loose children** (card content) can come from the host's `::before` and `::after`, as grid items, so the children's own margins are left alone.  Grid items' margins don't collapse, as inside a padded section.
 6. **Copy the measurements and the MUI variables** from the component's `root.html`.
-7. **Nested components need their own file.**  A card page also includes the button and icon button files; without them, an icon button's SVG fills the page width.
-8. **Test it** as for stand-ins: hold back `imp-h.js` and `el-maker/def.js`, wait for the web fonts, record every box, release, and compare.  Wait for the font stylesheet's faces to exist before `document.fonts.load()`, or it resolves at once with nothing loaded.
+7. **Parts that live in the shadow DOM** can often be drawn anyway.  tm-chip shows a `label` attribute with `::before { content: attr(label) }`, and draws its default delete icon as `::after`, with the SVG path as a mask.  A bare text node has no box to pad: put the padding on the host, and let the other parts take it back with their margins.
+8. **Nested components need their own file.**  A card page also includes the button and icon button files; without them, an icon button's SVG fills the page width.
+9. **Test it** as for stand-ins: hold back `imp-h.js` and `el-maker/def.js`, wait for the web fonts, record every box, release, and compare.  Wait for the font stylesheet's faces to exist before `document.fonts.load()`, or it resolves at once with nothing loaded.
 
 ## Known limitations
 
 - **Focus is lost at the handoff.** If the user is typing in a stand-in when the component is defined, focus drops to `<body>`, because soak-up removes the focused input. The text carries over. A fix would belong in soak-up (refocus the element that absorbed the focused source), plus a way for the component to pass focus to its inner input.
 - **Empty fields submit `""`** after the handoff, as a native input would. The non-SSR page leaves an untouched field without a `value` attribute out of the form data.
 - **The first element of each kind can still move once.**  imp-h gives it its shadow root before el-maker's config has loaded, and until then the shadow DOM's script-driven parts are missing.  For tm-card: its sections with nothing in them aren't hidden yet, so the first card is 32px taller until it is defined (one request, the card's `el-maker.json`).  This happens on every page that uses imp-h, with or without these files.
+- **Avatar images appear when tm-avatar is defined.**  The image is in its shadow DOM, and CSS can't show an attribute as an image.  Until then the avatar is an empty circle of the same size.
+- **Before it is defined, a chip only looks like a chip.**  It isn't a button or a link yet, and its delete icon isn't a button.  The same goes for the card's buttons.
 - **A web font arriving late** moves the whole page, stand-ins included. It has nothing to do with the handoff. Preloading the font, or a fallback font with matching metrics, would mostly remove it.

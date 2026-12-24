@@ -1,0 +1,47 @@
+/*
+ * <tm-avatar> before it is defined: the circle, and the children (a letter
+ * or an icon) centered in it (see docs/SSR.md, "Components with no state").
+ * Include it once per page, in the page's <style>.
+ *
+ * An image (src) is in the shadow DOM, so until the element is defined the
+ * avatar is an empty circle of the same size.  CSS can't show an attribute
+ * as an image.
+ *
+ * In another component's avatar slot (tm-chip), that component sets the
+ * size and color, so these rules leave them alone: page CSS here would beat
+ * the component's ::slotted rules once it is defined.
+ *
+ * The first avatar gets its shadow root from imp-h before it is defined;
+ * imp-h then changes its precede script's type to cede, which turns these
+ * rules off for it.
+ */
+tm-avatar:not(:defined):not(:has(> script[type=cede])) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    user-select: none;
+    border-radius: 50%;
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    line-height: 1;
+    background-color: var(--mui-palette-Avatar-defaultBg, #bdbdbd);
+    vertical-align: middle;
+
+    &:not([slot=avatar]) {
+        width: 40px;
+        height: 40px;
+        font-size: 1.25rem;
+        color: var(--mui-palette-background-default, #fff);
+    }
+    &[variant=rounded] { border-radius: var(--mui-shape-borderRadius, 4px); }
+    &[variant=square] { border-radius: 0; }
+
+    > svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+    }
+}
