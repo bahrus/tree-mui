@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-circular-progress demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+        /* MUI's "Circular with label": the number in the middle */
+        .with-label { position: relative; display: inline-flex; }
+        .with-label .label {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; line-height: 1.66; letter-spacing: 0.03333em;
+            color: rgba(0, 0, 0, 0.6);
+        }
+        /* MUI's "Customization" (Facebook style), through the parts */
+        .facebook { position: relative; display: inline-flex; }
+        .facebook .bottom { color: #eeeeee; }
+        .facebook .top { position: absolute; left: 0; color: #1a90ff; }
+        .facebook .top::part(root) { animation-duration: 550ms; }
+        .facebook .top::part(circle) { stroke-linecap: round; }
+        .themed { --mui-palette-primary-main: #00695c; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-circular-progress</h1>
+
+    <h2>Circular indeterminate</h2>
+    <div class=row>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-circular-progress imp-h="tree-mui/circular-progress/root.html" id=indeterminate aria-label=Loading>
+            <script type=precede data-extends=el-maker src="tree-mui/circular-progress/el-maker.json"></script>
+        </tm-circular-progress>
+    </div>
+
+    <h2>Circular color</h2>
+    <div class=row>
+        <tm-circular-progress id=secondary color=secondary aria-label=Loading></tm-circular-progress>
+        <tm-circular-progress id=success color=success aria-label=Loading></tm-circular-progress>
+        <span style="color: #c2185b"><tm-circular-progress id=inherit color=inherit aria-label=Loading></tm-circular-progress></span>
+        <tm-circular-progress id=themed class=themed aria-label=Loading></tm-circular-progress>
+    </div>
+
+    <h2>Circular size</h2>
+    <div class=row>
+        <tm-circular-progress id=size-30 size=30px aria-label=Loading></tm-circular-progress>
+        <tm-circular-progress id=size-40 size=40 aria-label=Loading></tm-circular-progress>
+        <tm-circular-progress id=size-3rem size=3rem aria-label=Loading></tm-circular-progress>
+    </div>
+
+    <h2>Circular determinate</h2>
+    <div class=row>
+        <tm-circular-progress id=det-25 variant=determinate value=25 aria-label="25 percent"></tm-circular-progress>
+        <tm-circular-progress id=det-50 variant=determinate value=50 aria-label="50 percent"></tm-circular-progress>
+        <tm-circular-progress id=det-75 variant=determinate value=75 aria-label="75 percent"></tm-circular-progress>
+        <tm-circular-progress id=det-100 variant=determinate value=100 aria-label="100 percent"></tm-circular-progress>
+        <tm-circular-progress id=det-running variant=determinate value=0 aria-label=Progress></tm-circular-progress>
+        <!-- a range other than 0 to 100 (MUI: min, max) -->
+        <tm-circular-progress id=det-range variant=determinate min=10 max=50 value=20 aria-label="Step 20 of 10 to 50"></tm-circular-progress>
+    </div>
+
+    <h2>Circular with label</h2>
+    <div class=row>
+        <span class=with-label>
+            <tm-circular-progress id=labelled variant=determinate value=10 aria-labelledby=labelled-text></tm-circular-progress>
+            <span class=label id=labelled-text>10%</span>
+        </span>
+    </div>
+
+    <h2>Track</h2>
+    <div class=row>
+        <tm-circular-progress id=track-det variant=determinate value=60 enable-track-slot aria-label="60 percent"></tm-circular-progress>
+        <tm-circular-progress id=track enable-track-slot aria-label=Loading></tm-circular-progress>
+    </div>
+
+    <h2>Customization</h2>
+    <div class=row>
+        <span class=facebook>
+            <tm-circular-progress class=bottom variant=determinate value=100 size=40 thickness=4 aria-hidden=true></tm-circular-progress>
+            <tm-circular-progress id=facebook class=top disable-shrink size=40 thickness=4 aria-label=Loading></tm-circular-progress>
+        </span>
+        <tm-circular-progress id=thick thickness=8 aria-label=Loading></tm-circular-progress>
+    </div>
+
+    <script>
+        // Page code, as in MUI's demos: the element itself has none.
+        const running = document.getElementById('det-running');
+        const labelled = document.getElementById('labelled');
+        const text = document.getElementById('labelled-text');
+        setInterval(() => {
+            running.value = running.value >= 100 ? 0 : running.value + 10;
+            labelled.value = labelled.value >= 100 ? 0 : labelled.value + 10;
+            text.textContent = `${Math.round(labelled.value)}%`;
+        }, 800);
+    </script>
+    </main>
+</body>
+</html>

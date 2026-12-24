@@ -1,0 +1,177 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": []
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "variant",
+                        "value",
+                        "min",
+                        "max",
+                        "size",
+                        "thickness",
+                        "color",
+                        "disableShrink",
+                        "enableTrackSlot"
+                    ],
+                    "assignOptions": {
+                        "withMethods": [
+                            "toggleAttribute"
+                        ]
+                    },
+                    "merges": [
+                        {
+                            "ifKeyIn": [
+                                "variant"
+                            ],
+                            "assign": {
+                                "?.role": "progressbar"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "variant",
+                                "value",
+                                "min",
+                                "max",
+                                "size",
+                                "thickness",
+                                "color"
+                            ],
+                            "assign": {
+                                "variant :=": "?.variant",
+                                "value :=": "?.value",
+                                "min :=": "?.min",
+                                "max :=": "?.max",
+                                "size :=": "?.size",
+                                "thickness :=": "?.thickness",
+                                "color :=": "?.color"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "variant",
+                                "value",
+                                "min",
+                                "max"
+                            ],
+                            "assign": {
+                                "?.ariaValueNow ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "determinate"
+                                    ],
+                                    "?.value",
+                                    null
+                                ],
+                                "?.ariaValueMin ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "determinate"
+                                    ],
+                                    "?.min",
+                                    null
+                                ],
+                                "?.ariaValueMax ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "determinate"
+                                    ],
+                                    "?.max",
+                                    null
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableShrink",
+                                "enableTrackSlot"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-shrink",
+                                        "!!?.disableShrink"
+                                    ],
+                                    [
+                                        "enable-track-slot",
+                                        "!!?.enableTrackSlot"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableShrink": false,
+                        "enableTrackSlot": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "indeterminate"
+                },
+                "value": "value",
+                "_value": {
+                    "mapsTo": "value",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 0
+                },
+                "min": "min",
+                "_min": {
+                    "mapsTo": "min",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 0
+                },
+                "max": "max",
+                "_max": {
+                    "mapsTo": "max",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 100
+                },
+                "size": "size",
+                "_size": {
+                    "mapsTo": "size",
+                    "sourceOfTruth": true
+                },
+                "thickness": "thickness",
+                "_thickness": {
+                    "mapsTo": "thickness",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "primary"
+                },
+                "disableShrink": "disable-shrink",
+                "_disableShrink": {
+                    "mapsTo": "disableShrink",
+                    "instanceOf": "Boolean"
+                },
+                "enableTrackSlot": "enable-track-slot",
+                "_enableTrackSlot": {
+                    "mapsTo": "enableTrackSlot",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}
