@@ -1,0 +1,285 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "clickable",
+                    "deletable",
+                    "disabled"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "label",
+                        "variant",
+                        "color",
+                        "size",
+                        "clickable",
+                        "deletable",
+                        "deleteLabel",
+                        "disabled",
+                        "href",
+                        "target",
+                        "rel",
+                        "aria-label",
+                        "deleteRequestedAt"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "contentEl",
+                            "staticEl",
+                            "buttonEl",
+                            "linkEl",
+                            "labelTextEl",
+                            "deleteWordEl",
+                            "deleteEl"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "append"
+                        ]
+                    },
+                    "compacts": {
+                        "on_click_of_deleteEl_assignFromEvent": {
+                            "?.deleteRequestedAt": "?.timeStamp"
+                        },
+                        "on_keydown_of_rootEl_assignFromEvent": {
+                            "?.deleteRequestedAt ?=": [
+                                "$0?.deletable",
+                                [
+                                    [
+                                        "?.key",
+                                        "===",
+                                        "Backspace"
+                                    ],
+                                    "?.timeStamp",
+                                    [
+                                        [
+                                            "?.key",
+                                            "===",
+                                            "Delete"
+                                        ],
+                                        "?.timeStamp"
+                                    ]
+                                ]
+                            ]
+                        },
+                        "when_deleteRequestedAt_changes_dispatch": "delete"
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.contentEl": "?.clone?.querySelector?..content",
+                                "?.staticEl": "?.clone?.querySelector?..main.static",
+                                "?.buttonEl": "?.clone?.querySelector?..main.button",
+                                "?.linkEl": "?.clone?.querySelector?..main.link",
+                                "?.labelTextEl": "?.clone?.querySelector?..label-text",
+                                "?.deleteWordEl": "?.clone?.querySelector?..delete-word",
+                                "?.deleteEl": "?.clone?.querySelector?..delete"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "href",
+                                "clickable"
+                            ],
+                            "ifAllOf": [
+                                "contentEl"
+                            ],
+                            "assign": {
+                                "?.linkEl?.append ?=": [
+                                    "?.href",
+                                    "?.contentEl"
+                                ],
+                                "?.buttonEl?.append ?=": [
+                                    "!?.href",
+                                    [
+                                        "?.clickable",
+                                        "?.contentEl"
+                                    ]
+                                ],
+                                "?.staticEl?.append ?=": [
+                                    "!?.href",
+                                    [
+                                        "!?.clickable",
+                                        "?.contentEl"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "href",
+                                "target",
+                                "rel"
+                            ],
+                            "ifAllOf": [
+                                "linkEl"
+                            ],
+                            "assign": {
+                                "?.linkEl?.href :=": "?.href",
+                                "?.linkEl?.target :=": "?.target",
+                                "?.linkEl?.rel :=": "?.rel"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disabled"
+                            ],
+                            "ifAllOf": [
+                                "buttonEl"
+                            ],
+                            "assign": {
+                                "?.buttonEl?.disabled": "!!?.disabled",
+                                "?.deleteEl?.disabled": "!!?.disabled",
+                                "?.linkEl?.ariaDisabled ?=": [
+                                    "?.disabled",
+                                    "true",
+                                    null
+                                ],
+                                "?.linkEl?.tabIndex ?=": [
+                                    "?.disabled",
+                                    -1,
+                                    0
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label"
+                            ],
+                            "ifAllOf": [
+                                "buttonEl"
+                            ],
+                            "assign": {
+                                "?.buttonEl?.aria-label :=": "?.aria-label",
+                                "?.linkEl?.aria-label :=": "?.aria-label"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "label"
+                            ],
+                            "ifAllOf": [
+                                "labelTextEl"
+                            ],
+                            "assign": {
+                                "?.labelTextEl?.textContent": "?.label"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "deleteLabel"
+                            ],
+                            "ifAllOf": [
+                                "deleteWordEl"
+                            ],
+                            "assign": {
+                                "?.deleteWordEl?.textContent": "?.deleteLabel"
+                            }
+                        },
+                        {
+                            "ifAllOf": [
+                                "deleteEl"
+                            ],
+                            "assign": {
+                                "?.deleteEl +=": {
+                                    "on": "click",
+                                    "get": {
+                                        "key": "delete",
+                                        "stopPropagation": true
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "label": "",
+                        "deleteLabel": "Delete"
+                    }
+                }
+            },
+            "withAttrs": {
+                "label": "label",
+                "_label": {
+                    "mapsTo": "label"
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "filled"
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "default"
+                },
+                "size": "size",
+                "_size": {
+                    "mapsTo": "size",
+                    "sourceOfTruth": true,
+                    "valIfNull": "medium"
+                },
+                "clickable": "clickable",
+                "_clickable": {
+                    "mapsTo": "clickable",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "deletable": "deletable",
+                "_deletable": {
+                    "mapsTo": "deletable",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disabled": "disabled",
+                "_disabled": {
+                    "mapsTo": "disabled",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "deleteLabel": "delete-label",
+                "_deleteLabel": {
+                    "mapsTo": "deleteLabel"
+                },
+                "href": "href",
+                "_href": {
+                    "mapsTo": "href",
+                    "sourceOfTruth": true
+                },
+                "target": "target",
+                "_target": {
+                    "mapsTo": "target",
+                    "sourceOfTruth": true
+                },
+                "rel": "rel",
+                "_rel": {
+                    "mapsTo": "rel",
+                    "sourceOfTruth": true
+                },
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

@@ -95,6 +95,10 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'chip': { settle: async page => {
+        await expect(page.locator('#disabled-link a.main')).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.locator('#chip-array tm-chip').last().locator('.label-text')).toHaveText('Vue.js');
+    } },
     'checkbox': { settle: async page => {
         await expect(page.locator('#terms')).toHaveJSProperty('childText', 'I accept the terms');
         await expect(page.locator('#parent .control')).toHaveJSProperty('indeterminate', true);

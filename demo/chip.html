@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-chip demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        output { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); margin-left: 8px; }
+        .paper {
+            display: flex; flex-wrap: wrap; gap: 4px; list-style: none;
+            padding: 4px; margin: 0; max-width: 400px;
+            border-radius: 4px;
+            box-shadow: 0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12);
+        }
+        .themed { --mui-palette-primary-main: #00695c; --mui-palette-primary-dark: #004d40; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-chip</h1>
+
+    <h2>Basic chip</h2>
+    <div class=row>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-chip imp-h="tree-mui/chip/root.html" id=filled>
+            <script type=precede data-extends=el-maker src="tree-mui/chip/el-maker.json"></script>
+            Chip Filled
+        </tm-chip>
+        <tm-chip id=outlined variant=outlined>Chip Outlined</tm-chip>
+    </div>
+
+    <h2>Chip actions</h2>
+    <div class=row>
+        <tm-chip id=clickable clickable>Clickable</tm-chip>
+        <tm-chip id=deletable deletable>Deletable</tm-chip>
+        <tm-chip id=clickable-outlined clickable variant=outlined>Clickable</tm-chip>
+        <tm-chip id=deletable-outlined deletable variant=outlined>Deletable</tm-chip>
+        <output id=action-log></output>
+    </div>
+
+    <h2>Clickable and deletable</h2>
+    <div class=row>
+        <tm-chip id=both clickable deletable>Clickable Deletable</tm-chip>
+        <tm-chip id=both-outlined clickable deletable variant=outlined>Clickable Deletable</tm-chip>
+    </div>
+
+    <h2>Clickable link</h2>
+    <div class=row>
+        <tm-chip id=link href="#basic-chip">Clickable Link</tm-chip>
+        <tm-chip id=link-outlined href="#basic-chip" variant=outlined>Clickable Link</tm-chip>
+    </div>
+
+    <h2>Custom delete icon</h2>
+    <div class=row>
+        <tm-chip id=done clickable deletable delete-label=Done>
+            Custom delete icon
+            <svg slot=delete-icon viewBox="0 0 24 24" aria-hidden=true><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+        </tm-chip>
+        <tm-chip id=trash deletable variant=outlined>
+            Custom delete icon
+            <svg slot=delete-icon viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-chip>
+    </div>
+
+    <h2>Chip adornments</h2>
+    <div class=row>
+        <tm-chip id=avatar-letter>
+            <!-- FIRST tm-avatar: imp-h + precede define it -->
+            <tm-avatar slot=avatar imp-h="tree-mui/avatar/root.html">
+                <script type=precede data-extends=el-maker src="tree-mui/avatar/el-maker.json"></script>
+                M
+            </tm-avatar>
+            Avatar
+        </tm-chip>
+        <tm-chip id=avatar-image variant=outlined>
+            <tm-avatar slot=avatar alt="Natacha" src="media/person-1.svg"></tm-avatar>
+            Avatar
+        </tm-chip>
+        <tm-chip id=with-icon>
+            <svg slot=icon viewBox="0 0 24 24" aria-hidden=true><path d="M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25m6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8 0-.29.02-.58.05-.86 2.36-1.05 4.23-2.98 5.21-5.37C11.07 8.33 14.05 10 17.42 10c.78 0 1.53-.09 2.25-.26.21.71.33 1.47.33 2.26 0 4.41-3.59 8-8 8"/></svg>
+            With Icon
+        </tm-chip>
+        <tm-chip id=with-icon-outlined variant=outlined>
+            <svg slot=icon viewBox="0 0 24 24" aria-hidden=true><path d="M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25m6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8 0-.29.02-.58.05-.86 2.36-1.05 4.23-2.98 5.21-5.37C11.07 8.33 14.05 10 17.42 10c.78 0 1.53-.09 2.25-.26.21.71.33 1.47.33 2.26 0 4.41-3.59 8-8 8"/></svg>
+            With Icon
+        </tm-chip>
+    </div>
+
+    <h2>Color chip</h2>
+    <div class=row>
+        <tm-chip id=primary color=primary>primary</tm-chip>
+        <tm-chip id=success color=success>success</tm-chip>
+        <tm-chip id=primary-outlined color=primary variant=outlined>primary</tm-chip>
+        <tm-chip id=success-outlined color=success variant=outlined>success</tm-chip>
+        <tm-chip id=primary-both color=primary clickable deletable>primary</tm-chip>
+        <tm-chip id=themed class=themed color=primary clickable>themed</tm-chip>
+    </div>
+
+    <h2>Sizes chip</h2>
+    <div class=row>
+        <tm-chip id=small size=small>Small</tm-chip>
+        <tm-chip id=small-outlined size=small variant=outlined>Small</tm-chip>
+        <tm-chip id=small-deletable size=small deletable clickable>Small</tm-chip>
+        <tm-chip id=small-avatar size=small variant=outlined>
+            <tm-avatar slot=avatar alt="Natacha" src="media/person-2.svg"></tm-avatar>
+            Small
+        </tm-chip>
+    </div>
+
+    <h2>Chip array</h2>
+    <ul class=paper id=chip-array>
+        <li><tm-chip deletable label=Angular></tm-chip></li>
+        <li><tm-chip deletable label=jQuery></tm-chip></li>
+        <li><tm-chip deletable label=Polymer></tm-chip></li>
+        <li><tm-chip label=React>
+            <svg slot=icon viewBox="0 0 24 24" aria-hidden=true><circle cx="15.5" cy="9.5" r="1.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2M12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8m0-4c-1.48 0-2.75-.81-3.45-2H6.88c.8 2.05 2.79 3.5 5.12 3.5s4.32-1.45 5.12-3.5h-1.67c-.7 1.19-1.97 2-3.45 2"/></svg>
+        </tm-chip></li>
+        <li><tm-chip deletable label="Vue.js"></tm-chip></li>
+    </ul>
+
+    <h2>Disabled</h2>
+    <div class=row>
+        <tm-chip id=disabled disabled>Disabled</tm-chip>
+        <tm-chip id=disabled-both disabled clickable deletable>Disabled</tm-chip>
+        <tm-chip id=disabled-link disabled href="#basic-chip" variant=outlined>Disabled link</tm-chip>
+    </div>
+
+    <script>
+        // Page code, as in MUI's demos: the element itself has none.
+        const log = document.getElementById('action-log');
+        for (const chip of document.querySelectorAll('tm-chip')) {
+            chip.addEventListener('click', () => log.value = `Clicked ${chip.id}`);
+            chip.addEventListener('delete', () => log.value = `Delete ${chip.id}`);
+        }
+        // The chip array removes a chip when it asks to be deleted.
+        for (const chip of document.querySelectorAll('#chip-array tm-chip')) {
+            chip.addEventListener('delete', () => chip.closest('li').remove());
+        }
+    </script>
+    </main>
+</body>
+</html>

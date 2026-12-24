@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-chip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+</head>
+<body>
+    <tm-chip>
+        <template shadowrootmode="open" shadowrootdelegatesfocus>
+            <style adopt>
+                /*
+                 * MUI's Chip.  The children (or the label attribute) are the label.
+                 *
+                 * The content (avatar, icon, label) sits in one of three
+                 * containers, and a merge moves it to the right one: a <span>
+                 * for a static chip, a <button> when clickable, an <a> with an
+                 * href.  So a clickable chip is a real button and a link chip
+                 * a real link, with the keyboard and the roles from the
+                 * browser.  The delete button is a sibling, not nested in
+                 * them, so it is a button of its own.
+                 *
+                 * Colors follow MUI's CSS-variables theme names, with MUI's
+                 * default light-theme values as fallbacks.
+                 */
+                :host {
+                    --_main: var(--mui-palette-primary-main, #1976d2);
+                    --_dark: var(--mui-palette-primary-dark, #1565c0);
+                    --_contrast: var(--mui-palette-primary-contrastText, #fff);
+                    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+                    --_selected: var(--mui-palette-action-selected, rgba(0, 0, 0, 0.08));
+                    --_icon: var(--mui-palette-Chip-defaultIconColor, #616161);
+                    --_border: var(--mui-palette-Chip-defaultBorder, #bdbdbd);
+                    --_delete: rgb(from var(--_text) r g b / 0.26);
+                    --_shadow-1: var(--mui-shadows-1, 0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12));
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                    --_height: 32px;
+
+                    display: inline-flex;
+                    max-width: 100%;
+                    vertical-align: middle;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                }
+                :host([hidden]) { display: none; }
+                :host([size=small]) { --_height: 24px; }
+
+                :host([color=secondary]) {
+                    --_main: var(--mui-palette-secondary-main, #9c27b0);
+                    --_dark: var(--mui-palette-secondary-dark, #7b1fa2);
+                    --_contrast: var(--mui-palette-secondary-contrastText, #fff);
+                }
+                :host([color=error]) {
+                    --_main: var(--mui-palette-error-main, #d32f2f);
+                    --_dark: var(--mui-palette-error-dark, #c62828);
+                    --_contrast: var(--mui-palette-error-contrastText, #fff);
+                }
+                :host([color=info]) {
+                    --_main: var(--mui-palette-info-main, #0288d1);
+                    --_dark: var(--mui-palette-info-dark, #01579b);
+                    --_contrast: var(--mui-palette-info-contrastText, #fff);
+                }
+                :host([color=success]) {
+                    --_main: var(--mui-palette-success-main, #2e7d32);
+                    --_dark: var(--mui-palette-success-dark, #1b5e20);
+                    --_contrast: var(--mui-palette-success-contrastText, #fff);
+                }
+                :host([color=warning]) {
+                    --_main: var(--mui-palette-warning-main, #ed6c02);
+                    --_dark: var(--mui-palette-warning-dark, #e65100);
+                    --_contrast: var(--mui-palette-warning-contrastText, #fff);
+                }
+
+                /* ---------- The chip ---------- */
+                .root {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    max-width: 100%;
+                    min-width: 0;
+                    height: var(--_height);
+                    box-sizing: border-box;
+                    border-radius: calc(var(--_height) / 2);
+                    font-size: 0.8125rem;
+                    color: var(--_text);
+                    background-color: var(--_selected);
+                    white-space: nowrap;
+                    transition: background-color 300ms var(--_ease), box-shadow 300ms var(--_ease);
+                }
+                /* filled, with a color */
+                :host(:not([variant=outlined]):is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .root {
+                    color: var(--_contrast);
+                    background-color: var(--_main);
+                }
+                :host([variant=outlined]) .root {
+                    background-color: transparent;
+                    border: 1px solid var(--_border);
+                }
+                :host([variant=outlined]:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .root {
+                    color: var(--_main);
+                    border-color: rgb(from var(--_main) r g b / 0.7);
+                }
+                :host([disabled]) {
+                    pointer-events: none;
+                }
+                :host([disabled]) .root {
+                    opacity: var(--mui-palette-action-disabledOpacity, 0.38);
+                }
+
+                /*
+                 * The three containers.  Only the one holding the content shows.
+                 * They fill the chip, so the whole chip is the button or link.
+                 */
+                .main {
+                    display: inline-flex;
+                    align-items: center;
+                    align-self: stretch;
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    margin: 0;
+                    padding: 0;
+                    border: 0;
+                    border-radius: inherit;
+                    background: none;
+                    color: inherit;
+                    font: inherit;
+                    letter-spacing: inherit;
+                    text-decoration: none;
+                    outline: 0;
+                    -webkit-tap-highlight-color: transparent;
+                }
+                .main:empty { display: none; }
+                :is(button, a).main { cursor: pointer; user-select: none; }
+                .content { display: contents; }
+
+                /* clickable: hover, keyboard focus, press (MUI: clickable) */
+                .root:has(:is(button, a).main:not(:empty)) { cursor: pointer; }
+                .root:has(:is(button, a).main:not(:empty):hover) {
+                    background-color: rgb(from var(--_selected) r g b / calc(alpha + 0.04));
+                }
+                .root:has(.main:focus-visible),
+                .root:has(.delete:focus-visible) {
+                    background-color: rgb(from var(--_selected) r g b / calc(alpha + 0.12));
+                }
+                .root:has(:is(button, a).main:not(:empty):active) { box-shadow: var(--_shadow-1); }
+                :host(:not([variant=outlined]):is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .root:is(
+                    :has(:is(button, a).main:not(:empty):hover), :has(.main:focus-visible), :has(.delete:focus-visible)) {
+                    background-color: var(--_dark);
+                }
+                :host([variant=outlined]) .root:has(:is(button, a).main:not(:empty):hover) {
+                    background-color: var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04));
+                }
+                :host([variant=outlined]) .root:is(:has(.main:focus-visible), :has(.delete:focus-visible)) {
+                    background-color: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12));
+                }
+                :host([variant=outlined]:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .root:has(:is(button, a).main:not(:empty):hover) {
+                    background-color: rgb(from var(--_main) r g b / 0.04);
+                }
+                :host([variant=outlined]:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .root:is(:has(.main:focus-visible), :has(.delete:focus-visible)) {
+                    background-color: rgb(from var(--_main) r g b / 0.12);
+                }
+
+                /* ---------- Label ---------- */
+                .label {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    padding: 0 12px;
+                }
+                :host([size=small]) .label { padding: 0 8px; }
+                :host([variant=outlined]) .label { padding: 0 11px; }
+                :host([variant=outlined][size=small]) .label { padding: 0 7px; }
+                /* The label attribute wins over the children (whitespace included) */
+                .label-text:not(:empty) + .label-slot { display: none; }
+
+                /* ---------- Avatar and icon ---------- */
+                ::slotted([slot=avatar]) {
+                    flex: none;
+                    width: 24px;
+                    height: 24px;
+                    margin-left: 5px;
+                    margin-right: -6px;
+                    font-size: 0.75rem;
+                    color: var(--_icon);
+                }
+                :host([size=small]) ::slotted([slot=avatar]) {
+                    width: 18px;
+                    height: 18px;
+                    margin-left: 4px;
+                    margin-right: -4px;
+                    font-size: 0.625rem;
+                }
+                :host(:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) ::slotted([slot=avatar]) {
+                    color: var(--_contrast);
+                    background-color: var(--_dark);
+                }
+                ::slotted([slot=icon]) {
+                    flex: none;
+                    width: 1em;
+                    height: 1em;
+                    font-size: 1.5rem;
+                    fill: currentColor;
+                    margin-left: 5px;
+                    margin-right: -6px;
+                    color: var(--_icon);
+                }
+                :host([size=small]) ::slotted([slot=icon]) {
+                    font-size: 18px;
+                    margin-left: 4px;
+                    margin-right: -4px;
+                }
+                :host(:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) ::slotted([slot=icon]) { color: inherit; }
+                :host([variant=outlined]) ::slotted(:is([slot=avatar], [slot=icon])) { margin-left: 4px; }
+                :host([variant=outlined][size=small]) ::slotted(:is([slot=avatar], [slot=icon])) { margin-left: 2px; }
+
+                /* ---------- Delete ---------- */
+                .delete {
+                    display: none;
+                    flex: none;
+                    align-items: center;
+                    justify-content: center;
+                    width: 22px;
+                    height: 22px;
+                    margin: 0 5px 0 -6px;
+                    padding: 0;
+                    border: 0;
+                    border-radius: 50%;
+                    background: none;
+                    font-size: 22px;
+                    color: var(--_delete);
+                    cursor: pointer;
+                    -webkit-tap-highlight-color: transparent;
+                    outline: 0;
+                }
+                :host([deletable]) .delete { display: inline-flex; }
+                .delete:hover { color: rgb(from var(--_text) r g b / 0.4); }
+                .delete:focus-visible { outline: 2px solid currentColor; outline-offset: -1px; }
+                :host([size=small]) .delete {
+                    width: 16px;
+                    height: 16px;
+                    font-size: 16px;
+                    margin-right: 4px;
+                    margin-left: -4px;
+                }
+                :host([variant=outlined]) .delete { margin-right: 5px; }
+                :host([variant=outlined][size=small]) .delete { margin-right: 3px; }
+                :host(:not([variant=outlined]):is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .delete {
+                    color: rgb(from var(--_contrast) r g b / 0.7);
+                }
+                :host(:not([variant=outlined]):is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .delete:hover {
+                    color: var(--_contrast);
+                }
+                :host([variant=outlined]:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .delete {
+                    color: rgb(from var(--_main) r g b / 0.7);
+                }
+                :host([variant=outlined]:is([color=primary], [color=secondary], [color=error], [color=info], [color=success], [color=warning])) .delete:hover {
+                    color: var(--_main);
+                }
+                .delete svg, ::slotted([slot=delete-icon]) {
+                    width: 1em;
+                    height: 1em;
+                    fill: currentColor;
+                    flex-shrink: 0;
+                }
+                .delete-word { display: none; }
+
+                @media (forced-colors: active) {
+                    .root { border: 1px solid CanvasText; }
+                    .root:has(.main:focus-visible) { outline: 2px solid Highlight; }
+                }
+            </style>
+            <span class=root part=root>
+                <span class="main static" part=main><span class=content><slot name=avatar></slot><slot name=icon></slot><span class=label part=label id=label><span class=label-text></span><slot class=label-slot></slot></span></span></span>
+                <button class="main button" part=main type=button></button>
+                <a class="main link" part=main></a>
+                <span class=delete-word id=delete-word>Delete</span>
+                <button class=delete part=delete type=button aria-labelledby="delete-word label"><slot name=delete-icon><svg viewBox="0 0 24 24" aria-hidden=true focusable=false><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12z"/></svg></slot></button>
+            </span>
+        </template>
+        Chip
+    </tm-chip>
+</body>
+</html>

@@ -33,6 +33,7 @@
     "build-breadcrumbs": "node breadcrumbs/el-maker.mjs",
     "build-button-group": "node button-group/el-maker.mjs",
     "build-checkbox": "node checkbox/el-maker.mjs",
+    "build-chip": "node chip/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {
