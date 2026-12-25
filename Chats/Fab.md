@@ -72,3 +72,49 @@ Please now add support for the MUI Fab component equivalent, and provide impleme
 ### Not yet
 
 **SSR.**  tm-button and tm-icon-button have a `before-defined.css`.  A `fab/before-defined.css` would be short: the circle or pill, its color and shadow, and the icon's size.  Without it, before definition, a Fab's SVG has no size, and can fill the page width.  I can add it if you like.
+
+## Bruce's Response
+
+Please implement SSR.
+
+
+## Claude's Implementation Notes II
+
+### What I added or changed
+
+| File | What |
+|---|---|
+| [fab/before-defined.css](../fab/before-defined.css) | New: the Fab before it is defined. |
+| [demo/fab-ssr.html](../demo/fab-ssr.html) | New: the Fab demo, plus the file in a `<style be-gone-when-defined=tm-fab>`. |
+| [tests/fab-ssr.spec.mjs](../tests/fab-ssr.spec.mjs) | New: 2 tests. |
+| [tests/a11y.spec.mjs](../tests/a11y.spec.mjs) | An axe scan of the SSR demo.  No known violations. |
+| [docs/SSR.md](../docs/SSR.md), README.md | The Fab as the simplest example, the table row, the demo URL. |
+
+### How it works
+
+The card's approach, and the simplest case of it.  A Fab's light DOM is an icon, and for `extended` a label.  Before definition, the host is styled as the real Fab's button:
+
+1. the circle or the pill, in three sizes;
+2. MUI's colors, `inherit`, a page theme through MUI's variables, disabled;
+3. shadow 6, z-index 1050;
+4. the button typography for the label;
+5. the icon at 24px.  Without this, an SVG with no size fills the page's width.
+
+One choice: **the file doesn't set `position`.**  The page positions a Fab, as MUI's `sx` does, and these rules would win over the page's.  The demo's floating Fab stays where the page put it, before and after.
+
+### Tests
+
+| Test | What |
+|---|---|
+| Before and after | Nothing defined: the icons are 24px.  Then every Fab, icon and label is at the same pixel after definition.  Colors, backgrounds, shadows and shapes are the same too.  The floating Fab is in its corner.  The style is gone. |
+| In between | tm-fab's config held back.  The first Fab has its shadow root, and the rules let go of it.  The others still use them. |
+
+| Run | Result |
+|---|---|
+| tests/fab-ssr.spec.mjs and both Fab axe scans, repeated 25 times, 8 workers | 100/100 |
+| Full suite | 278/278 (275 before, plus 3) |
+
+### Not covered
+
+1. **Hover and press.**  Before definition it isn't a button yet, so it has neither, as with the card's and chip's buttons.
+2. **`loading`**, which isn't in MUI's Fab.

@@ -212,6 +212,8 @@ A second example is [demo/chip-ssr.html](../demo/chip-ssr.html), tested by [test
 
 A third is [demo/drawer-ssr.html](../demo/drawer-ssr.html), tested by [tests/drawer-ssr.spec.mjs](../tests/drawer-ssr.spec.mjs).  Its file also *hides* what the real element hides: a closed drawer's content would otherwise show in the page.
 
+[demo/fab-ssr.html](../demo/fab-ssr.html), tested by [tests/fab-ssr.spec.mjs](../tests/fab-ssr.spec.mjs), is the simplest: one element, one file.  The file leaves `position` alone, since the page positions a Fab, and these rules would win over it.
+
 How to write one:
 
 1. **Select the element until it is defined, except the first one:** `tm-card:not(:defined):not(:has(> script[type=cede]))`.  imp-h gives the first element its shadow root before it is defined, and then changes its precede script's type to `cede`.  From then on the shadow DOM lays it out; light DOM rules would fight it (page CSS beats `::slotted`).

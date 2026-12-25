@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-fab SSR demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+        output { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); margin-left: 8px; }
+        /* MUI's demo: the icon beside the label, sx={{ mr: 1 }} */
+        tm-fab svg.start { margin-right: 8px; }
+        .themed { --mui-palette-primary-main: #00695c; --mui-palette-primary-dark: #004d40; }
+        /* MUI's docs: a Fab floats over the content, at the bottom right */
+        .frame {
+            position: relative; height: 200px; padding: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.12); overflow: auto;
+        }
+        .frame p { margin: 0 0 16px; max-width: 60ch; line-height: 1.5; }
+        .frame tm-fab { position: absolute; right: 16px; bottom: 16px; }
+    </style>
+    <!--
+        Until the element is defined, its light DOM is laid out like the real
+        thing (see docs/SSR.md, "Components with no state").  be-gone removes
+        the style when the element is defined.
+    -->
+    <style be-gone-when-defined=tm-fab>
+        <!-- #include virtual="/fab/before-defined.css" -->
+    </style>
+</head>
+<body>
+    <be-hive>
+        <script type=emc src="be-gone/emc.json"></script>
+    </be-hive>
+    <main>
+    <h1>tm-fab, server-rendered</h1>
+    <p>
+        The same Fabs as the <a href="fab.html">Fab demo</a>.  Their icons and labels are in the HTML,
+        and a small CSS file lays them out like the real Fabs until the element is defined.
+    </p>
+
+    <h2 id=basic-fab>Basic FAB</h2>
+    <div class=row>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-fab id=add color=primary aria-label=add imp-h="tree-mui/fab/root.html">
+            <script type=precede data-extends=el-maker src="tree-mui/fab/el-maker.json"></script>
+            <svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+        </tm-fab>
+        <tm-fab id=edit color=secondary aria-label=edit><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></tm-fab>
+        <tm-fab id=navigate variant=extended><svg class=start viewBox="0 0 24 24" aria-hidden=true><path d="M12 2 4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>Navigate</tm-fab>
+        <tm-fab id=like disabled aria-label=like><svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg></tm-fab>
+        <output id=click-log></output>
+    </div>
+
+    <h2>Size</h2>
+    <div class=row>
+        <tm-fab id=small size=small color=secondary aria-label=add><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=medium size=medium color=secondary aria-label=add><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=large color=secondary aria-label=add><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+    </div>
+    <div class=row style="margin-top: 16px">
+        <tm-fab id=extended-small variant=extended size=small color=primary><svg class=start viewBox="0 0 24 24" aria-hidden=true><path d="M12 2 4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>Extended</tm-fab>
+        <tm-fab id=extended-medium variant=extended size=medium color=primary><svg class=start viewBox="0 0 24 24" aria-hidden=true><path d="M12 2 4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>Extended</tm-fab>
+        <tm-fab id=extended-large variant=extended color=primary><svg class=start viewBox="0 0 24 24" aria-hidden=true><path d="M12 2 4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>Extended</tm-fab>
+    </div>
+
+    <h2>Color</h2>
+    <div class=row>
+        <tm-fab id=default aria-label=add><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=primary color=primary aria-label="add, primary"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=secondary color=secondary aria-label="add, secondary"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=success color=success aria-label="add, success"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=error color=error aria-label="add, error"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=info color=info aria-label="add, info"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <tm-fab id=warning color=warning aria-label="add, warning"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+        <span style="color: #c2185b"><tm-fab id=inherit color=inherit aria-label="add, inherit"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab></span>
+        <tm-fab id=themed class=themed color=primary aria-label="add, themed"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+    </div>
+
+    <h2>Link</h2>
+    <div class=row>
+        <tm-fab id=link href="#basic-fab" variant=extended color=primary><svg class=start viewBox="0 0 24 24" aria-hidden=true><path d="M12 2 4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>To the top</tm-fab>
+        <tm-fab id=link-disabled href="#basic-fab" disabled aria-label="add, disabled link"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+    </div>
+
+    <h2>Floating</h2>
+    <div class=frame>
+        <p>A Fab floats over the content: here, at the bottom right of this box.  The page positions it, as MUI's docs do with sx.</p>
+        <tm-fab id=floating color=primary aria-label="add item"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></tm-fab>
+    </div>
+
+    <script>
+        // Page code, as in MUI's demos: the element itself has none.
+        const log = document.getElementById('click-log');
+        for (const fab of document.querySelectorAll('tm-fab')) {
+            fab.addEventListener('click', () => log.value = `Clicked ${fab.id}`);
+        }
+    </script>
+    </main>
+</body>
+</html>

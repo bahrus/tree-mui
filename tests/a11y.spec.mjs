@@ -95,6 +95,10 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'fab-ssr': { settle: async page => {
+        await expect(page.locator('#floating button.root')).toHaveAttribute('aria-label', 'add item');
+        await expect(page.locator('style[be-gone-when-defined]')).toHaveCount(0);
+    } },
     'fab': { settle: async page => {
         await expect(page.locator('#link-disabled a.root')).toHaveAttribute('aria-disabled', 'true');
         await expect(page.locator('#floating button.root')).toHaveAttribute('aria-label', 'add item');
