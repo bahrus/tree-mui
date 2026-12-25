@@ -1,0 +1,56 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": []
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "cols",
+                        "rows"
+                    ],
+                    "merges": [
+                        {
+                            "ifKeyIn": [
+                                "cols"
+                            ],
+                            "assign": {
+                                "?.role": "listitem"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "cols",
+                                "rows"
+                            ],
+                            "assign": {
+                                "cols :=": "?.cols",
+                                "rows :=": "?.rows"
+                            }
+                        }
+                    ]
+                }
+            },
+            "withAttrs": {
+                "cols": "cols",
+                "_cols": {
+                    "mapsTo": "cols",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 1
+                },
+                "rows": "rows",
+                "_rows": {
+                    "mapsTo": "rows",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 1
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

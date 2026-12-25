@@ -1,0 +1,73 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": []
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "cols",
+                        "gap",
+                        "rowHeight",
+                        "variant"
+                    ],
+                    "merges": [
+                        {
+                            "ifKeyIn": [
+                                "variant"
+                            ],
+                            "assign": {
+                                "?.role": "list"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "cols",
+                                "gap",
+                                "rowHeight",
+                                "variant"
+                            ],
+                            "assign": {
+                                "cols :=": "?.cols",
+                                "gap :=": "?.gap",
+                                "row-height :=": "?.rowHeight",
+                                "variant :=": "?.variant"
+                            }
+                        }
+                    ]
+                }
+            },
+            "withAttrs": {
+                "cols": "cols",
+                "_cols": {
+                    "mapsTo": "cols",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 2
+                },
+                "gap": "gap",
+                "_gap": {
+                    "mapsTo": "gap",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 4
+                },
+                "rowHeight": "row-height",
+                "_rowHeight": {
+                    "mapsTo": "rowHeight",
+                    "sourceOfTruth": true
+                },
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "standard"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-image-list-item</title>
+</head>
+<body>
+    <tm-image-list-item>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ImageListItem (MUI: the <li>).  An <img> child fills
+                 * it, as MUI's MuiImageListItem-img class does.
+                 *
+                 * The list's gap, row height and variant come from
+                 * tm-image-list, through the custom properties it sets.  The
+                 * variant's own item rules (standard, woven, masonry) are in
+                 * the list's stylesheet, on ::slotted(*).
+                 */
+                :host {
+                    --_rows: attr(rows type(<integer>), 1);
+                    display: block;
+                    position: relative;
+                    grid-column-end: span attr(cols type(<integer>), 1);
+                    grid-row-end: span var(--_rows);
+                    /*
+                     * MUI: rowHeight * rows + gap * (rows - 1).  With no
+                     * row-height on the list, this is invalid, so auto.
+                     */
+                    height: calc(var(--_tm-image-list-row-height) * var(--_rows) + var(--_tm-image-list-gap) * (var(--_rows) - 1));
+                }
+                :host([hidden]) { display: none; }
+                ::slotted(img) {
+                    object-fit: cover;
+                    width: 100%;
+                    height: var(--_tm-image-list-img-height, 100%);
+                    display: block;
+                    flex-grow: var(--_tm-image-list-img-grow, 0);
+                }
+            </style>
+            <slot></slot>
+        </template>
+    </tm-image-list-item>
+</body>
+</html>

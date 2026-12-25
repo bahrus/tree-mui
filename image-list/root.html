@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-image-list</title>
+</head>
+<body>
+    <tm-image-list>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ImageList.  The host is the list (MUI: the <ul>); its
+                 * children are <tm-image-list-item>s.
+                 *
+                 * MUI computes the layout in its render function, and hands
+                 * rowHeight, gap and variant to the items through React
+                 * context.  Here the host's attributes do it, with typed
+                 * attr(), and custom properties carry them to the items,
+                 * which inherit them.
+                 */
+                :host {
+                    --_cols: attr(cols type(<integer>), 2);
+                    /* read by the items (image-list-item/root.html) */
+                    --_tm-image-list-gap: attr(gap px, 4px);
+                    --_tm-image-list-row-height: attr(row-height px);
+                    --_tm-image-list-img-height: auto;
+                    --_tm-image-list-img-grow: 1;
+
+                    display: grid;
+                    grid-template-columns: repeat(var(--_cols), 1fr);
+                    gap: var(--_tm-image-list-gap);
+                    overflow-y: auto;
+                    list-style: none;
+                    padding: 0;
+                    /* the <ul>'s own margin, which MUI keeps */
+                    margin-block: 1em;
+                    -webkit-overflow-scrolling: touch;
+                }
+                :host([hidden]) { display: none; }
+
+                /* standard: the item is a column, so a title bar can go under the image */
+                :host(:not([variant=quilted], [variant=woven], [variant=masonry])) ::slotted(tm-image-list-item) {
+                    display: flex;
+                    flex-direction: column;
+                }
+                /* the others: the image fills the item */
+                :host([variant=quilted]), :host([variant=woven]), :host([variant=masonry]) {
+                    --_tm-image-list-img-height: 100%;
+                    --_tm-image-list-img-grow: 0;
+                }
+                /* woven: every other item is shorter, centered in its row */
+                :host([variant=woven]) ::slotted(tm-image-list-item) {
+                    height: 100%;
+                    align-self: center;
+                }
+                :host([variant=woven]) ::slotted(tm-image-list-item:nth-of-type(even)) { height: 70%; }
+                /* masonry: CSS columns, not a grid */
+                :host([variant=masonry]) {
+                    display: block;
+                    column-count: var(--_cols);
+                    column-gap: var(--_tm-image-list-gap);
+                }
+                :host([variant=masonry]) ::slotted(tm-image-list-item) {
+                    margin-bottom: var(--_tm-image-list-gap);
+                    break-inside: avoid;
+                }
+            </style>
+            <slot></slot>
+        </template>
+    </tm-image-list>
+</body>
+</html>

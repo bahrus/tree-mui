@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-image-list-item-bar</title>
+</head>
+<body>
+    <tm-image-list-item-bar>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ImageListItemBar: a title bar over the image (bottom or
+                 * top), or under it (below).  MUI's title, subtitle and
+                 * actionIcon props are slots.  The host is MUI's root.
+                 *
+                 * The el-maker config marks a slot with nothing in it as
+                 * empty, so the CSS can leave out what MUI doesn't render.
+                 */
+                :host {
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.5);
+                    display: flex;
+                    align-items: center;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                }
+                :host([hidden]) { display: none; }
+                :host([position=top]) { top: 0; bottom: auto; }
+                :host([position=below]) {
+                    position: relative;
+                    bottom: auto;
+                    background: transparent;
+                    align-items: normal;
+                }
+                .title-wrap {
+                    flex-grow: 1;
+                    padding: 12px 16px;
+                    color: var(--mui-palette-common-white, #fff);
+                    overflow: hidden;
+                }
+                :host([position=below]) .title-wrap {
+                    padding: 6px 0 12px;
+                    color: inherit;
+                }
+                /* with an action icon, no padding on its side */
+                :host(:not([action-position=left])) .title-wrap:has(~ .action-icon slot:not(.empty)) { padding-right: 0; }
+                :host([action-position=left]) .title-wrap:has(~ .action-icon slot:not(.empty)) { padding-left: 0; }
+                .title {
+                    font-size: 1rem;
+                    line-height: 24px;
+                    text-overflow: ellipsis;
+                    overflow: hidden;
+                    white-space: nowrap;
+                }
+                .subtitle {
+                    font-size: 0.75rem;
+                    line-height: 1;
+                    text-overflow: ellipsis;
+                    overflow: hidden;
+                    white-space: nowrap;
+                }
+                .subtitle:has(slot.empty) { display: none; }
+                .action-icon:has(slot.empty) { display: none; }
+                :host([action-position=left]) .action-icon { order: -1; }
+            </style>
+            <div class=title-wrap part=title-wrap>
+                <div class=title part=title><slot name=title></slot></div>
+                <div class=subtitle part=subtitle><slot name=subtitle></slot></div>
+            </div>
+            <div class=action-icon part=action-icon><slot name=action-icon></slot></div>
+        </template>
+    </tm-image-list-item-bar>
+</body>
+</html>

@@ -1,0 +1,101 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": []
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "position",
+                        "actionPosition"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "titleWrapEl",
+                            "subtitleSlot",
+                            "actionIconSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_titleWrapEl_assignFromEvent": {
+                            "?.slotchangeEvent": "?."
+                        },
+                        "on_slotchange_of_actionIconSlot_assignFromEvent": {
+                            "?.slotchangeEvent": "?."
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.titleWrapEl": "?.clone?.querySelector?..title-wrap",
+                                "?.subtitleSlot": "?.clone?.querySelector?.[name=subtitle]",
+                                "?.actionIconSlot": "?.clone?.querySelector?.[name=action-icon]"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "actionIconSlot",
+                                "slotchangeEvent"
+                            ],
+                            "ifAllOf": [
+                                "actionIconSlot"
+                            ],
+                            "assign": {
+                                "?.subtitleSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.subtitleSlot?.assignedElements|?.length"
+                                    ]
+                                ],
+                                "?.actionIconSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.actionIconSlot?.assignedElements|?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "position",
+                                "actionPosition"
+                            ],
+                            "assign": {
+                                "position :=": "?.position",
+                                "action-position :=": "?.actionPosition"
+                            }
+                        }
+                    ]
+                }
+            },
+            "withAttrs": {
+                "position": "position",
+                "_position": {
+                    "mapsTo": "position",
+                    "sourceOfTruth": true,
+                    "valIfNull": "bottom"
+                },
+                "actionPosition": "action-position",
+                "_actionPosition": {
+                    "mapsTo": "actionPosition",
+                    "sourceOfTruth": true
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}
