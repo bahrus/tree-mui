@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-icon</title>
+</head>
+<body>
+    <tm-icon>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's Icon: a font icon.  The light DOM text is the icon's
+                 * name (a ligature): <tm-icon>star</tm-icon>.
+                 *
+                 * The page loads the font (the @font-face), for example
+                 * Google's https://fonts.googleapis.com/icon?family=Material+Icons.
+                 * These rules pick the family and give it the ligature
+                 * settings Google's .material-icons class has, then MUI's
+                 * root styles.  A page's own rule on tm-icon (a class, or
+                 * Font Awesome's) beats :host, so other icon fonts work.
+                 *
+                 * Colors follow MUI's CSS-variables theme names, with MUI's
+                 * default light-theme values as fallbacks.
+                 */
+                :host {
+                    font-family: 'Material Icons';
+                    font-weight: normal;
+                    font-style: normal;
+                    line-height: 1;
+                    letter-spacing: normal;
+                    text-transform: none;
+                    white-space: nowrap;
+                    word-wrap: normal;
+                    direction: ltr;
+                    -webkit-font-smoothing: antialiased;
+                    text-rendering: optimizeLegibility;
+                    font-feature-settings: 'liga';
+
+                    /* MUI's IconRoot */
+                    user-select: none;
+                    width: 1em;
+                    height: 1em;
+                    overflow: hidden;
+                    display: inline-block;
+                    text-align: center;
+                    flex-shrink: 0;
+                    font-size: 1.5rem;
+                }
+                :host([hidden]) { display: none; }
+
+                /* baseClassName: Google's other icon families */
+                :host([base-class-name=material-icons-outlined]) { font-family: 'Material Icons Outlined'; }
+                :host([base-class-name=material-icons-round]) { font-family: 'Material Icons Round'; }
+                :host([base-class-name=material-icons-sharp]) { font-family: 'Material Icons Sharp'; }
+                :host([base-class-name=material-icons-two-tone]) { font-family: 'Material Icons Two Tone'; }
+                :host([base-class-name=material-symbols-outlined]) { font-family: 'Material Symbols Outlined'; }
+                :host([base-class-name=material-symbols-rounded]) { font-family: 'Material Symbols Rounded'; }
+                :host([base-class-name=material-symbols-sharp]) { font-family: 'Material Symbols Sharp'; }
+
+                /* fontSize: MUI's pxToRem(20), (24) and (36) */
+                :host([font-size=inherit]) { font-size: inherit; }
+                :host([font-size=small]) { font-size: 1.25rem; }
+                :host([font-size=large]) { font-size: 2.25rem; }
+
+                /* color: inherit (the default) sets none */
+                :host([color=primary]) { color: var(--mui-palette-primary-main, #1976d2); }
+                :host([color=secondary]) { color: var(--mui-palette-secondary-main, #9c27b0); }
+                :host([color=error]) { color: var(--mui-palette-error-main, #d32f2f); }
+                :host([color=info]) { color: var(--mui-palette-info-main, #0288d1); }
+                :host([color=success]) { color: var(--mui-palette-success-main, #2e7d32); }
+                :host([color=warning]) { color: var(--mui-palette-warning-main, #ed6c02); }
+                :host([color=action]) { color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54)); }
+                :host([color=disabled]) { color: var(--mui-palette-action-disabled, rgba(0, 0, 0, 0.26)); }
+            </style>
+            <slot></slot>
+        </template>
+    </tm-icon>
+</body>
+</html>

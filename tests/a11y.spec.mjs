@@ -95,6 +95,11 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'icon': { settle: async page => {
+        await expect(page.locator('#dynamic-icon')).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+        await page.waitForTimeout(400); // the button's color transition
+    } },
     'grid': { settle: async page => {
         // a stylesheet: settled once it has loaded and laid the grid out
         await expect(page.locator('#basic')).toHaveCSS('display', 'flex');
@@ -166,6 +171,18 @@ const known = [
         rule: 'color-contrast',
         target: 'tm-alert[severity="warning"][variant="filled"]',
         why: 'MUI\'s own colors: white on the filled warning background (#ed6c02) is 3.11:1.  A theme can set --mui-palette-Alert-warningFilledBg.',
+    },
+    {
+        page: 'icon',
+        rule: 'color-contrast',
+        target: '#c-disabled',
+        why: 'MUI\'s own color: action.disabled is meant to look faded (1.87:1).  The icon is aria-hidden, but axe checks the ligature text anyway.',
+    },
+    {
+        page: 'icon',
+        rule: 'color-contrast',
+        target: '#green',
+        why: 'MUI\'s own demo color, green[500] (2.77:1).  The icon is aria-hidden, but axe checks the ligature text anyway.',
     },
 ];
 

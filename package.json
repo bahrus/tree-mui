@@ -38,6 +38,7 @@
     "build-drawer": "node drawer/el-maker.mjs",
     "build-fab": "node fab/el-maker.mjs",
     "build-grid": "node grid/build.mjs",
+    "build-icon": "node icon/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"
   },
   "dependencies": {

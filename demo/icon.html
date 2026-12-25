@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-icon demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- The icon fonts, as MUI's docs load them.  tm-icon picks the family. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Two+Tone">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+        /* MUI's sx={{ color: green[500] }} */
+        .green { color: #4caf50; }
+        .themed { --mui-palette-primary-main: #00695c; }
+        .big-text { font-size: 2rem; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-icon</h1>
+
+    <h2 id=font-icons>Font Material icons</h2>
+    <div class=row>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-icon imp-h="tree-mui/icon/root.html" id=plain>
+            <script type=precede data-extends=el-maker src="tree-mui/icon/el-maker.json"></script>
+            add_circle
+        </tm-icon>
+        <tm-icon id=primary color=primary>add_circle</tm-icon>
+        <tm-icon id=secondary color=secondary>add_circle</tm-icon>
+        <tm-icon id=green class=green>add_circle</tm-icon>
+        <tm-icon id=small font-size=small>add_circle</tm-icon>
+        <tm-icon id=large font-size=large>add_circle</tm-icon>
+    </div>
+
+    <h2 id=colors>Colors</h2>
+    <div class=row>
+        <tm-icon id=c-action color=action>star</tm-icon>
+        <tm-icon id=c-disabled color=disabled>star</tm-icon>
+        <tm-icon id=c-error color=error>star</tm-icon>
+        <tm-icon id=c-info color=info>star</tm-icon>
+        <tm-icon id=c-success color=success>star</tm-icon>
+        <tm-icon id=c-warning color=warning>star</tm-icon>
+        <tm-icon id=c-themed class=themed color=primary>star</tm-icon>
+    </div>
+
+    <h2 id=sizes>Font size</h2>
+    <div class=row>
+        <tm-icon id=s-small font-size=small>home</tm-icon>
+        <tm-icon id=s-medium>home</tm-icon>
+        <tm-icon id=s-large font-size=large>home</tm-icon>
+        <span class=big-text>Inherit: <tm-icon id=s-inherit font-size=inherit>home</tm-icon></span>
+    </div>
+
+    <h2 id=base-class-name>Base class name</h2>
+    <p class=note>MUI's <code>baseClassName</code> picks the font: <code>base-class-name</code> here.</p>
+    <div class=row>
+        <tm-icon id=b-filled>delete</tm-icon>
+        <tm-icon id=b-outlined base-class-name=material-icons-outlined>delete</tm-icon>
+        <tm-icon id=b-two-tone base-class-name=material-icons-two-tone>delete</tm-icon>
+        <tm-icon id=b-symbols base-class-name=material-symbols-rounded>delete</tm-icon>
+    </div>
+
+    <h2 id=accessibility>Accessibility</h2>
+    <p class=note>An icon is decorative: tm-icon gets <code>aria-hidden="true"</code>, as MUI's does. Name the control around it instead. For an icon that stands alone and means something, set <code>aria-hidden=false</code>, a role and a label.</p>
+    <div class=row>
+        <tm-icon id=decorative>favorite</tm-icon>
+        <tm-icon id=meaningful aria-hidden=false role=img aria-label="Favorite">favorite</tm-icon>
+    </div>
+
+    <h2 id=in-a-button>In a button</h2>
+    <div class=row>
+        <tm-button variant=contained imp-h="tree-mui/button/root.html" id=send>
+            <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+            <tm-icon slot=end-icon>send</tm-icon>
+            Send
+        </tm-button>
+    </div>
+
+    <h2 id=dynamic>Set from script</h2>
+    <div class=row>
+        <tm-icon id=dynamic-icon>autorenew</tm-icon>
+        <button type=button id=cycle class=plain>Next color</button>
+    </div>
+    <script type=module>
+        const colors = ['inherit', 'primary', 'secondary', 'error', 'success'];
+        document.getElementById('cycle').addEventListener('click', () => {
+            const icon = document.getElementById('dynamic-icon');
+            icon.color = colors[(colors.indexOf(icon.color) + 1) % colors.length];
+        });
+    </script>
+    </main>
+</body>
+</html>

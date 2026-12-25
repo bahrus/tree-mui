@@ -1,0 +1,65 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": []
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "baseClassName",
+                        "color",
+                        "fontSize"
+                    ],
+                    "merges": [
+                        {
+                            "ifKeyIn": [
+                                "color"
+                            ],
+                            "assign": {
+                                "?.ariaHidden ?=": [
+                                    "!?.ariaHidden",
+                                    "true"
+                                ],
+                                "?.translate": false
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "baseClassName",
+                                "color",
+                                "fontSize"
+                            ],
+                            "assign": {
+                                "base-class-name :=": "?.baseClassName",
+                                "color :=": "?.color",
+                                "font-size :=": "?.fontSize"
+                            }
+                        }
+                    ]
+                }
+            },
+            "withAttrs": {
+                "baseClassName": "base-class-name",
+                "_baseClassName": {
+                    "mapsTo": "baseClassName",
+                    "sourceOfTruth": true
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "inherit"
+                },
+                "fontSize": "font-size",
+                "_fontSize": {
+                    "mapsTo": "fontSize",
+                    "sourceOfTruth": true
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}
