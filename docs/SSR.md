@@ -210,6 +210,8 @@ The worked example is [demo/card-ssr.html](../demo/card-ssr.html), tested by [te
 
 A second example is [demo/chip-ssr.html](../demo/chip-ssr.html), tested by [tests/chip-ssr.spec.mjs](../tests/chip-ssr.spec.mjs).  It also includes [avatar/before-defined.css](../avatar/before-defined.css), for the avatars in the chips.
 
+A third is [demo/drawer-ssr.html](../demo/drawer-ssr.html), tested by [tests/drawer-ssr.spec.mjs](../tests/drawer-ssr.spec.mjs).  Its file also *hides* what the real element hides: a closed drawer's content would otherwise show in the page.
+
 How to write one:
 
 1. **Select the element until it is defined, except the first one:** `tm-card:not(:defined):not(:has(> script[type=cede]))`.  imp-h gives the first element its shadow root before it is defined, and then changes its precede script's type to `cede`.  From then on the shadow DOM lays it out; light DOM rules would fight it (page CSS beats `::slotted`).
@@ -219,8 +221,10 @@ How to write one:
 5. **Padding around a group of loose children** (card content) can come from the host's `::before` and `::after`, as grid items, so the children's own margins are left alone.  Grid items' margins don't collapse, as inside a padded section.
 6. **Copy the measurements and the MUI variables** from the component's `root.html`.
 7. **Parts that live in the shadow DOM** can often be drawn anyway.  tm-chip shows a `label` attribute with `::before { content: attr(label) }`, and draws its default delete icon as `::after`, with the SVG path as a mask.  A bare text node has no box to pad: put the padding on the host, and let the other parts take it back with their margins.
-8. **Nested components need their own file.**  A card page also includes the button and icon button files; without them, an icon button's SVG fills the page width.
-9. **Test it** as for stand-ins: hold back `imp-h.js` and `el-maker/def.js`, wait for the web fonts, record every box, release, and compare.  Wait for the font stylesheet's faces to exist before `document.fonts.load()`, or it resolves at once with nothing loaded.
+8. **Hide what the real element hides.**  A closed drawer's content is light DOM too: without a rule, it shows in the page until the element is defined.
+9. **Sizes the page sets with `::part()` don't apply yet**: there is no shadow root.  Give the component a CSS variable that both the real part and the file read (tm-drawer: `--tm-drawer-width`).
+10. **Nested components need their own file.**  A card page also includes the button and icon button files; without them, an icon button's SVG fills the page width.
+11. **Test it** as for stand-ins: hold back `imp-h.js` and `el-maker/def.js`, wait for the web fonts, record every box, release, and compare.  Wait for the font stylesheet's faces to exist before `document.fonts.load()`, or it resolves at once with nothing loaded.
 
 ## Known limitations
 

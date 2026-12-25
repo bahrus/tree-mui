@@ -108,3 +108,78 @@ A test reopens the drawer in the same microtask as the close.  It fails with the
 
 1. **SSR.**  The temporary drawer shows nothing until opened, so it needs none.  A permanent one could use a `before-defined.css`, as the card does.
 2. **Opening without script.**  The page sets `open`.  Invoker commands (`commandfor`, `command=--open`) could open it from a plain `<button>`, with no page code.  I can add that if you like.
+
+## Bruce's Response I
+
+Please act on both oof the "Not yet"'s above.
+
+
+## Claude's Implementation Notes II
+
+Both "Not yet"s are done.
+
+### What I added or changed
+
+| File | What |
+|---|---|
+| [drawer/el-maker.mjs](../drawer/el-maker.mjs) → [el-maker.json](../drawer/el-maker.json) | A `command` listener, for invoker commands. |
+| [drawer/root.html](../drawer/root.html) | `--tm-drawer-width`.  The paper now starts in the dialog. |
+| [drawer/before-defined.css](../drawer/before-defined.css) | New: the drawer before it is defined. |
+| [drawer/types.d.ts](../drawer/types.d.ts) | The commands and the CSS variables. |
+| [demo/drawer.html](../demo/drawer.html) | A "Without script" section.  Widths through `--tm-drawer-width`. |
+| [demo/drawer-ssr.html](../demo/drawer-ssr.html) | New: the drawer demo, server-rendered, with the persistent drawer open. |
+| [tests/drawer.spec.mjs](../tests/drawer.spec.mjs) | 1 more test: the commands. |
+| [tests/drawer-ssr.spec.mjs](../tests/drawer-ssr.spec.mjs) | New: 2 tests. |
+| [tests/a11y.spec.mjs](../tests/a11y.spec.mjs) | An axe scan of the SSR demo.  No known violations. |
+| [docs/SSR.md](../docs/SSR.md), README.md | The drawer as a third example, two new tips, the table row, the demo URL. |
+
+### 1. Opening without script
+
+Plain buttons, with the browser's invoker commands:
+
+```html
+<button commandfor=nav command=--open>Open drawer</button>
+<tm-drawer id=nav aria-label="Mail folders">
+    <button commandfor=nav command=--close>Close</button>
+    …
+</tm-drawer>
+```
+
+1. **`--open`, `--close` and `--toggle`.**  The browser fires a `command` event at the drawer, and a `+=` listener on the host sets `open`.  Any other command does nothing.
+2. **The focus goes back to the button** that opened it, as with any modal dialog.
+3. **`--close` fires no `close` event**, like setting `open` from the page.  `close` is for Escape and a click outside.
+4. **tm-button can't be the invoker yet.**  `commandfor` is an id, and its button is in a shadow root.  tm-button could forward it as an element reference (`commandForElement`), which can point out of a shadow root.  The demo uses plain buttons, styled like MUI's text button.  Say if you want the forwarding.
+
+### 2. SSR
+
+The card's approach: a `before-defined.css`, no stand-ins.  It does three things:
+
+| Drawer | Before it is defined |
+|---|---|
+| Temporary, or persistent and closed | Nothing shows.  Without this, the menu would show in the page, where it is in the markup.  That happens on the plain demo page too, for a moment. |
+| Persistent and open | Fixed at the edge, like the real panel, so it takes no room. |
+| Permanent | The panel's look, in the flow, where the page gives it its room. |
+
+Two things the drawer needed for it:
+
+1. **`--tm-drawer-width`.**  The page sets the panel's width with `::part(paper)` in MUI style.  But `::part()` styles nothing before the shadow root exists.  So the real panel now reads `--tm-drawer-width`, and the file reads it too.  `::part(paper)` still works after definition.
+2. **The paper starts in the dialog.**  The test of the in-between state found this.  imp-h gives the first drawer its shadow root before its config arrives.  The paper was in the dock in the template, and only the config moved it to the dialog.  So the first temporary drawer showed its menu docked, for that moment.  Temporary is the default, so now it starts in the dialog.
+
+### Tests
+
+| Test | What |
+|---|---|
+| Commands | `--open`, `--close` (keyboard, from inside), the focus back to the opener, no `close` event, `--toggle`, an unknown command. |
+| SSR before and after | Nothing defined: the temporary drawers' menus are hidden, the docked ones look like panels and are readable.  Then every element in the docked drawers, the content beside them, and the buttons are at the same pixel after definition.  The styles are gone, and the drawers work. |
+| SSR in between | tm-drawer's config held back.  The first drawer has its shadow root and shows nothing.  The others still use the rules.  tm-button's style is gone, tm-drawer's stays. |
+
+| Run | Result |
+|---|---|
+| The drawer tests, the SSR tests and both axe scans, repeated 15 times, 8 workers | 225/225 |
+| Full suite | 269/269 (265 before, plus 4) |
+
+### Limitations
+
+1. **A permanent drawer is assumed at the edge, and as tall as its containing block**, as in MUI's layouts (a flex row, stretched).  The real panel is fixed there.  Before definition it's in the flow, where the page gives it its room.  Elsewhere it would sit in its place in the flow, at its content's height, until defined.
+2. **An open temporary drawer** in the HTML shows nothing until defined, then slides in.  A modal needs script to be modal.
+3. **The plain demo page** also flashes its menus before the drawers are defined, as it has no `before-defined.css`.  Any page with drawers would do well to include it.

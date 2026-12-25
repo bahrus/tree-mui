@@ -52,6 +52,8 @@
                     display: flex;
                     flex-direction: column;
                     overflow-y: auto;
+                    /* at the sides; ::part(paper) works too, but not before definition */
+                    width: var(--tm-drawer-width, auto);
                     height: 100%;
                     outline: 0;
                     color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
@@ -59,6 +61,7 @@
                     -webkit-overflow-scrolling: touch;
                 }
                 :host(:is([anchor=top], [anchor=bottom])) .paper {
+                    width: auto;
                     height: auto;
                     max-height: 100%;
                 }
@@ -173,10 +176,12 @@
                         visibility var(--_exit);
                 }
             </style>
-            <dialog class=dialog part=dialog closedby=any></dialog>
-            <div class=dock part=dock>
+            <!-- The paper starts in the dialog (temporary, the default), so the
+                 first drawer shows nothing before its config arrives. -->
+            <dialog class=dialog part=dialog closedby=any>
                 <div class=paper part=paper><slot></slot></div>
-            </div>
+            </dialog>
+            <div class=dock part=dock></div>
         </template>
     </tm-drawer>
 </body>

@@ -1,0 +1,66 @@
+/*
+ * <tm-drawer> before it is defined (see docs/SSR.md, "Components with no
+ * state").  Include it once per page, in the page's <style>.
+ *
+ * - Temporary drawers, and persistent ones while closed, show nothing.
+ *   Without this, their content would show in the page, in its place in the
+ *   markup.  An open temporary drawer slides in once it's defined.
+ * - Permanent drawers, and open persistent ones, look like the real panel.
+ *   Its width comes from --tm-drawer-width, which the real panel uses too:
+ *   ::part(paper) can't style anything before the shadow root exists.
+ *
+ * The real panel is fixed to the edge of its containing block, at its full
+ * height.  An open persistent drawer is fixed here too, so it takes no room,
+ * as the real one doesn't.  A permanent drawer stays in the flow instead,
+ * since the page gives it its room (MUI: the docked root's width).  That
+ * assumes it is at the edge, and as tall as its containing block, as in
+ * MUI's layouts: a flex row, stretched.
+ *
+ * The first drawer gets its shadow root from imp-h before it is defined;
+ * imp-h then changes its precede script's type to cede, which turns these
+ * rules off for it.
+ */
+tm-drawer:not(:defined):not(:has(> script[type=cede])) {
+    &:not([variant=persistent], [variant=permanent]),
+    &[variant=persistent]:not([open]) {
+        display: none;
+    }
+
+    &:is([variant=permanent], [variant=persistent][open]) {
+        --_divider: var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+        background-color: var(--mui-palette-background-paper, #fff);
+        border-right: 1px solid var(--_divider);
+
+        &[anchor=right] {
+            border-right: 0;
+            border-left: 1px solid var(--_divider);
+        }
+        &[anchor=top] {
+            border-right: 0;
+            border-bottom: 1px solid var(--_divider);
+        }
+        &[anchor=bottom] {
+            border-right: 0;
+            border-top: 1px solid var(--_divider);
+        }
+    }
+
+    &[variant=persistent][open] {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: var(--mui-zIndex-drawer, 1200);
+        width: var(--tm-drawer-width, auto);
+        height: 100%;
+
+        &[anchor=right] { left: auto; right: 0; }
+        &:is([anchor=top], [anchor=bottom]) { right: 0; width: auto; height: auto; max-height: 100%; }
+        &[anchor=bottom] { top: auto; bottom: 0; }
+    }
+}

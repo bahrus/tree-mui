@@ -152,6 +152,45 @@
                             }
                         },
                         {
+                            "ifAllOf": [
+                                "dialogEl"
+                            ],
+                            "assign": {
+                                "?. +=": {
+                                    "on": "command",
+                                    "get": {
+                                        "key": "command"
+                                    },
+                                    "fromEvent": {
+                                        "?.open ?=": [
+                                            [
+                                                "?.command",
+                                                "===",
+                                                "--open"
+                                            ],
+                                            true,
+                                            [
+                                                [
+                                                    "?.command",
+                                                    "===",
+                                                    "--close"
+                                                ],
+                                                false,
+                                                [
+                                                    [
+                                                        "?.command",
+                                                        "===",
+                                                        "--toggle"
+                                                    ],
+                                                    "!$0?.open"
+                                                ]
+                                            ]
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        {
                             "ifKeyIn": [
                                 "hideBackdrop"
                             ],

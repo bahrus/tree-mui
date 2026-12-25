@@ -200,3 +200,30 @@ test('open in the HTML: opens when it upgrades; hide-backdrop', async ({ page })
         .toBe('rgba(0, 0, 0, 0)');
     expect(await page.locator('#late').evaluate(el => el.hideBackdrop)).toBe(true);
 });
+
+test('without script: invoker commands open, close and toggle it', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Open drawer' });
+    await opener.click();
+    await expect.poll(() => isModalOpen(page, 'drawer-commands')).toBe(true);
+    await expect(page.locator('#drawer-commands')).toHaveAttribute('open', '');
+    // the close button inside, with the keyboard
+    await page.locator('#drawer-commands').getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => isModalOpen(page, 'drawer-commands')).toBe(false);
+    await expect(page.locator('#drawer-commands')).not.toHaveAttribute('open');
+    // the focus goes back to the button that opened it
+    await expect(opener).toBeFocused();
+    // closing by command is the page's choice, like setting open: no close event
+    expect(await closes(page)).toEqual([]);
+
+    // --toggle, and an unknown command does nothing
+    await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin',
+        '<button id=toggle commandfor=persistent command=--toggle>T</button><button id=bogus commandfor=persistent command=--nope>N</button>'));
+    await page.locator('#toggle').click();
+    await expect(page.locator('#persistent')).toHaveAttribute('open', '');
+    await page.locator('#bogus').click();
+    await page.waitForTimeout(100);
+    await expect(page.locator('#persistent')).toHaveAttribute('open', '');
+    await page.locator('#toggle').click();
+    await expect(page.locator('#persistent')).not.toHaveAttribute('open');
+});

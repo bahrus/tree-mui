@@ -81,6 +81,25 @@ const merges = [
         }
     },
     {
+        // Invoker commands, so a plain button opens it with no script:
+        // <button commandfor=nav command=--open>.  --open, --close, --toggle.
+        // The browser fires command at the drawer; $0 is the drawer.
+        ifAllOf: [props.dialogEl],
+        assign: {
+            '?. +=': {
+                on: 'command',
+                get: { key: 'command' },
+                fromEvent: {
+                    '?.open ?=': [
+                        ['?.command', '===', '--open'], true,
+                        [['?.command', '===', '--close'], false,
+                            [['?.command', '===', '--toggle'], '!$0?.open']],
+                    ],
+                },
+            },
+        }
+    },
+    {
         // Dashed attribute, which truth-sourcer can't reflect.  The CSS keys off it.
         ifKeyIn: [props.hideBackdrop],
         assign: {

@@ -7,6 +7,9 @@ import {SimpleWCInfo} from '../types/wc-info/SimpleWCInfo';
  *
  * Temporary drawers close themselves on Escape or a click outside, as a
  * native <dialog> does, and fire `close` (MUI: onClose).
+ *
+ * Plain buttons open and close it with invoker commands, no script:
+ * <button commandfor=nav command=--open>.  --open, --close, --toggle.
  */
 export interface EndUserProps {
     /** Temporary and persistent: shown when set.  Permanent ignores it. @default false */
@@ -51,6 +54,11 @@ export abstract class DrawerInfo implements SimpleWCInfo {
     };
     slots: {
         '': 'The content (MUI: children)';
+    };
+    cssProps: {
+        '--tm-drawer-width': 'The panel\'s width at the sides.  Unlike ::part(paper), it works before definition too (before-defined.css).';
+        '--tm-drawer-enter-duration': '@default 225ms';
+        '--tm-drawer-exit-duration': '@default 195ms';
     };
     events: {
         close: 'The user asked to close a temporary drawer: Escape, or a click outside.  It has closed already.';

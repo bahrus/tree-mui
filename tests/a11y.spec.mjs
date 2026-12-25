@@ -95,6 +95,10 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'drawer-ssr': { settle: async page => {
+        await expect(page.locator('#persistent .dock > .paper')).toBeVisible();
+        await expect(page.locator('style[be-gone-when-defined]')).toHaveCount(0);
+    } },
     'drawer': { settle: async page => {
         await expect(page.locator('#permanent .dock > .paper')).toBeVisible();
         await expect(page.locator('#open-bottom button')).toBeVisible();
