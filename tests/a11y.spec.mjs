@@ -95,6 +95,10 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'grid': { settle: async page => {
+        // a stylesheet: settled once it has loaded and laid the grid out
+        await expect(page.locator('#basic')).toHaveCSS('display', 'flex');
+    } },
     'fab-ssr': { settle: async page => {
         await expect(page.locator('#floating button.root')).toHaveAttribute('aria-label', 'add item');
         await expect(page.locator('style[be-gone-when-defined]')).toHaveCount(0);

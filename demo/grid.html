@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-grid demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-grid is a stylesheet, not a script: nothing to import or define -->
+    <link rel="stylesheet" href="../grid/grid.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* MUI's docs demos: the Item, a styled Paper */
+        .item {
+            background: #fff;
+            font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em;
+            padding: 8px;
+            text-align: center;
+            color: rgba(0, 0, 0, 0.6);
+            border-radius: 4px;
+            box-shadow: 0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12);
+        }
+        .frame { background: #f5f5f5; padding: 8px; }
+        .tall { height: 80px; }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-grid</h1>
+    <p class=note>A stylesheet: <code>&lt;tm-grid&gt;</code> is never defined. Resize the window to see the breakpoints: sm 600px, md 900px, lg 1200px, xl 1536px.</p>
+
+    <h2 id=basic-grid>Basic grid</h2>
+    <tm-grid id=basic container spacing=2>
+        <tm-grid size=8><div class=item>size=8</div></tm-grid>
+        <tm-grid size=4><div class=item>size=4</div></tm-grid>
+        <tm-grid size=4><div class=item>size=4</div></tm-grid>
+        <tm-grid size=8><div class=item>size=8</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=multiple-breakpoints>Multiple breakpoints</h2>
+    <tm-grid id=breakpoints container spacing=2>
+        <tm-grid size=6 size-md=8><div class=item>size=6 size-md=8</div></tm-grid>
+        <tm-grid size=6 size-md=4><div class=item>size=6 size-md=4</div></tm-grid>
+        <tm-grid size=6 size-md=4><div class=item>size=6 size-md=4</div></tm-grid>
+        <tm-grid size=6 size-md=8><div class=item>size=6 size-md=8</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=spacing>Spacing</h2>
+    <form id=spacing-form>
+        <label>spacing
+            <select id=spacing-select>
+                <option>0</option><option>0.5</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>8</option><option>12</option>
+            </select>
+        </label>
+    </form>
+    <div class=frame>
+        <tm-grid id=spacing-grid container spacing=2>
+            <tm-grid><div class="item tall" style="width:100px"></div></tm-grid>
+            <tm-grid><div class="item tall" style="width:100px"></div></tm-grid>
+            <tm-grid><div class="item tall" style="width:100px"></div></tm-grid>
+        </tm-grid>
+    </div>
+    <script>
+        // only the demo's select needs a script: the grid itself is CSS
+        document.getElementById('spacing-select').addEventListener('change', e => {
+            document.getElementById('spacing-grid').setAttribute('spacing', e.target.value);
+        });
+    </script>
+
+    <h2 id=row-column-spacing>Row and column spacing</h2>
+    <tm-grid id=row-column container row-spacing=1 column-spacing=3>
+        <tm-grid size=6><div class=item>1</div></tm-grid>
+        <tm-grid size=6><div class=item>2</div></tm-grid>
+        <tm-grid size=6><div class=item>3</div></tm-grid>
+        <tm-grid size=6><div class=item>4</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=responsive-values>Responsive values</h2>
+    <tm-grid id=responsive container spacing=2 spacing-md=3 columns=4 columns-sm=8 columns-md=12>
+        <tm-grid size=2 size-sm=4><div class=item>1</div></tm-grid>
+        <tm-grid size=2 size-sm=4><div class=item>2</div></tm-grid>
+        <tm-grid size=2 size-sm=4><div class=item>3</div></tm-grid>
+        <tm-grid size=2 size-sm=4><div class=item>4</div></tm-grid>
+        <tm-grid size=2 size-sm=4><div class=item>5</div></tm-grid>
+        <tm-grid size=2 size-sm=4><div class=item>6</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=auto-layout>Auto-layout</h2>
+    <tm-grid id=auto-layout-grid container spacing=3>
+        <tm-grid size=grow><div class=item>size=grow</div></tm-grid>
+        <tm-grid size=6><div class=item>size=6</div></tm-grid>
+        <tm-grid size=grow><div class=item>size=grow</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=variable-width>Variable width content</h2>
+    <tm-grid id=variable container spacing=3>
+        <tm-grid size=auto><div class=item>Variable width item</div></tm-grid>
+        <tm-grid size=6><div class=item>size=6</div></tm-grid>
+        <tm-grid size=grow><div class=item>size=grow</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=nested-grid>Nested grid</h2>
+    <p class=note>A nested container is an item of its parent and a container of its own. It keeps its parent's spacing, and has 12 columns, unless it says otherwise.</p>
+    <tm-grid id=nested container spacing=2>
+        <tm-grid id=nested-a container size=12 size-md=5 size-lg=4>
+            <tm-grid size=12><div class=item>Category A: link 1.1</div></tm-grid>
+            <tm-grid size=12><div class=item>Category A: link 1.2</div></tm-grid>
+            <tm-grid size=12><div class=item>Category A: link 1.3</div></tm-grid>
+        </tm-grid>
+        <tm-grid id=nested-b container size=12 size-md=7 size-lg=8 columns=2 spacing=4>
+            <tm-grid size=1><div class=item>Category B: link 2.1</div></tm-grid>
+            <tm-grid size=1><div class=item>Category B: link 2.2</div></tm-grid>
+            <tm-grid size=1><div class=item>Category B: link 2.3</div></tm-grid>
+            <tm-grid size=1><div class=item>Category B: link 2.4</div></tm-grid>
+        </tm-grid>
+    </tm-grid>
+
+    <h2 id=columns>Columns</h2>
+    <tm-grid id=columns-grid container spacing=2 columns=16>
+        <tm-grid size=8><div class=item>size=8 of 16</div></tm-grid>
+        <tm-grid size=8><div class=item>size=8 of 16</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=offset>Offset</h2>
+    <tm-grid id=offset-grid container spacing=3>
+        <tm-grid size=6 size-md=2 offset-md=2><div class=item>1</div></tm-grid>
+        <tm-grid size=6 size-md=2 offset-md=auto><div class=item>2</div></tm-grid>
+        <tm-grid size=6 size-md=2 offset=6 offset-md=0><div class=item>3</div></tm-grid>
+        <tm-grid size=12 size-md=6 offset-md=2><div class=item>4</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=direction>Direction</h2>
+    <tm-grid id=direction-grid container spacing=2 direction=column direction-sm=row>
+        <tm-grid size=4><div class=item>1</div></tm-grid>
+        <tm-grid size=4><div class=item>2</div></tm-grid>
+        <tm-grid size=4><div class=item>3</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=no-wrap>No wrap</h2>
+    <tm-grid id=nowrap container spacing=2 wrap=nowrap>
+        <tm-grid size=6><div class=item>1</div></tm-grid>
+        <tm-grid size=6><div class=item>2</div></tm-grid>
+        <tm-grid size=6><div class=item>3</div></tm-grid>
+    </tm-grid>
+
+    <h2 id=themed>Theme spacing</h2>
+    <p class=note>Spacing units are <code>--mui-spacing</code> (MUI's default: 8px). Here it's 4px.</p>
+    <tm-grid id=themed-grid container spacing=2 style="--mui-spacing: 4px">
+        <tm-grid size=4><div class=item>1</div></tm-grid>
+        <tm-grid size=4><div class=item>2</div></tm-grid>
+        <tm-grid size=4><div class=item>3</div></tm-grid>
+    </tm-grid>
+    </main>
+</body>
+</html>
