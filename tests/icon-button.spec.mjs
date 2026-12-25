@@ -39,6 +39,26 @@ test('sizes match MUI', async ({ page }) => {
     expect(await style(page, '#delete', 'borderRadius')).toBe('50%');
 });
 
+test('font icons (tm-icon): their own 1.5rem, or the button\'s size with font-size=inherit; the button\'s color', async ({ page }) => {
+    const icon = id => page.locator(`#${id} tm-icon`);
+    await expect(icon('font-color')).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon('font-small')).toHaveCSS('font-size', '24px');
+    await expect(icon('font-small-inherit')).toHaveCSS('font-size', '18px');
+    await expect(icon('font-large-inherit')).toHaveCSS('font-size', '28px');
+    await expect(icon('font-color')).toHaveCSS('color', 'rgb(156, 39, 176)');
+    // the button's padding around a 1em icon: 5 + 18 + 5
+    const box = await page.locator('#font-small-inherit button.root').boundingBox();
+    expect(Math.round(box.width)).toBe(28);
+    // the label names the button; the ligature text isn't read
+    await expect(page.locator('#font-small-inherit button.root')).toHaveAccessibleName('delete');
+    await expect(page.locator('#font-icons + .row')).toMatchAriaSnapshot(`
+        - button "delete"
+        - button "delete"
+        - button "delete"
+        - button "add to favorites"
+    `);
+});
+
 test('colors: action.active by default, the palette, inherit, disabled', async ({ page }) => {
     expect(await style(page, '#delete', 'color')).toBe('rgba(0, 0, 0, 0.54)');
     expect(await style(page, '#alarm', 'color')).toBe('rgb(156, 39, 176)');

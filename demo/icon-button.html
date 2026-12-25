@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
     <!-- #include virtual="/imports.html" -->
     <script type=module>
         import 'be-hive/be-hive.js';
@@ -65,6 +66,29 @@
         <!-- An icon with its own size, as MUI's SvgIcon has by default (1.5rem). -->
         <tm-icon-button aria-label=delete size=small id=small-24>
             <svg viewBox="0 0 24 24" aria-hidden=true style="font-size: 1.5rem"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
+        </tm-icon-button>
+    </div>
+
+    <h2 id=font-icons>Font icons (tm-icon)</h2>
+    <!--
+        MUI's Icon has its own size (1.5rem), whatever the button's size.
+        font-size=inherit takes the button's: 18px small, 28px large.
+    -->
+    <div class=row>
+        <tm-icon-button aria-label=delete size=small id=font-small>
+            <tm-icon imp-h="tree-mui/icon/root.html">
+                <script type=precede data-extends=el-maker src="tree-mui/icon/el-maker.json"></script>
+                delete
+            </tm-icon>
+        </tm-icon-button>
+        <tm-icon-button aria-label=delete size=small id=font-small-inherit>
+            <tm-icon font-size=inherit>delete</tm-icon>
+        </tm-icon-button>
+        <tm-icon-button aria-label=delete size=large id=font-large-inherit>
+            <tm-icon font-size=inherit>delete</tm-icon>
+        </tm-icon-button>
+        <tm-icon-button aria-label="add to favorites" color=secondary id=font-color>
+            <tm-icon>favorite</tm-icon>
         </tm-icon-button>
     </div>
 
