@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-linear-progress demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* MUI's demos: <Stack sx={{ width: '100%' }} spacing={2}> */
+        .stack { display: flex; flex-direction: column; gap: 16px; max-width: 600px; }
+        /* MUI's "Linear with label" */
+        .with-label { display: flex; align-items: center; }
+        .with-label tm-linear-progress { flex: 1; margin-right: 8px; }
+        .with-label .label {
+            min-width: 35px;
+            font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em;
+            color: rgba(0, 0, 0, 0.6);
+        }
+        /* MUI's "Customization" (BorderLinearProgress), through the host and the parts */
+        tm-linear-progress.border {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #eeeeee;
+        }
+        tm-linear-progress.border::part(bar1) {
+            border-radius: 5px;
+            background-color: #1a90ff;
+        }
+        .themed { --mui-palette-primary-main: #00695c; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-linear-progress</h1>
+
+    <h2 id=indeterminate-section>Linear indeterminate</h2>
+    <div class=stack>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-linear-progress imp-h="tree-mui/linear-progress/root.html" id=indeterminate aria-label=Loading>
+            <script type=precede data-extends=el-maker src="tree-mui/linear-progress/el-maker.json"></script>
+        </tm-linear-progress>
+    </div>
+
+    <h2 id=color-section>Linear color</h2>
+    <div class=stack>
+        <tm-linear-progress id=secondary color=secondary aria-label=Loading></tm-linear-progress>
+        <tm-linear-progress id=success color=success aria-label=Loading></tm-linear-progress>
+        <div style="color: #c2185b"><tm-linear-progress id=inherit color=inherit aria-label=Loading></tm-linear-progress></div>
+        <tm-linear-progress id=themed class=themed aria-label=Loading></tm-linear-progress>
+    </div>
+
+    <h2 id=determinate-section>Linear determinate</h2>
+    <div class=stack>
+        <tm-linear-progress id=det-running variant=determinate value=0 aria-label=Progress></tm-linear-progress>
+        <tm-linear-progress id=det-25 variant=determinate value=25 aria-label="25 percent"></tm-linear-progress>
+        <tm-linear-progress id=det-range variant=determinate min=10 max=50 value=20 aria-label="Step 20 of 10 to 50"></tm-linear-progress>
+        <div dir=rtl><tm-linear-progress id=det-rtl variant=determinate value=25 aria-label="25 percent, right to left"></tm-linear-progress></div>
+    </div>
+
+    <h2 id=buffer-section>Linear buffer</h2>
+    <div class=stack>
+        <tm-linear-progress id=buffer-running variant=buffer value=0 value-buffer=10 aria-label=Buffering></tm-linear-progress>
+        <tm-linear-progress id=buffer variant=buffer value=40 value-buffer=60 aria-label="40 percent, buffered to 60"></tm-linear-progress>
+        <div style="color: #c2185b"><tm-linear-progress id=buffer-inherit variant=buffer color=inherit value=40 value-buffer=60 aria-label="40 percent, buffered to 60"></tm-linear-progress></div>
+    </div>
+
+    <h2 id=query-section>Linear query</h2>
+    <p class=note>MUI's query variant: indeterminate, from the other end.</p>
+    <div class=stack>
+        <tm-linear-progress id=query variant=query aria-label=Querying></tm-linear-progress>
+    </div>
+
+    <h2 id=label-section>Linear with label</h2>
+    <div class=stack>
+        <div class=with-label>
+            <tm-linear-progress id=labelled variant=determinate value=10 aria-labelledby=labelled-text></tm-linear-progress>
+            <span class=label id=labelled-text>10%</span>
+        </div>
+    </div>
+
+    <h2 id=customization>Customization</h2>
+    <div class=stack>
+        <tm-linear-progress id=border class=border variant=determinate value=50 aria-label="50 percent"></tm-linear-progress>
+    </div>
+    </main>
+    <script type=module>
+        // MUI's demos: a timer moves the values on.
+        const det = document.getElementById('det-running');
+        const buffer = document.getElementById('buffer-running');
+        const labelled = document.getElementById('labelled');
+        const labelText = document.getElementById('labelled-text');
+        setInterval(() => {
+            det.value = det.value >= 100 ? 0 : Math.min(Number(det.value) + Math.random() * 10, 100);
+        }, 500);
+        setInterval(() => {
+            const v = Number(buffer.value);
+            if (v >= 100) {
+                buffer.value = 0;
+                buffer.valueBuffer = 10;
+            } else {
+                buffer.value = v + Math.random() * 10;
+                buffer.valueBuffer = Number(buffer.value) + Math.random() * 10 + 10;
+            }
+        }, 500);
+        setInterval(() => {
+            const v = Number(labelled.value) >= 100 ? 10 : Number(labelled.value) + 10;
+            labelled.value = v;
+            labelText.textContent = `${Math.round(v)}%`;
+        }, 800);
+    </script>
+</body>
+</html>

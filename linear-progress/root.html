@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-linear-progress</title>
+</head>
+<body>
+    <tm-linear-progress>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's LinearProgress.  The host is MUI's root: the track.
+                 *
+                 * All the drawing is CSS.  The bars' positions come straight
+                 * from the host's attributes, with typed attr(): value,
+                 * value-buffer, min and max.  MUI computes the same transform
+                 * in its render function: ((value - min) / (max - min)) * 100
+                 * - 100 percent, negated in right-to-left.  The el-maker
+                 * config only reflects properties to attributes, and sets
+                 * role=progressbar and the aria-value* attributes on the host.
+                 *
+                 * Colors follow MUI's CSS-variables theme names, with MUI's
+                 * default light-theme values as fallbacks.  The track is
+                 * MUI's lighten(main, 0.62): main mixed 38/62 with white.
+                 */
+                :host {
+                    --_main: var(--mui-palette-primary-main, #1976d2);
+                    --_bg: var(--mui-palette-LinearProgress-primaryBg, color-mix(in srgb, var(--_main) 38%, white));
+                    --_min: attr(min type(<number>), 0);
+                    --_max: attr(max type(<number>), 100);
+                    --_value: attr(value type(<number>), var(--_min));
+                    --_buffer: attr(value-buffer type(<number>), var(--_min));
+                    --_dir: 1;
+
+                    position: relative;
+                    overflow: hidden;
+                    display: block;
+                    height: 4px;
+                    /* MUI: fixes Safari's composition of different paint */
+                    z-index: 0;
+                    background-color: var(--_bg);
+                }
+                :host([hidden]) { display: none; }
+                :host(:dir(rtl)) { --_dir: -1; }
+                @media print { :host { print-color-adjust: exact; } }
+                :host([color=secondary]) {
+                    --_main: var(--mui-palette-secondary-main, #9c27b0);
+                    --_bg: var(--mui-palette-LinearProgress-secondaryBg, color-mix(in srgb, var(--_main) 38%, white));
+                }
+                :host([color=error]) {
+                    --_main: var(--mui-palette-error-main, #d32f2f);
+                    --_bg: var(--mui-palette-LinearProgress-errorBg, color-mix(in srgb, var(--_main) 38%, white));
+                }
+                :host([color=info]) {
+                    --_main: var(--mui-palette-info-main, #0288d1);
+                    --_bg: var(--mui-palette-LinearProgress-infoBg, color-mix(in srgb, var(--_main) 38%, white));
+                }
+                :host([color=success]) {
+                    --_main: var(--mui-palette-success-main, #2e7d32);
+                    --_bg: var(--mui-palette-LinearProgress-successBg, color-mix(in srgb, var(--_main) 38%, white));
+                }
+                :host([color=warning]) {
+                    --_main: var(--mui-palette-warning-main, #ed6c02);
+                    --_bg: var(--mui-palette-LinearProgress-warningBg, color-mix(in srgb, var(--_main) 38%, white));
+                }
+                /* inherit: the text color, with a 30% overlay for the track */
+                :host([color=inherit]) { background-color: transparent; }
+                :host([color=inherit]:not([variant=buffer]))::before {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    background-color: currentColor;
+                    opacity: 0.3;
+                }
+
+                /* ---------- the bars ---------- */
+                .bar {
+                    width: 100%;
+                    position: absolute;
+                    left: 0;
+                    bottom: 0;
+                    top: 0;
+                    transition: transform 0.2s linear;
+                    transform-origin: left;
+                }
+                .bar1, .bar2 { background-color: var(--_main); }
+                :host([color=inherit]) .bar1,
+                :host([color=inherit]) .bar2 { background-color: currentColor; }
+                :host([color=inherit]) .bar2 { opacity: 0.3; }
+
+                /* ---------- determinate and buffer: bar1 at the value ---------- */
+                :host([variant=determinate]) .bar1,
+                :host([variant=buffer]) .bar1 {
+                    transition: transform .4s linear;
+                    transform: translateX(calc(var(--_dir) * ((var(--_value) - var(--_min)) / (var(--_max) - var(--_min)) * 100% - 100%)));
+                }
+                :host([variant=determinate]) .bar2 { display: none; }
+
+                /* ---------- buffer: bar2, in the track color, at value-buffer; dashes past it ---------- */
+                :host([variant=buffer]) { background-color: transparent; }
+                :host([variant=buffer]) .bar1 { z-index: 1; }
+                :host([variant=buffer]) .bar2 {
+                    background-color: var(--_bg);
+                    transition: transform .4s linear;
+                    transform: translateX(calc(var(--_dir) * ((var(--_buffer) - var(--_min)) / (var(--_max) - var(--_min)) * 100% - 100%)));
+                }
+                /* MUI gives an inherit buffer bar no color of its own */
+                :host([variant=buffer][color=inherit]) .bar2 { background-color: transparent; }
+                .dashed {
+                    display: none;
+                    position: absolute;
+                    margin-top: 0;
+                    height: 100%;
+                    width: 100%;
+                    background-size: 10px 10px;
+                    background-position: 0 -23px;
+                    background-image: radial-gradient(var(--_bg) 0%, var(--_bg) 16%, transparent 42%);
+                    animation: tm-linear-buffer 3s infinite linear;
+                }
+                :host([variant=buffer]) .dashed { display: block; }
+                :host([color=inherit]) .dashed {
+                    opacity: 0.3;
+                    background-image: radial-gradient(currentColor 0%, currentColor 16%, transparent 42%);
+                }
+
+                /* ---------- indeterminate (the default) and query: two bars that chase ---------- */
+                :host(:not([variant=determinate], [variant=buffer])) .bar { width: auto; }
+                :host(:not([variant=determinate], [variant=buffer])) .bar1 {
+                    animation: tm-linear-indeterminate1 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+                }
+                :host(:not([variant=determinate], [variant=buffer])) .bar2 {
+                    animation: tm-linear-indeterminate2 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite;
+                }
+                /* query: the same, from the other end */
+                :host([variant=query]) { transform: rotate(180deg); }
+
+                @keyframes tm-linear-indeterminate1 {
+                    0% { left: -35%; right: 100%; }
+                    60% { left: 100%; right: -90%; }
+                    100% { left: 100%; right: -90%; }
+                }
+                @keyframes tm-linear-indeterminate2 {
+                    0% { left: -200%; right: 100%; }
+                    60% { left: 107%; right: -8%; }
+                    100% { left: 107%; right: -8%; }
+                }
+                @keyframes tm-linear-buffer {
+                    0% { opacity: 1; background-position: 0 -23px; }
+                    60% { opacity: 0; background-position: 0 -23px; }
+                    100% { opacity: 1; background-position: -200px -23px; }
+                }
+
+                /* MUI's reduced-motion rules: a still bar in the middle, no dashes moving */
+                @media (prefers-reduced-motion: reduce) {
+                    :host(:not([variant=determinate], [variant=buffer])) .bar1 {
+                        animation: none;
+                        left: 30%;
+                        right: auto;
+                        width: 40%;
+                    }
+                    :host(:not([variant=determinate], [variant=buffer])) .bar2 { animation: none; display: none; }
+                    .dashed { animation: none; }
+                }
+            </style>
+            <span class=dashed part=dashed></span>
+            <span class="bar bar1" part="bar bar1"></span>
+            <span class="bar bar2" part="bar bar2"></span>
+        </template>
+    </tm-linear-progress>
+</body>
+</html>

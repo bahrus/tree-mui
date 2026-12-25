@@ -1,0 +1,154 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": []
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "variant",
+                        "value",
+                        "valueBuffer",
+                        "min",
+                        "max",
+                        "color"
+                    ],
+                    "merges": [
+                        {
+                            "ifKeyIn": [
+                                "variant"
+                            ],
+                            "assign": {
+                                "?.role": "progressbar"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "variant",
+                                "value",
+                                "valueBuffer",
+                                "min",
+                                "max",
+                                "color"
+                            ],
+                            "assign": {
+                                "variant :=": "?.variant",
+                                "value :=": "?.value",
+                                "value-buffer :=": "?.valueBuffer",
+                                "min :=": "?.min",
+                                "max :=": "?.max",
+                                "color :=": "?.color"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "variant",
+                                "value",
+                                "min",
+                                "max"
+                            ],
+                            "assign": {
+                                "?.ariaValueNow ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "determinate"
+                                    ],
+                                    "?.value",
+                                    [
+                                        [
+                                            "?.variant",
+                                            "===",
+                                            "buffer"
+                                        ],
+                                        "?.value",
+                                        null
+                                    ]
+                                ],
+                                "?.ariaValueMin ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "determinate"
+                                    ],
+                                    "?.min",
+                                    [
+                                        [
+                                            "?.variant",
+                                            "===",
+                                            "buffer"
+                                        ],
+                                        "?.min",
+                                        null
+                                    ]
+                                ],
+                                "?.ariaValueMax ?=": [
+                                    [
+                                        "?.variant",
+                                        "===",
+                                        "determinate"
+                                    ],
+                                    "?.max",
+                                    [
+                                        [
+                                            "?.variant",
+                                            "===",
+                                            "buffer"
+                                        ],
+                                        "?.max",
+                                        null
+                                    ]
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "withAttrs": {
+                "variant": "variant",
+                "_variant": {
+                    "mapsTo": "variant",
+                    "sourceOfTruth": true,
+                    "valIfNull": "indeterminate"
+                },
+                "value": "value",
+                "_value": {
+                    "mapsTo": "value",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 0
+                },
+                "valueBuffer": "value-buffer",
+                "_valueBuffer": {
+                    "mapsTo": "valueBuffer",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true
+                },
+                "min": "min",
+                "_min": {
+                    "mapsTo": "min",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 0
+                },
+                "max": "max",
+                "_max": {
+                    "mapsTo": "max",
+                    "instanceOf": "Number",
+                    "sourceOfTruth": true,
+                    "valIfNull": 100
+                },
+                "color": "color",
+                "_color": {
+                    "mapsTo": "color",
+                    "sourceOfTruth": true,
+                    "valIfNull": "primary"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}
