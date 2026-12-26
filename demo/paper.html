@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-paper demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-paper is a stylesheet, not a script -->
+    <link rel="stylesheet" href="../paper/paper.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* MUI's demos: a wrapping row of 128px squares, 8px apart */
+        .row { display: flex; flex-wrap: wrap; gap: 16px; }
+        .row > .tm-paper { width: 128px; height: 128px; }
+        .row.labelled > .tm-paper { display: grid; place-items: center; font-size: 0.875rem; }
+        /* MUI's Elevation demo: a grid of items, 60px high, text centered */
+        .elevations { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; padding: 16px; border-radius: 4px; }
+        .elevations > .tm-paper { height: 60px; line-height: 60px; text-align: center; font-size: 0.875rem; }
+        /*
+         * A dark MUI theme, as CssVarsProvider writes it (the variables a
+         * dark color scheme sets that Paper reads).  The overlays lighten
+         * a higher surface: MUI's getOverlayAlpha.
+         */
+        .dark {
+            --mui-palette-background-default: #121212;
+            --mui-palette-background-paper: #121212;
+            --mui-palette-text-primary: #fff;
+            --mui-palette-divider: rgba(255, 255, 255, 0.12);
+            --mui-overlays-1: linear-gradient(rgba(255 255 255 / 0.051), rgba(255 255 255 / 0.051));
+            --mui-overlays-2: linear-gradient(rgba(255 255 255 / 0.069), rgba(255 255 255 / 0.069));
+            --mui-overlays-3: linear-gradient(rgba(255 255 255 / 0.082), rgba(255 255 255 / 0.082));
+            --mui-overlays-4: linear-gradient(rgba(255 255 255 / 0.092), rgba(255 255 255 / 0.092));
+            --mui-overlays-6: linear-gradient(rgba(255 255 255 / 0.108), rgba(255 255 255 / 0.108));
+            --mui-overlays-8: linear-gradient(rgba(255 255 255 / 0.119), rgba(255 255 255 / 0.119));
+            --mui-overlays-12: linear-gradient(rgba(255 255 255 / 0.135), rgba(255 255 255 / 0.135));
+            --mui-overlays-16: linear-gradient(rgba(255 255 255 / 0.147), rgba(255 255 255 / 0.147));
+            --mui-overlays-24: linear-gradient(rgba(255 255 255 / 0.165), rgba(255 255 255 / 0.165));
+            background-color: var(--mui-palette-background-default);
+            color: var(--mui-palette-text-primary);
+        }
+        .light { background-color: #fff; }
+        /* A page style wins over the tm layer */
+        #custom { background-color: #e3f2fd; border-radius: 16px; }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-paper</h1>
+    <p class=note>A stylesheet: the <code>tm-paper</code> class on a plain element, with MUI's props as <code>data-</code> attributes.</p>
+
+    <h2>Basic</h2>
+    <div class=row>
+        <div id=basic-0 class=tm-paper data-elevation=0></div>
+        <div id=basic class=tm-paper></div>
+        <div id=basic-3 class=tm-paper data-elevation=3></div>
+    </div>
+
+    <h2>Variants</h2>
+    <div class="row labelled">
+        <div id=variant-elevation class=tm-paper data-variant=elevation>default variant</div>
+        <div id=variant-outlined class=tm-paper data-variant=outlined>outlined variant</div>
+    </div>
+
+    <h2>Elevation</h2>
+    <div class="elevations light" id=light>
+        <div class=tm-paper data-elevation=0>elevation=0</div>
+        <div class=tm-paper data-elevation=1>elevation=1</div>
+        <div class=tm-paper data-elevation=2>elevation=2</div>
+        <div class=tm-paper data-elevation=3>elevation=3</div>
+        <div class=tm-paper data-elevation=4>elevation=4</div>
+        <div class=tm-paper data-elevation=6>elevation=6</div>
+        <div class=tm-paper data-elevation=8>elevation=8</div>
+        <div class=tm-paper data-elevation=12>elevation=12</div>
+        <div class=tm-paper data-elevation=16>elevation=16</div>
+        <div class=tm-paper data-elevation=24>elevation=24</div>
+    </div>
+    <p class=note>In a dark theme, a higher surface is also lighter (MUI's overlays).</p>
+    <div class="elevations dark" id=dark>
+        <div class=tm-paper data-elevation=0>elevation=0</div>
+        <div class=tm-paper data-elevation=1>elevation=1</div>
+        <div class=tm-paper data-elevation=2>elevation=2</div>
+        <div class=tm-paper data-elevation=3>elevation=3</div>
+        <div class=tm-paper data-elevation=4>elevation=4</div>
+        <div class=tm-paper data-elevation=6>elevation=6</div>
+        <div class=tm-paper data-elevation=8>elevation=8</div>
+        <div class=tm-paper data-elevation=12>elevation=12</div>
+        <div class=tm-paper data-elevation=16>elevation=16</div>
+        <div class=tm-paper data-elevation=24>elevation=24</div>
+        <div class=tm-paper data-variant=outlined>outlined</div>
+    </div>
+
+    <h2>Corners</h2>
+    <div class="row labelled">
+        <div id=rounded class=tm-paper data-variant=outlined>rounded corners</div>
+        <div id=square class=tm-paper data-variant=outlined data-square>square corners</div>
+    </div>
+
+    <h2>Any element, and page styles</h2>
+    <div class="row labelled">
+        <section id=section class=tm-paper data-elevation=2 aria-label="A section as paper">&lt;section&gt;</section>
+        <div id=custom class=tm-paper data-elevation=8>page style wins</div>
+    </div>
+    </main>
+</body>
+</html>

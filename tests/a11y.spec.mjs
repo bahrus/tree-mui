@@ -128,6 +128,10 @@ const scans = {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#plain')).toHaveCSS('color', 'rgb(25, 118, 210)');
     } },
+    'paper': { settle: async page => {
+        // a stylesheet: settled once it has loaded
+        await expect(page.locator('#basic')).toHaveCSS('border-radius', '4px');
+    } },
     'linear-progress': { settle: async page => {
         await expect(page.locator('#border')).toHaveAttribute('aria-valuenow', '50');
         await expect(page.locator('#query')).toHaveAttribute('role', 'progressbar');
