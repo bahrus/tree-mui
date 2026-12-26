@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-link demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-link is a stylesheet, not a script: nothing to import or define -->
+    <link rel="stylesheet" href="../link/link.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* MUI's demos: a Box of typography body1, spaced */
+        .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em; }
+        .themed { --mui-palette-primary-main: #00695c; }
+        output { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-link</h1>
+    <p class=note>A stylesheet: <code>&lt;tm-link&gt;</code> is never defined.  It wraps a native <code>&lt;a&gt;</code>, which keeps all its own behavior, and carries MUI's props as attributes.</p>
+
+    <h2 id=links>Links</h2>
+    <div class=row>
+        <tm-link id=plain><a href="#links">Link</a></tm-link>
+        <tm-link id=inherit color=inherit><a href="#links">color="inherit"</a></tm-link>
+        <tm-link id=body2 variant=body2><a href="#links">variant="body2"</a></tm-link>
+    </div>
+
+    <h2 id=underline>Underline</h2>
+    <div class=row>
+        <tm-link id=u-none underline=none><a href="#underline">underline="none"</a></tm-link>
+        <tm-link id=u-hover underline=hover><a href="#underline">underline="hover"</a></tm-link>
+        <tm-link id=u-always><a href="#underline">underline="always"</a></tm-link>
+    </div>
+
+    <h2 id=colors>Colors</h2>
+    <div class=row>
+        <tm-link id=c-secondary color=secondary><a href="#colors">secondary</a></tm-link>
+        <tm-link id=c-error color=error><a href="#colors">error</a></tm-link>
+        <tm-link id=c-info color=info><a href="#colors">info</a></tm-link>
+        <tm-link id=c-success color=success><a href="#colors">success</a></tm-link>
+        <tm-link id=c-warning color=warning><a href="#colors">warning</a></tm-link>
+        <tm-link id=c-text-primary color=textPrimary><a href="#colors">textPrimary</a></tm-link>
+        <tm-link id=c-text-secondary color=textSecondary><a href="#colors">textSecondary</a></tm-link>
+        <tm-link id=c-themed class=themed><a href="#colors">themed primary</a></tm-link>
+    </div>
+
+    <h2 id=variants>Typography variants</h2>
+    <div class=row>
+        <tm-link id=v-h5 variant=h5><a href="#variants">h5</a></tm-link>
+        <tm-link id=v-subtitle2 variant=subtitle2><a href="#variants">subtitle2</a></tm-link>
+        <tm-link id=v-caption variant=caption><a href="#variants">caption</a></tm-link>
+        <tm-link id=v-button variant=button><a href="#variants">button</a></tm-link>
+        <tm-link id=v-overline variant=overline><a href="#variants">overline</a></tm-link>
+    </div>
+
+    <h2 id=in-text>In a paragraph</h2>
+    <p class=row id=paragraph>MUI's links sit in running text: <tm-link><a href="#in-text">read the docs</a></tm-link>, or <tm-link underline=hover><a href="#in-text">see an example</a></tm-link>, and they take the paragraph's font.</p>
+
+    <h2 id=button-link>Button link</h2>
+    <p class=note>MUI's <code>component="button"</code>: an action that looks like a link.  The button keeps its role and keyboard behavior.</p>
+    <div class=row>
+        <tm-link id=as-button variant=body2><button type=button>Button Link</button></tm-link>
+        <output id=clicks>Not clicked</output>
+    </div>
+    <script>
+        // only the demo's counter needs a script: the link itself is CSS
+        let clicks = 0;
+        document.querySelector('#as-button button').addEventListener('click', () => {
+            document.getElementById('clicks').textContent = `Clicked ${++clicks} time${clicks === 1 ? '' : 's'}`;
+        });
+    </script>
+
+    <h2 id=security>Security</h2>
+    <p class=note>As MUI advises, a link that opens a new tab gets <code>rel="noopener noreferrer"</code>.  That's on the native <code>&lt;a&gt;</code>, where it belongs.</p>
+    <div class=row>
+        <tm-link id=external><a href="https://mui.com/material-ui/react-link/" target=_blank rel="noopener noreferrer">MUI's Link docs (new tab)</a></tm-link>
+    </div>
+    </main>
+</body>
+</html>

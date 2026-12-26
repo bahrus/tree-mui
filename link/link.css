@@ -1,0 +1,90 @@
+/*
+ * MUI's Link, as a stylesheet.  <tm-link> is never defined: no script, no
+ * shadow root.  It wraps a native <a> (or a <button>, for MUI's
+ * component="button"), so the link keeps all its own behavior and semantics,
+ * and carries MUI's props as attributes:
+ *
+ *   <tm-link underline=hover color=secondary variant=body2>
+ *       <a href="/docs">Docs</a>
+ *   </tm-link>
+ *
+ * color: primary (default), secondary, error, info, success, warning,
+ *        textPrimary, textSecondary, textDisabled, inherit
+ * underline: always (default), hover, none
+ * variant: inherit (default), or a Typography variant (h1 to h6,
+ *        subtitle1, subtitle2, body1, body2, button, caption, overline)
+ *
+ * Colors follow MUI's CSS-variables theme names, with MUI's default
+ * light-theme values as fallbacks.  The always-on underline is the link's
+ * color at 40% (MUI: alpha(main, 0.4)), and the text color on hover.
+ */
+tm-link {
+    --_tm-link-color: var(--mui-palette-primary-main, #1976d2);
+    --_tm-link-underline: rgb(from var(--_tm-link-color) r g b / 0.4);
+}
+tm-link[color=secondary] { --_tm-link-color: var(--mui-palette-secondary-main, #9c27b0); }
+tm-link[color=error] { --_tm-link-color: var(--mui-palette-error-main, #d32f2f); }
+tm-link[color=info] { --_tm-link-color: var(--mui-palette-info-main, #0288d1); }
+tm-link[color=success] { --_tm-link-color: var(--mui-palette-success-main, #2e7d32); }
+tm-link[color=warning] { --_tm-link-color: var(--mui-palette-warning-main, #ed6c02); }
+tm-link[color=textPrimary] { --_tm-link-color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87)); }
+tm-link[color=textSecondary] { --_tm-link-color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6)); }
+/* MUI: text.disabled itself, not at 40% */
+tm-link[color=textDisabled] {
+    --_tm-link-color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+    --_tm-link-underline: var(--_tm-link-color);
+}
+
+tm-link > :is(a, button) {
+    color: var(--_tm-link-color);
+    /* Typography variant="inherit" (MUI's default for Link) */
+    font: inherit;
+    letter-spacing: inherit;
+    /* underline="always" */
+    text-decoration: underline;
+    text-decoration-color: var(--_tm-link-underline);
+}
+tm-link[color=inherit] > :is(a, button) {
+    color: inherit;
+    text-decoration-color: currentColor;
+}
+tm-link:not([underline=hover], [underline=none]) > :is(a, button):hover { text-decoration-color: inherit; }
+tm-link[underline=hover] > :is(a, button) { text-decoration: none; }
+tm-link[underline=hover] > :is(a, button):hover { text-decoration: underline; }
+tm-link[underline=none] > :is(a, button) { text-decoration: none; }
+
+/* component="button": MUI's reset, so the button reads as a link */
+tm-link > button {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    background-color: transparent;
+    outline: 0;
+    border: 0;
+    margin: 0;
+    border-radius: 0;
+    padding: 0;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+    -moz-appearance: none;
+    -webkit-appearance: none;
+}
+tm-link > button::-moz-focus-inner { border-style: none; }
+tm-link > button:focus-visible { outline: auto; }
+
+/* variant: MUI's default theme typography */
+tm-link[variant] > :is(a, button) { font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif); }
+tm-link[variant=h1] > :is(a, button) { font-weight: 300; font-size: 6rem; line-height: 1.167; letter-spacing: -0.01562em; }
+tm-link[variant=h2] > :is(a, button) { font-weight: 300; font-size: 3.75rem; line-height: 1.2; letter-spacing: -0.00833em; }
+tm-link[variant=h3] > :is(a, button) { font-weight: 400; font-size: 3rem; line-height: 1.167; letter-spacing: 0em; }
+tm-link[variant=h4] > :is(a, button) { font-weight: 400; font-size: 2.125rem; line-height: 1.235; letter-spacing: 0.00735em; }
+tm-link[variant=h5] > :is(a, button) { font-weight: 400; font-size: 1.5rem; line-height: 1.334; letter-spacing: 0em; }
+tm-link[variant=h6] > :is(a, button) { font-weight: 500; font-size: 1.25rem; line-height: 1.6; letter-spacing: 0.0075em; }
+tm-link[variant=subtitle1] > :is(a, button) { font-weight: 400; font-size: 1rem; line-height: 1.75; letter-spacing: 0.00938em; }
+tm-link[variant=subtitle2] > :is(a, button) { font-weight: 500; font-size: 0.875rem; line-height: 1.57; letter-spacing: 0.00714em; }
+tm-link[variant=body1] > :is(a, button) { font-weight: 400; font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em; }
+tm-link[variant=body2] > :is(a, button) { font-weight: 400; font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; }
+tm-link[variant=button] > :is(a, button) { font-weight: 500; font-size: 0.875rem; line-height: 1.75; letter-spacing: 0.02857em; text-transform: uppercase; }
+tm-link[variant=caption] > :is(a, button) { font-weight: 400; font-size: 0.75rem; line-height: 1.66; letter-spacing: 0.03333em; }
+tm-link[variant=overline] > :is(a, button) { font-weight: 400; font-size: 0.75rem; line-height: 2.66; letter-spacing: 0.08333em; text-transform: uppercase; }
+tm-link[variant=inherit] > :is(a, button) { font: inherit; letter-spacing: inherit; }

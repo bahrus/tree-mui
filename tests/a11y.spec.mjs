@@ -95,6 +95,10 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'link': { settle: async page => {
+        // a stylesheet: settled once it has loaded
+        await expect(page.locator('#plain a')).toHaveCSS('color', 'rgb(25, 118, 210)');
+    } },
     'linear-progress': { settle: async page => {
         await expect(page.locator('#border')).toHaveAttribute('aria-valuenow', '50');
         await expect(page.locator('#query')).toHaveAttribute('role', 'progressbar');
@@ -179,6 +183,18 @@ const known = [
         rule: 'color-contrast',
         target: 'tm-alert[severity="warning"][variant="filled"]',
         why: 'MUI\'s own colors: white on the filled warning background (#ed6c02) is 3.11:1.  A theme can set --mui-palette-Alert-warningFilledBg.',
+    },
+    {
+        page: 'link',
+        rule: 'color-contrast',
+        target: '#c-info',
+        why: 'MUI\'s own color: info.main (#0288d1) on white is 3.85:1, under 4.5:1 for text.  A theme can set --mui-palette-info-main.',
+    },
+    {
+        page: 'link',
+        rule: 'color-contrast',
+        target: '#c-warning',
+        why: 'MUI\'s own color: warning.main (#ed6c02) on white is 3.11:1, under 4.5:1 for text.  A theme can set --mui-palette-warning-main.',
     },
     {
         page: 'icon',
