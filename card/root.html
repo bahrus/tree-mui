@@ -38,6 +38,8 @@
                 .root {
                     overflow: hidden;
                     background-color: var(--_paper);
+                    /* MUI's dark-mode lightening; --mui-overlays-N exists only in dark themes */
+                    background-image: var(--mui-overlays-1, none);
                     color: var(--_text);
                     border-radius: var(--_radius);
                     box-shadow: var(--_shadow-1);
@@ -45,9 +47,13 @@
                     font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
                 }
                 /* MUI's raised: elevation 8 instead of 1. */
-                :host([raised]) .root { box-shadow: var(--_shadow-8); }
+                :host([raised]) .root {
+                    box-shadow: var(--_shadow-8);
+                    background-image: var(--mui-overlays-8, none);
+                }
                 :host([variant=outlined]) .root {
                     box-shadow: none;
+                    background-image: none;
                     border: 1px solid var(--_divider);
                 }
                 :host([square]) .root { border-radius: 0; }

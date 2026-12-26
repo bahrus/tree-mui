@@ -40,6 +40,8 @@
                     position: relative;
                     overflow-anchor: none;
                     background-color: var(--_paper);
+                    /* MUI's dark-mode lightening; --mui-overlays-N exists only in dark themes */
+                    background-image: var(--mui-overlays-1, none);
                     color: var(--_text);
                     box-shadow: var(--_shadow-1);
                     border-radius: 0;
@@ -56,6 +58,7 @@
                 :host([hidden]) { display: none; }
                 :host([variant=outlined]) {
                     box-shadow: none;
+                    background-image: none;
                     border: 1px solid var(--_divider);
                 }
 

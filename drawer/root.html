@@ -112,7 +112,8 @@
                 .dialog > .paper {
                     flex: 1 1 auto;
                     min-height: 0;
-                    /* MUI: elevation 16 */
+                    /* MUI: elevation 16, with its dark-mode lightening (docked drawers are elevation 0: none) */
+                    background-image: var(--mui-overlays-16, none);
                     box-shadow: var(--mui-shadows-16, 0px 8px 10px -5px rgba(0,0,0,0.2), 0px 16px 24px 2px rgba(0,0,0,0.14), 0px 6px 30px 5px rgba(0,0,0,0.12));
                 }
 

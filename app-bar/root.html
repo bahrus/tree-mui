@@ -30,6 +30,8 @@
                     left: auto;
                     right: 0;
                     --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                    /* MUI's dark-mode lightening; --mui-overlays-N exists only in dark themes */
+                    --_overlay: var(--mui-overlays-4, none);
                     --_shadow: var(--mui-shadows-4, 0px 2px 4px -1px rgba(0,0,0,0.2), 0px 4px 5px 0px rgba(0,0,0,0.14), 0px 1px 10px 0px rgba(0,0,0,0.12));
                     /* color, as MUI's; primary is the default */
                     --_bg: var(--mui-palette-primary-main, #1976d2);
@@ -72,9 +74,10 @@
                 :host([color=transparent]) {
                     --_bg: transparent;
                     --_color: inherit;
+                    --_overlay: none;
                 }
                 /* MUI's elevation={0}, common for flat app bars. */
-                :host([elevation="0"]) { --_shadow: none; }
+                :host([elevation="0"]) { --_shadow: none; --_overlay: none; }
 
                 /* ---------- AppBar ---------- */
                 .root {
@@ -82,6 +85,7 @@
                     flex-direction: column;
                     box-sizing: border-box;
                     background-color: var(--_bg);
+                    background-image: var(--_overlay);
                     color: var(--_color);
                     box-shadow: var(--_shadow);
                     transition: box-shadow 300ms var(--_ease) 0ms;
