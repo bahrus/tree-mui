@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-number-field SSR demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <script>
+        // Debugging aid: open the page with ?highlight to outline the stand-ins,
+        // so it's clear when they are showing and when tm-number-field takes over.
+        if (new URLSearchParams(location.search).has('highlight')) {
+            document.documentElement.classList.add('highlight-stand-ins');
+        }
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        fieldset.fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-start;
+            border: 0;
+            padding: 0;
+            margin: 0 0 16px;
+        }
+
+        /*
+         * The stand-ins' styles, and the rule that hides the real elements
+         * until the stand-ins are gone, come from includes (see docs/SSR.md).
+         */
+        <!-- #include virtual="/ssr/stand-ins.css" -->
+        <!-- #include virtual="/number-field/stand-in.css" -->
+    </style>
+</head>
+<body>
+    <be-hive>
+        <script type=emc src="be-gone/emc.json"></script>
+        <script type=emc-parser
+            src="be-hive/parsers/parse-pattern-statements.js"
+            parser-name=parse-pattern-statements></script>
+        <script type=emc
+            src="soak-up/emc.json"
+            wait-for-parsers=parse-pattern-statements></script>
+    </be-hive>
+
+    <main>
+    <h1>tm-number-field, server-rendered</h1>
+    <p>
+        The fields work as plain number inputs before any JavaScript loads: type, or use the arrow keys.
+        Anything entered carries over when <code>tm-number-field</code> takes over.
+    </p>
+
+    <form id=form>
+        <fieldset class=fields itemscope name=order>
+            <!-- These temporary elements are functional stand-ins while the web component loads -->
+            <div be-gone-when-missing=div style="display:contents">
+                <div class="stand-in tm-number-field" be-gone-when-missing="*">
+                    <label data-id="{{| guestsLabel}}"><span>Guests</span><input type=number name=guests data-id="{{guests}}" required min=1 max=12 placeholder=" "></label>
+                    <p data-id="{{| guestsHelper}}">Between 1 and 12</p>
+                </div>
+                <div class="stand-in tm-number-field" be-gone-when-missing="*">
+                    <label data-id="{{| nightsLabel}}"><span>Nights</span><input type=number name=nights data-id="{{nights}}" value=2 min=1 placeholder=" "></label>
+                </div>
+                <div class="stand-in tm-number-field" data-spinner be-gone-when-missing="*">
+                    <label data-id="{{| roomsLabel}}"><span>Rooms</span><input type=number name=rooms data-id="{{rooms}}" value=1 min=1 max=5 placeholder=" "></label>
+                </div>
+            </div>
+            <!-- End of temporary elements -->
+
+            <!--
+                🧽 One enh-soak-up per field, with one statement per stand-in element:
+                the input gives name and value, the label gives the label text, the
+                <p> the helper text.  Label and helper text are sent only once.
+                The constraints (required, min, max) are written on both.
+            -->
+            <tm-number-field id=guests required min=1 max=12
+                imp-h="tree-mui/number-field/root.html"
+                defer-enh-soak-up enh-soak-up="
+                    name, value from #{{guests}}.
+                    textContent as label from #{{guestsLabel}}.
+                    textContent as helperText from #{{guestsHelper}}.
+                ">
+                <script type=precede data-extends=el-maker src="tree-mui/number-field/el-maker.json"></script>
+            </tm-number-field>
+            <!--
+                value=2 is repeated here on purpose: it is the default value
+                that a form reset goes back to.  soak-up brings over the current value.
+            -->
+            <tm-number-field id=nights value=2 min=1
+                defer-enh-soak-up enh-soak-up="
+                    name, value from #{{nights}}.
+                    textContent as label from #{{nightsLabel}}.
+                ">
+            </tm-number-field>
+            <!-- -id on the last element of the scope triggers id generation once everything above has streamed in -->
+            <tm-number-field id=rooms spinner value=1 min=1 max=5 -id
+                defer-enh-soak-up enh-soak-up="
+                    name, value from #{{rooms}}.
+                    textContent as label from #{{roomsLabel}}.
+                ">
+            </tm-number-field>
+        </fieldset>
+        <button type=submit>Submit</button>
+        <button type=reset>Reset</button>
+        <pre id=form-output></pre>
+    </form>
+    <script>
+        document.getElementById('form').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('form-output').textContent =
+                JSON.stringify(Object.fromEntries(new FormData(e.target)));
+        });
+    </script>
+    </main>
+</body>
+</html>

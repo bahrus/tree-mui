@@ -188,6 +188,11 @@ test('spinner field: the label above, minus on the left, plus on the right, cent
     expect(await css(page.locator('#quantity .increment .plus'), 'display')).not.toBe('none');
     expect(await css(page.locator('#quantity .increment .arrow'), 'display')).toBe('none');
     expect(await css(page.locator('#amount .increment .plus'), 'display')).toBe('none');
-    // No gap in the outline for a label: it's above.
+    // The outline frames the input only, between the buttons, with no gap
+    // for a label: it's above.
     expect(await css(page.locator('#quantity .notch legend'), 'display')).toBe('none');
+    const notch = await rect(page.locator('#quantity .notch'));
+    expect(Math.abs(notch.left - minus.right)).toBeLessThan(1);
+    expect(Math.abs(notch.right - plus.left)).toBeLessThan(1);
+    expect(Math.abs(notch.top - field.top)).toBeLessThan(1);
 });

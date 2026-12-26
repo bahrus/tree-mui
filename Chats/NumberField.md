@@ -90,3 +90,61 @@ The fix is an `addEventListener` binding (`'?.incrementBtn +=': { on: 'click', .
 3. **Shift / Alt steps, Home / End, press and hold.**  Each needs a bit of key or timer handling that the config can't express today.  Want any of them?
 4. **Clamp on blur.**  I left the browser's behavior: an invalid field, not a changed value.  Clamping would quietly change what the user typed.
 5. **Button labels.**  "Increase" and "Decrease" are fixed in the template, as in Base UI.  I can add `increment-text` / `decrement-text` attributes (like autocomplete's `clear-text`) for other languages.
+
+## Bruce's Response I
+
+Would adding SSR support have to be redone if any of the items 1-5 are to be added?  If SSR is independent, please provide SSR support.
+
+## Claude's Implementation Notes II
+
+### Does SSR have to be redone for items 1-5?
+
+Mostly no.  SSR here means stand-ins: plain inputs that work before any JavaScript, which soak-up absorbs into the real element (docs/SSR.md).  The stand-in only has to look like the real element and carry its value.
+
+| Item | Effect on SSR |
+|---|---|
+| 1. A separate `<tm-number-spinner>` tag | Small.  The spinner stand-in would be scoped by a new class instead of `data-spinner`.  The CSS stays. |
+| 2. Intl `format` | **Yes, a redo.**  A native number input can't show "$1,234.50".  The stand-in would become a text input, with the server writing the formatted text, and soak-up bringing it over to be parsed. |
+| 3. Shift / Alt steps, Home / End, press and hold | None.  They are behavior after the element is defined. |
+| 4. Clamp on blur | None.  The same. |
+| 5. Button label attributes | None.  The stand-in has no buttons: its steppers are drawn. |
+
+So I went ahead.
+
+### What I added
+
+| File | What it does |
+|---|---|
+| [number-field/stand-in.css](../number-field/stand-in.css) | The stand-in styles: an outlined, medium field (as text-field's), the arrow column, and the spinner (`data-spinner` on the stand-in). |
+| [demo/number-field-ssr.html](../demo/number-field-ssr.html) | Guests (required, 1 to 12, helper text), Nights (default 2), Rooms (a spinner, 1 to 5, default 1). |
+| [tests/number-field-ssr.spec.mjs](../tests/number-field-ssr.spec.mjs) | 3 tests (below). |
+| tests/a11y.spec.mjs | An axe scan of the SSR demo after the handoff. |
+| README, docs/SSR.md | The SSR column, the demo link, the third worked example, and a new known limitation. |
+
+### Before JavaScript
+
+1. The stand-ins are native `type=number` inputs, named by their labels, with the same min, max and required.  Typing, the arrow keys, form validation and submitting all work.
+2. The steppers are drawn: the arrow column with CSS masks, the spinner's minus and plus with gradients, in the theme's colors.
+3. Outlined field: Chrome's own spin button is stretched over the drawn arrows and made invisible.  So clicking the drawn up or down arrow steps the value too, before any script.  This works in Chrome and Edge.  Firefox and Safari don't let a page size that button: there, the drawn arrows don't click until the element is defined, and the arrow keys still work.
+4. Spinner field: the browser's spin button can't be split into a minus on the left and a plus on the right.  The drawn buttons don't click until the element is defined; the arrow keys work.
+
+### Two bugs found on the way, both fixed
+
+1. **The real spinner's outline was wrong.**  It surrounded the buttons too, and sat 5px high.  text-field's outline rule was more specific than mine.  This was in the commit from Notes I; the stand-in's measurements showed it.  The outline now frames only the input, between the buttons, as in MUI.  A test checks it.
+2. **A one-frame layout shift at the handoff.**  Chrome sizes a number input by its `max` (Guests, max 12, was 130px wide; Nights, no max, 218px).  The real element forwards `max` to its inner input just after it is defined, and a frame was painted in between: Guests showed at 218px, then 130px.  The before-and-after comparison passed; a frame-by-frame recording caught it.  The fix: the input's default width no longer depends on min and max (`contain: inline-size; contain-intrinsic-inline-size: 11em`, a text field's default width).  That also matches MUI, whose number field input is a text input.  A width set by the page still applies.  The SSR test now checks the widths in every frame of the handoff.
+
+### Tests
+
+| Test | Checks |
+|---|---|
+| Stand-ins work before any JavaScript | Hidden real elements; form data; named spinbuttons; required; clicking the drawn arrows; arrow keys within max; then, after the handoff: values, labels and helper text carried over, the same boxes, and the same widths in every frame. |
+| The drawn steppers are where the real ones are | The arrow column, minus and plus: same edges and sizes as the real buttons. |
+| After hydration | Stepping, required, form data, and reset back to the server's values. |
+
+- number-field and number-field-ssr, 10 runs each: 150 / 150 passed.
+- Full suite: 401 passed, 16 skipped (the menu tests in the bundled Chromium).
+
+### Your call
+
+1. **Small size and the other variants in stand-ins.**  Like text-field's, the stand-in CSS covers outlined, medium.  A `size=small` or filled field would need its own stand-in rules.  Worth adding now, or when a page needs them?
+2. **The 11em default width.**  It's a text field's default in Roboto.  Fields with a small max are now as wide as any text field, as in MUI, instead of narrow.  If you prefer the narrow ones, the alternative is to accept the one-frame shift in SSR.

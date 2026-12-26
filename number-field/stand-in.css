@@ -1,0 +1,189 @@
+/*
+ * Stand-ins for <tm-number-field>: a native label + type=number input +
+ * helper text, styled to occupy the same box as the real element (outlined,
+ * medium), so the handoff causes no layout shift.  The outline is an inset
+ * box-shadow, so it adds no width.  Colors come from the same MUI variables
+ * as root.html.
+ *
+ * Include it after /ssr/stand-ins.css.  The markup (the second class scopes
+ * these rules, so other components' stand-ins can share the page):
+ *
+ *   <div class="stand-in tm-number-field" be-gone-when-missing="*">
+ *       <label data-id="{{| xLabel}}"><span>Label</span><input type=number name=x data-id="{{x}}" min=10 max=40 placeholder=" "></label>
+ *       <p data-id="{{| xHelper}}">Helper text</p>
+ *   </div>
+ *
+ * Add data-spinner to the stand-in for a spinner field.
+ *
+ * The arrow keys step the input natively from the start.  The steppers are
+ * drawn, not buttons:
+ *  - Outlined field: Chrome's own spin button is stretched over the drawn
+ *    arrows, invisibly, so a click there steps too (in Chrome and Edge).
+ *  - Spinner field: the browser's spin button can't be split into a minus on
+ *    the left and a plus on the right, so the drawn ones don't click until
+ *    the element takes over.
+ */
+.stand-in.tm-number-field {
+    --_accent: var(--mui-palette-primary-main, #1976d2);
+    --_text: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    --_text-secondary: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    --_adornment: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+    --_divider: var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+    --_radius: var(--mui-shape-borderRadius, 4px);
+    /* The steppers' width: the outlined field's arrow column (a 20px icon,
+       4px padding each side, a 1px divider), or each spinner button. */
+    --_steppers: 29px;
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: top;
+    font-size: 1rem;
+    line-height: 1.4375em;
+    letter-spacing: 0.00938em;
+}
+.stand-in.tm-number-field label { display: contents; }
+.stand-in.tm-number-field input {
+    font: inherit;
+    letter-spacing: inherit;
+    color: currentColor;
+    height: 1.4375em;
+    /* The real input has no right padding: the arrow column follows it. */
+    padding: 16.5px var(--_steppers) 16.5px 14px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--_radius);
+    box-sizing: content-box;
+    outline: 0;
+    appearance: textfield;
+    -moz-appearance: textfield;
+    /* The real input's default width (a text field's), whatever min and max are. */
+    contain: inline-size;
+    contain-intrinsic-inline-size: 11em;
+    box-shadow: inset 0 0 0 1px rgba(var(--mui-palette-common-onBackgroundChannel, 0 0 0) / 0.23);
+    /* The divider before the arrow column. */
+    background: linear-gradient(var(--_divider), var(--_divider)) no-repeat right calc(var(--_steppers) - 1px) top 0 / 1px 100%;
+}
+.stand-in.tm-number-field input:hover { box-shadow: inset 0 0 0 1px var(--_text); }
+.stand-in.tm-number-field input:focus { box-shadow: inset 0 0 0 2px var(--_accent); }
+.stand-in.tm-number-field input:disabled { color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38)); }
+/* Chrome's spin button, invisible, over the drawn arrows: from the content
+   box's edge into the right padding, the input's full height. */
+.stand-in.tm-number-field input::-webkit-inner-spin-button {
+    -webkit-appearance: inner-spin-button;
+    opacity: 0;
+    width: calc(var(--_steppers) - 1px);
+    height: calc(1.4375em + 33px);
+    margin: -16.5px calc(1px - var(--_steppers)) -16.5px 0;
+    cursor: pointer;
+}
+/* The arrows, as in the real element: KeyboardArrowUp / Down, 20px, each
+   centered in half the column and nudged 2px towards the middle. */
+.stand-in.tm-number-field:not([data-spinner]) label::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: calc(var(--_steppers) - 1px);
+    height: calc(1.4375em + 33px);
+    pointer-events: none;
+    background-color: var(--_adornment);
+    --_up: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>');
+    --_down: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>');
+    mask: var(--_up) no-repeat center calc(25% - 8px) / 20px 20px,
+          var(--_down) no-repeat center calc(75% + 8px) / 20px 20px;
+}
+.stand-in.tm-number-field label > span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    padding: 0 4px;
+    transform-origin: top left;
+    transform: translate(10px, 16px);
+    color: var(--_text-secondary);
+    pointer-events: none;
+    white-space: nowrap;
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), color 200ms;
+}
+.stand-in.tm-number-field:not([data-spinner]):has(input:focus, input:not(:placeholder-shown)) label > span {
+    transform: translate(10px, -9px) scale(0.75);
+    background: var(--mui-palette-background-default, white);
+}
+.stand-in.tm-number-field:has(input:focus) label > span { color: var(--_accent); }
+/* The asterisk, hidden from the accessible name, as in tm-number-field */
+.stand-in.tm-number-field:has(input[required]) label > span::after { content: "\2009*" / ""; }
+.stand-in.tm-number-field p {
+    margin: 3px 14px 0;
+    font-size: 0.75rem;
+    line-height: 1.66;
+    letter-spacing: 0.03333em;
+    color: var(--_text-secondary);
+}
+
+/* ---------- Spinner field ---------- */
+/* The label above; minus and plus buttons, 40px wide, on either side of a
+   centered value. */
+.stand-in.tm-number-field[data-spinner] {
+    --_steppers: 40px;
+    --_bar: linear-gradient(var(--_text), var(--_text));
+}
+.stand-in.tm-number-field[data-spinner] label > span {
+    position: static;
+    transform: none;
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+/* The real element outlines only the input, between the buttons: four
+   lines, as gradients, instead of the box-shadow. */
+.stand-in.tm-number-field[data-spinner] input,
+.stand-in.tm-number-field[data-spinner] input:hover,
+.stand-in.tm-number-field[data-spinner] input:focus {
+    --_o: rgba(var(--mui-palette-common-onBackgroundChannel, 0 0 0) / 0.23);
+    --_w: 1px;
+    /* The real input keeps its 14px padding, between the buttons. */
+    padding-left: calc(var(--_steppers) + 14px);
+    padding-right: calc(var(--_steppers) + 14px);
+    text-align: center;
+    border-radius: 0;
+    box-shadow: none;
+    background:
+        linear-gradient(var(--_o), var(--_o)) no-repeat var(--_steppers) 0 / calc(100% - 2 * var(--_steppers)) var(--_w),
+        linear-gradient(var(--_o), var(--_o)) no-repeat var(--_steppers) 100% / calc(100% - 2 * var(--_steppers)) var(--_w),
+        linear-gradient(var(--_o), var(--_o)) no-repeat var(--_steppers) 0 / var(--_w) 100%,
+        linear-gradient(var(--_o), var(--_o)) no-repeat right var(--_steppers) top 0 / var(--_w) 100%;
+}
+.stand-in.tm-number-field[data-spinner] input:hover { --_o: var(--_text); }
+.stand-in.tm-number-field[data-spinner] input:focus { --_o: var(--_accent); --_w: 2px; }
+.stand-in.tm-number-field[data-spinner] input::-webkit-inner-spin-button { display: none; }
+/* The buttons: Remove and Add icons are bars, 14px by 2px, so gradients draw
+   them, in the theme's colors. */
+.stand-in.tm-number-field[data-spinner] label::before,
+.stand-in.tm-number-field[data-spinner] label::after {
+    content: "";
+    position: absolute;
+    /* Below the label: 0.875rem × 1.5 line height, plus its 4px margin. */
+    top: calc(0.875rem * 1.5 + 4px);
+    box-sizing: border-box;
+    width: var(--_steppers);
+    height: calc(1.4375em + 33px);
+    border: 1px solid var(--_divider);
+    pointer-events: none;
+    background: var(--_bar) no-repeat center / 14px 2px,
+                var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04));
+}
+.stand-in.tm-number-field[data-spinner] label::before {
+    left: 0;
+    border-right: 0;
+    border-radius: var(--_radius) 0 0 var(--_radius);
+}
+.stand-in.tm-number-field[data-spinner] label::after {
+    right: 0;
+    border-left: 0;
+    border-radius: 0 var(--_radius) var(--_radius) 0;
+    background: var(--_bar) no-repeat center / 14px 2px,
+                var(--_bar) no-repeat center / 2px 14px,
+                var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04));
+}

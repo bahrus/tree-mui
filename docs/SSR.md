@@ -6,6 +6,8 @@ The worked example is [demo/text-field-ssr.html](../demo/text-field-ssr.html) (`
 
 A second example is [demo/checkbox-ssr.html](../demo/checkbox-ssr.html) (`tm-checkbox`), tested by [tests/checkbox-ssr.spec.mjs](../tests/checkbox-ssr.spec.mjs). It follows the same steps, with two differences: soak-up brings `checked` over instead of `value`, and the `checked` attribute is repeated on the real element as the default that a form reset goes back to.
 
+A third is [demo/number-field-ssr.html](../demo/number-field-ssr.html) (`tm-number-field`), tested by [tests/number-field-ssr.spec.mjs](../tests/number-field-ssr.spec.mjs). Its stand-ins are native `type=number` inputs, so the arrow keys step them before any script loads. [number-field/stand-in.css](../number-field/stand-in.css) draws the steppers, and lays Chrome's own spin button, invisible, over the drawn arrows, so they click too. The test checks the width in every frame of the handoff, not just before and after: see [Known limitations](#known-limitations) for why.
+
 Components with no state, such as `tm-card`, need none of the stand-in machinery: see [Components with no state](#components-with-no-state) below.
 
 ## What the user gets
@@ -235,4 +237,5 @@ How to write one:
 - **The first element of each kind can still move once.**  imp-h gives it its shadow root before el-maker's config has loaded, and until then the shadow DOM's script-driven parts are missing.  For tm-card: its sections with nothing in them aren't hidden yet, so the first card is 32px taller until it is defined (one request, the card's `el-maker.json`).  This happens on every page that uses imp-h, with or without these files.
 - **Avatar images appear when tm-avatar is defined.**  The image is in its shadow DOM, and CSS can't show an attribute as an image.  Until then the avatar is an empty circle of the same size.
 - **Before it is defined, a chip only looks like a chip.**  It isn't a button or a link yet, and its delete icon isn't a button.  The same goes for the card's buttons.
+- **Anything sized from an attribute the element forwards to its inner control** can show at another size for a frame after it is defined.  Forwarding happens just after the element upgrades, and a frame can be painted in between.  Chrome sizes a number input by its `max`, so tm-number-field showed wide for one frame, then narrow.  Its fix: the input's default width no longer depends on min and max (`contain: inline-size` with `contain-intrinsic-inline-size`).  A before-and-after comparison misses this; compare every frame.
 - **A web font arriving late** moves the whole page, stand-ins included. It has nothing to do with the handoff. Preloading the font, or a fallback font with matching metrics, would mostly remove it.

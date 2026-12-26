@@ -83,6 +83,11 @@ const scans = {
         await expect(page.locator('#error .increment')).toBeDisabled();
         await expect(page.locator('#weight .adornment.end')).toBeVisible();
     } },
+    'number-field-ssr': { settle: async page => {
+        await expect(page.locator('.stand-in')).toHaveCount(0);
+        await expect(page.locator('#rooms .increment')).toBeVisible();
+        await expect(page.locator('#guests input')).toBeVisible();
+    } },
     'avatar': { settle: async page => {
         await expect(page.locator('#image-1 .img')).toBeVisible();
         await expect(page.locator('#fallback-letter .letter')).toBeVisible();

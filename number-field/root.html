@@ -383,6 +383,13 @@
                 }
                 /* The browser's own spin buttons: the steppers below replace them. */
                 input.control { appearance: textfield; -moz-appearance: textfield; }
+                /* Chrome sizes a number input by its min and max, which reach the input
+                   just after the element is defined: a field with a max would show wide
+                   for a frame, then narrow (a layout shift after server rendering).  So
+                   its default width is a text field's, whatever min and max are, as in
+                   MUI, whose number field input is type=text.  A width the page sets
+                   still stretches it. */
+                input.control { contain: inline-size; contain-intrinsic-inline-size: 11em; }
                 input.control::-webkit-inner-spin-button,
                 input.control::-webkit-outer-spin-button { -webkit-appearance: none; display: none; margin: 0; }
 
@@ -472,12 +479,14 @@
                     .root.adorned-end .input-base { padding-left: 0; padding-right: 0; }
                     .root.adorned-start .adornment.start { margin-left: 14px; }
                     .root.adorned-end .adornment.end { margin-right: 14px; }
-                    .input-base { border-radius: 0; }
-                    .notch {
-                        inset: 0 var(--_stepper-width);
-                        border-radius: 0;
-                    }
                     .notch legend { display: none !important; }
+                }
+                /* The outline frames the input only, between the buttons, with square
+                   corners and no room for a notch.  As specific as text-field's
+                   outlined rules, plus [spinner], so it wins. */
+                :host([spinner]:not([variant=filled]):not([variant=standard])) .notch {
+                    inset: 0 var(--_stepper-width);
+                    border-radius: 0;
                 }
                 :host([spinner][size=small]) { --_stepper-width: 32px; }
                 :host([spinner][size=small]) .stepper svg { width: 20px; height: 20px; }
