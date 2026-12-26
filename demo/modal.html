@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-modal demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-modal is a stylesheet, not a script: the native <dialog> does the rest -->
+    <link rel="stylesheet" href="../modal/modal.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* the demo's buttons: plain buttons in MUI's text-button look */
+        button {
+            font: 500 0.875rem/1.75 Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.02857em; text-transform: uppercase;
+            padding: 6px 8px; min-width: 64px; border: 0; border-radius: 4px; background: transparent; color: #1976d2; cursor: pointer;
+        }
+        button:hover { background: rgba(25, 118, 210, 0.04); }
+        /* MUI's demo content: a Box, 400 wide, paper, a 2px black border, elevation 24, padding 4 */
+        .box {
+            box-sizing: border-box; width: 400px; max-width: 100%; padding: 32px;
+            background-color: #fff; border: 2px solid #000;
+            box-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2), 0px 24px 38px 3px rgba(0,0,0,0.14), 0px 9px 46px 8px rgba(0,0,0,0.12);
+        }
+        /* the child modal's Box: 200 wide, pt 2, px 4, pb 3 */
+        .box.child { width: 200px; padding: 16px 32px 24px; }
+        .box h3 { margin: 0; font-weight: 500; font-size: 1.25rem; line-height: 1.6; letter-spacing: 0.0075em; }
+        .box p { margin: 16px 0 0; font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em; }
+        .themed { --mui-palette-Backdrop-bg: rgba(25, 118, 210, 0.4); }
+        /* so the page scrolls, to show the scroll lock */
+        .tall { height: 150vh; border-left: 4px dashed rgba(0, 0, 0, 0.12); padding-left: 16px; }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-modal</h1>
+    <p class=note>A stylesheet: <code>&lt;tm-modal&gt;</code> is never defined.  It wraps a native <code>&lt;dialog&gt;</code>, which brings the top layer, the focus trap, Escape and a click outside.  The stylesheet brings MUI's backdrop, its fade, and the scroll lock.  Buttons open and close it with invoker commands: no script.</p>
+
+    <h2 id=basic-heading>Basic modal</h2>
+    <button id=basic-button commandfor=basic command=show-modal>Open modal</button>
+    <tm-modal>
+        <dialog id=basic closedby=any aria-labelledby=basic-title aria-describedby=basic-text>
+            <div class=box>
+                <h3 id=basic-title>Text in a modal</h3>
+                <p id=basic-text>Duis mollis, est non commodo luctus, nisi erat porttitor ligula.</p>
+            </div>
+        </dialog>
+    </tm-modal>
+
+    <h2 id=nested-heading>Nested modal</h2>
+    <p class=note>A modal opened from a modal stacks on top, with its own backdrop.  Escape closes the top one first.</p>
+    <button id=parent-button commandfor=parent command=show-modal>Open modal</button>
+    <tm-modal>
+        <dialog id=parent closedby=any aria-labelledby=parent-title aria-describedby=parent-text>
+            <div class=box>
+                <h3 id=parent-title>Text in a modal</h3>
+                <p id=parent-text>Duis mollis, est non commodo luctus, nisi erat porttitor ligula.</p>
+                <p><button id=child-button commandfor=child command=show-modal>Open Child Modal</button></p>
+            </div>
+        </dialog>
+    </tm-modal>
+    <tm-modal>
+        <dialog id=child closedby=any aria-labelledby=child-title aria-describedby=child-text>
+            <div class="box child">
+                <h3 id=child-title>Text in a child modal</h3>
+                <p id=child-text>Lorem ipsum, dolor sit amet consectetur adipisicing elit.</p>
+                <p><button id=child-close commandfor=child command=close>Close Child Modal</button></p>
+            </div>
+        </dialog>
+    </tm-modal>
+
+    <h2 id=fade-heading>Transitions</h2>
+    <p class=note><code>fade</code>: the content fades in and out with the backdrop, as MUI's demo with a Fade child.</p>
+    <button id=fade-button commandfor=faded command=show-modal>Open modal</button>
+    <tm-modal fade>
+        <dialog id=faded closedby=any aria-labelledby=fade-title aria-describedby=fade-text>
+            <div class=box>
+                <h3 id=fade-title>Text in a modal</h3>
+                <p id=fade-text>Duis mollis, est non commodo luctus, nisi erat porttitor ligula.</p>
+            </div>
+        </dialog>
+    </tm-modal>
+
+    <h2 id=hide-backdrop-heading>Hide backdrop</h2>
+    <p class=note><code>hide-backdrop</code>: no dimming.  The page behind is still inert, and a click outside still closes it, as <code>closedby=any</code> says.</p>
+    <button id=hidden-button commandfor=no-backdrop command=show-modal>Open modal</button>
+    <tm-modal hide-backdrop>
+        <dialog id=no-backdrop closedby=any aria-labelledby=hidden-title>
+            <div class=box>
+                <h3 id=hidden-title>No backdrop</h3>
+                <p>Escape, or a click outside, closes it.</p>
+            </div>
+        </dialog>
+    </tm-modal>
+
+    <h2 id=closing-heading>Closing</h2>
+    <p class=note><code>closedby=closerequest</code>: Escape closes it, a click outside doesn't (MUI: ignoring the <code>backdropClick</code> reason in <code>onClose</code>).  Its own button sends <code>request-close</code>, so the page hears <code>cancel</code> and could keep it open.</p>
+    <button id=escape-button commandfor=escape-only command=show-modal>Open modal</button>
+    <tm-modal>
+        <dialog id=escape-only closedby=closerequest aria-labelledby=escape-title>
+            <div class=box>
+                <h3 id=escape-title>Escape only</h3>
+                <p>A click outside does nothing.</p>
+                <p><button id=escape-close commandfor=escape-only command=request-close>Close</button></p>
+            </div>
+        </dialog>
+    </tm-modal>
+    <output id=events></output>
+    <script>
+        // Only the demo's event log needs a script: the modal itself is CSS.
+        const log = document.getElementById('events');
+        const dialog = document.getElementById('escape-only');
+        for (const type of ['cancel', 'close']) dialog.addEventListener(type, () => { log.textContent = `${log.textContent} ${type}`.trim(); });
+    </script>
+
+    <h2 id=themed-heading>Themed</h2>
+    <p class=note>MUI's theme variable for the backdrop, <code>--mui-palette-Backdrop-bg</code>, reaches in.</p>
+    <button id=themed-button commandfor=themed command=show-modal>Open modal</button>
+    <tm-modal class=themed>
+        <dialog id=themed closedby=any aria-labelledby=themed-title>
+            <div class=box>
+                <h3 id=themed-title>A themed backdrop</h3>
+            </div>
+        </dialog>
+    </tm-modal>
+
+    <h2 id=scroll-heading>Scroll lock</h2>
+    <p class=note>While a modal is open, the page behind doesn't scroll.  <code>disable-scroll-lock</code> lets it.</p>
+    <button id=scroll-button commandfor=scrolls command=show-modal>Open modal, page scrolls</button>
+    <tm-modal disable-scroll-lock>
+        <dialog id=scrolls closedby=any aria-labelledby=scrolls-title>
+            <div class=box>
+                <h3 id=scrolls-title>The page still scrolls</h3>
+            </div>
+        </dialog>
+    </tm-modal>
+    <div class=tall><p class=note>(Room to scroll.)</p></div>
+    </main>
+</body>
+</html>

@@ -58,6 +58,10 @@ const scans = {
     'menu': { settle: async page => {
         await expect(page.locator('#support')).not.toBeEmpty();
     } },
+    // Modals closed.  With them open: tests/modal.spec.mjs.
+    'modal': { settle: async page => {
+        await expect(page.locator('#basic-button')).toBeVisible();
+    } },
     'app-bar': { settle: async page => {
         await expect(page.locator('#menu button')).toBeVisible();
         await expect(page.locator('#login button')).toBeVisible();

@@ -1,0 +1,127 @@
+/*
+ * MUI's Modal, as a stylesheet over a native <dialog>.  <tm-modal> is never
+ * defined: no script, no shadow root.  It wraps the page's own <dialog>,
+ * which brings the behavior: the top layer, the inert page behind, the focus
+ * trap and focus return, Escape and a click outside (closedby=any), and the
+ * cancel and close events (MUI's onClose).  The stylesheet brings MUI's
+ * Backdrop, its fade, and the scroll lock.
+ *
+ *   <button commandfor=basic command=show-modal>Open modal</button>
+ *   <tm-modal>
+ *       <dialog id=basic closedby=any aria-labelledby=title aria-describedby=text>
+ *           <div class=box>
+ *               <h2 id=title>Text in a modal</h2>
+ *               <p id=text>Duis mollis, est non commodo luctus.</p>
+ *           </div>
+ *       </dialog>
+ *   </tm-modal>
+ *
+ * The dialog brings no look of its own, as MUI's Modal brings none: the
+ * content is the page's.  It's centered in the viewport, where nearly all of
+ * MUI's demos put their content (with top: 50%, left: 50% and a transform).
+ *
+ * Attributes on <tm-modal>:
+ *   hide-backdrop: no dimming (MUI: hideBackdrop)
+ *   fade: the content fades in and out with the backdrop (MUI's Transitions
+ *       demo: a Fade child).  Without it, as MUI's Modal with a plain child,
+ *       the content shows and goes at once; the backdrop fades in.
+ *   disable-scroll-lock: the page behind still scrolls (MUI: disableScrollLock)
+ *
+ * On the <dialog>, the page's own choices:
+ *   closedby=any: Escape and a click outside close it, as MUI's default.
+ *       closedby=closerequest: Escape only.  closedby=none: neither.
+ *   aria-labelledby, aria-describedby: as on MUI's Modal.
+ *
+ * Opening and closing: <button commandfor=… command=show-modal>,
+ * command=close or command=request-close, or showModal() and close().
+ *
+ * Colors follow MUI's CSS-variables theme names, with MUI's default
+ * light-theme values as fallbacks.
+ */
+tm-modal {
+    display: contents;
+    --_tm-modal-enter: var(--tm-modal-enter-duration, 225ms);
+    --_tm-modal-exit: var(--tm-modal-exit-duration, 195ms);
+    --_tm-modal-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- the dialog: no look of its own ---------- */
+
+tm-modal > dialog {
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+}
+
+/* ---------- MUI's Backdrop, fading in ---------- */
+
+tm-modal > dialog::backdrop {
+    background-color: var(--mui-palette-Backdrop-bg, rgba(0, 0, 0, 0.5));
+    -webkit-tap-highlight-color: transparent;
+}
+@starting-style {
+    tm-modal > dialog[open]::backdrop { background-color: transparent; }
+}
+tm-modal > dialog[open]::backdrop {
+    transition: background-color var(--_tm-modal-enter) var(--_tm-modal-ease);
+}
+tm-modal[hide-backdrop] > dialog::backdrop { background-color: transparent; }
+
+/* ---------- fade: the content too, and both on the way out ---------- */
+
+tm-modal[fade] > dialog {
+    opacity: 0;
+    transition:
+        opacity var(--_tm-modal-exit) var(--_tm-modal-ease),
+        overlay var(--_tm-modal-exit) allow-discrete,
+        display var(--_tm-modal-exit) allow-discrete;
+}
+tm-modal[fade] > dialog[open] {
+    opacity: 1;
+    transition:
+        opacity var(--_tm-modal-enter) var(--_tm-modal-ease),
+        overlay var(--_tm-modal-enter) allow-discrete,
+        display var(--_tm-modal-enter) allow-discrete;
+}
+@starting-style {
+    tm-modal[fade] > dialog[open] { opacity: 0; }
+}
+tm-modal[fade]:not([hide-backdrop]) > dialog::backdrop {
+    background-color: transparent;
+    transition:
+        background-color var(--_tm-modal-exit) var(--_tm-modal-ease),
+        overlay var(--_tm-modal-exit) allow-discrete,
+        display var(--_tm-modal-exit) allow-discrete;
+}
+tm-modal[fade]:not([hide-backdrop]) > dialog[open]::backdrop {
+    background-color: var(--mui-palette-Backdrop-bg, rgba(0, 0, 0, 0.5));
+    transition:
+        background-color var(--_tm-modal-enter) var(--_tm-modal-ease),
+        overlay var(--_tm-modal-enter) allow-discrete,
+        display var(--_tm-modal-enter) allow-discrete;
+}
+/* (as specific as the rule above, or the backdrop would start where it ends) */
+@starting-style {
+    tm-modal[fade]:not([hide-backdrop]) > dialog[open]::backdrop { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    tm-modal > dialog, tm-modal > dialog[open],
+    tm-modal > dialog::backdrop, tm-modal > dialog[open]::backdrop { transition: none !important; }
+}
+
+/* ---------- the scroll lock ---------- */
+
+/*
+ * MUI's: the page behind doesn't scroll while a modal is open.  (MUI also
+ * pads the body by the scrollbar's width, so the page doesn't shift; a page
+ * that wants that can set scrollbar-gutter: stable on its root.)
+ */
+:root:has(tm-modal:not([disable-scroll-lock]) > dialog:modal) {
+    overflow: hidden;
+}
