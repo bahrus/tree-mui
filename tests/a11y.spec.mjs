@@ -95,6 +95,11 @@ const scans = {
         await expect(page.locator('#one-disabled').getByRole('button', { name: 'Two' })).toBeDisabled();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'list': { settle: async page => {
+        await expect(page.locator('#themed-selected button')).toBeVisible();
+        await expect(page.locator('#gutterless-3')).toHaveAttribute('role', 'listitem');
+        await expect(page.locator('#gutterless-3 tm-icon-button button')).toBeVisible();
+    } },
     'link': { settle: async page => {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#plain a')).toHaveCSS('color', 'rgb(25, 118, 210)');

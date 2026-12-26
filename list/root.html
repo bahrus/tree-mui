@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-list</title>
+</head>
+<body>
+    <tm-list>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's List.  The host is the list (role=list, unless the page
+                 * gives it another role, such as navigation).
+                 *
+                 * MUI hands dense to the items through React context.  Here
+                 * the list sets custom properties, which the items inherit:
+                 *  - --_tm-list-py: the items' and buttons' vertical padding;
+                 *  - --_tm-list-text-*: ListItemText's primary type (body1,
+                 *    or body2 when dense).
+                 * It resets the ones a list item sets for its own children, so
+                 * a nested list starts afresh, as MUI's context does.
+                 */
+                :host {
+                    display: block;
+                    position: relative;
+                    --_tm-list-py: 8px;
+                    --_tm-list-text-size: 1rem;
+                    --_tm-list-text-lh: 1.5;
+                    --_tm-list-text-ls: 0.00938em;
+                    --_tm-list-button-pr: initial;
+                }
+                :host([hidden]) { display: none; }
+                :host([dense]) {
+                    --_tm-list-py: 4px;
+                    /* ListItemText primary: body2 */
+                    --_tm-list-text-size: 0.875rem;
+                    --_tm-list-text-lh: 1.43;
+                    --_tm-list-text-ls: 0.01071em;
+                }
+                .root {
+                    list-style: none;
+                    margin: 0;
+                    padding: 8px 0;
+                    position: relative;
+                }
+                :host([disable-padding]) .root { padding: 0; }
+                /* with a subheader: none above it */
+                .root:has(slot[name=subheader]:not(.empty)) {
+                    padding-top: 0;
+                    isolation: isolate;
+                }
+            </style>
+            <div class=root part=root><slot name=subheader></slot><slot></slot></div>
+        </template>
+    </tm-list>
+</body>
+</html>

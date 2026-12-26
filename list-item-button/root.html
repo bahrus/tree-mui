@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-list-item-button</title>
+</head>
+<body>
+    <tm-list-item-button>
+        <template shadowrootmode="open" shadowrootdelegatesfocus>
+            <style adopt>
+                /*
+                 * MUI's ListItemButton.  ButtonBase underneath, as tm-button,
+                 * tm-icon-button and tm-fab, with the same el-maker
+                 * configuration (button-base/config.mjs): href, disabled, ARIA
+                 * forwarding, the ripples.  The ripple starts where the
+                 * pointer went down.
+                 *
+                 * Its vertical padding comes from the list (--_tm-list-py),
+                 * and its right padding grows to 48px for a list item's
+                 * secondary action (--_tm-list-button-pr), as MUI's does.
+                 *
+                 * Colors follow MUI's CSS-variables theme names, with MUI's
+                 * default light-theme values as fallbacks.
+                 */
+                :host {
+                    --_gutter: 16px;
+                    --_primary: var(--mui-palette-primary-main, #1976d2);
+                    --_ease: cubic-bezier(0.4, 0, 0.2, 1);
+                    display: flex;
+                    flex-grow: 1;
+                    min-width: 0;
+                }
+                :host([hidden]) { display: none; }
+                :host([dense]) {
+                    --_tm-list-py: 4px;
+                    /* ListItemText primary: body2 */
+                    --_tm-list-text-size: 0.875rem;
+                    --_tm-list-text-lh: 1.43;
+                    --_tm-list-text-ls: 0.01071em;
+                }
+                :host([disable-gutters]) { --_gutter: 0px; }
+                /* ---------- ButtonBase ---------- */
+                .root {
+                    position: relative;
+                    box-sizing: border-box;
+                    -webkit-tap-highlight-color: transparent;
+                    background-color: transparent;
+                    outline: 0;
+                    border: 0;
+                    margin: 0;
+                    border-radius: 0;
+                    cursor: pointer;
+                    user-select: none;
+                    vertical-align: middle;
+                    text-decoration: none;
+                    color: inherit;
+                    font: inherit;
+                    letter-spacing: inherit;
+                    /* ---------- ListItemButton ---------- */
+                    display: flex;
+                    flex-grow: 1;
+                    justify-content: flex-start;
+                    align-items: center;
+                    min-width: 0;
+                    text-align: left;
+                    padding: var(--_tm-list-py, 8px) var(--_tm-list-button-pr, var(--_gutter)) var(--_tm-list-py, 8px) var(--_gutter);
+                    transition: background-color 150ms var(--_ease) 0ms;
+                }
+                /* Only one of them is shown: the link when there's an href. */
+                :host([href]) button.root,
+                :host(:not([href])) a.root { display: none; }
+                /* The ripple is placed from the pointer's offset in the button itself. */
+                .root * { pointer-events: none; }
+                ::slotted(*) { pointer-events: none; }
+                .content { display: contents; }
+                .root:hover { background-color: var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04)); }
+                .root:focus-visible { background-color: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12)); }
+                /* selected: primary at selectedOpacity, plus focus or hover */
+                :host([selected]) .root { background-color: rgb(from var(--_primary) r g b / 0.08); }
+                :host([selected]) .root:focus-visible { background-color: rgb(from var(--_primary) r g b / 0.2); }
+                :host([selected]) .root:hover { background-color: rgb(from var(--_primary) r g b / 0.12); }
+                /* MUI: no hover color on touch devices */
+                @media (hover: none) {
+                    .root:hover { background-color: transparent; }
+                    :host([selected]) .root:hover { background-color: rgb(from var(--_primary) r g b / 0.08); }
+                }
+                :host([divider]) .root {
+                    border-bottom: 1px solid var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+                    background-clip: padding-box;
+                }
+                :host([align-items=flex-start]) .root { align-items: flex-start; }
+                /* ---------- disabled (and loading, from ButtonBase) ---------- */
+                :host(:disabled) .root,
+                :host([loading]) .root {
+                    opacity: var(--mui-palette-action-disabledOpacity, 0.38);
+                    cursor: default;
+                    pointer-events: none;
+                }
+                /* ListItemIcon and ListItemAvatar: plain elements, styled here, by the item they sit in */
+                ::slotted(tm-list-item-icon) {
+                    min-width: 36px;
+                    color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+                    flex-shrink: 0;
+                    display: inline-flex;
+                }
+                ::slotted(tm-list-item-avatar) {
+                    display: block;
+                    min-width: 56px;
+                    flex-shrink: 0;
+                }
+                :host([align-items=flex-start]) ::slotted(:is(tm-list-item-icon, tm-list-item-avatar)) { margin-top: 8px; }
+                /* ---------- TouchRipple ---------- */
+                .ripple-root {
+                    position: absolute;
+                    inset: 0;
+                    z-index: 0;
+                    overflow: hidden;
+                    border-radius: inherit;
+                    pointer-events: none;
+                    /* so the ripple can size itself from the button's box */
+                    container-type: size;
+                }
+                :host([disable-ripple]) .ripple-root { display: none; }
+                .ripple {
+                    position: absolute;
+                    aspect-ratio: 1;
+                    translate: -50% -50%;
+                    border-radius: 50%;
+                }
+                /*
+                 * From where the pointer went down (--_x / --_y, set by a merge), or the
+                 * middle for the keyboard (Space).  Big enough to reach the far corner.
+                 */
+                .ripple {
+                    --_rx: calc(var(--_x) * 1px);
+                    --_ry: calc(var(--_y) * 1px);
+                    --_px: var(--_rx, 50cqw);
+                    --_py: var(--_ry, 50cqh);
+                    left: var(--_px);
+                    top: var(--_py);
+                    width: hypot(
+                        calc(2 * max(var(--_px), 100cqw - var(--_px)) + 2px),
+                        calc(2 * max(var(--_py), 100cqh - var(--_py)) + 2px));
+                    background-color: currentColor;
+                    opacity: 0;
+                    transition: opacity 550ms var(--_ease);
+                }
+                .root:active .ripple {
+                    opacity: 0.3;
+                    transition: none;
+                    animation: tm-ripple-enter 550ms var(--_ease);
+                }
+                @keyframes tm-ripple-enter {
+                    from { scale: 0; opacity: 0.1; }
+                    to { scale: 1; opacity: 0.3; }
+                }
+                /* No focus ripple: MUI's ListItemButton shows focus with a background (action.focus) instead. */
+                @media (forced-colors: active) {
+                    .root:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+                    :host([selected]) .root { outline: 1px solid Highlight; outline-offset: -1px; }
+                }
+            </style>
+            <button class=root part=root type=button>
+                <span class=content>
+                    <slot></slot>
+                    <span class=ripple-root part=ripple><span class=ripple></span></span>
+                </span>
+            </button>
+            <a class=root part=root></a>
+        </template>
+    </tm-list-item-button>
+</body>
+</html>

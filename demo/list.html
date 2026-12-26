@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-list demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* MUI's demos: <Box sx={{ width: '100%', maxWidth: 360, bgcolor: 'background.paper' }}> */
+        .box { width: 100%; max-width: 360px; background-color: #fff; }
+        /* MUI's Divider: an <hr>; inside a list, a decorative <div> (ARIA allows no separator there) */
+        .divider { margin: 0; flex-shrink: 0; border: 0 solid rgba(0, 0, 0, 0.12); border-bottom-width: thin; list-style: none; }
+        .divider.inset { margin-left: 72px; }
+        /* SvgIcon in a ListItemIcon */
+        tm-list-item-icon svg, .expand svg { width: 1em; height: 1em; font-size: 1.5rem; fill: currentColor; }
+        tm-avatar svg { width: 1em; height: 1em; font-size: 1.25rem; fill: currentColor; }
+        /* MUI's nested list: sx={{ pl: 4 }} on the inner button */
+        tm-list-item-button.indented::part(root) { padding-left: 32px; }
+        /* the open/closed chevron */
+        .expand { display: inline-flex; }
+        [aria-expanded=true] .expand .more, [aria-expanded=false] .expand .less { display: none; }
+        /* MUI's align demo: Typography component="span" variant="body2" sx={{ color: 'text.primary', display: 'inline' }} */
+        .strong { color: rgba(0, 0, 0, 0.87); }
+        /* MUI's pinned demo: a scrolling list, 300px high */
+        .pinned { position: relative; overflow: auto; max-height: 300px; }
+        .controls { display: flex; gap: 24px; margin-bottom: 8px; font-size: 0.875rem; }
+        .themed { --mui-palette-primary-main: #00695c; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-list</h1>
+
+    <h2 id=basic>Basic list</h2>
+    <div class=box>
+        <nav aria-label="main mailbox folders">
+            <tm-list imp-h="tree-mui/list/root.html" id=basic-list>
+                <script type=precede data-extends=el-maker src="tree-mui/list/el-maker.json"></script>
+                <tm-list-item imp-h="tree-mui/list-item/root.html" disable-padding>
+                    <script type=precede data-extends=el-maker src="tree-mui/list-item/el-maker.json"></script>
+                    <tm-list-item-button imp-h="tree-mui/list-item-button/root.html" id=inbox>
+                        <script type=precede data-extends=el-maker src="tree-mui/list-item-button/el-maker.json"></script>
+                        <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                        <tm-list-item-text imp-h="tree-mui/list-item-text/root.html">
+                            <script type=precede data-extends=el-maker src="tree-mui/list-item-text/el-maker.json"></script>
+                            Inbox
+                        </tm-list-item-text>
+                    </tm-list-item-button>
+                </tm-list-item>
+                <tm-list-item disable-padding>
+                    <tm-list-item-button>
+                        <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                        <tm-list-item-text>
+                            Drafts
+                        </tm-list-item-text>
+                    </tm-list-item-button>
+                </tm-list-item>
+            </tm-list>
+        </nav>
+        <hr class=divider>
+        <nav aria-label="secondary mailbox folders">
+            <tm-list id=secondary-list>
+                <tm-list-item disable-padding>
+                    <tm-list-item-button id=trash>
+                        <tm-list-item-text>
+                            Trash
+                        </tm-list-item-text>
+                    </tm-list-item-button>
+                </tm-list-item>
+                <tm-list-item disable-padding>
+                    <tm-list-item-button href="#basic" id=spam>
+                        <tm-list-item-text>
+                            Spam
+                        </tm-list-item-text>
+                    </tm-list-item-button>
+                </tm-list-item>
+            </tm-list>
+        </nav>
+    </div>
+
+    <h2 id=nested>Nested list</h2>
+    <div class=box>
+        <tm-list id=nested-list role=navigation aria-labelledby=nested-list-subheader>
+            <tm-list-subheader imp-h="tree-mui/list-subheader/root.html" slot=subheader id=nested-list-subheader>
+                <script type=precede data-extends=el-maker src="tree-mui/list-subheader/el-maker.json"></script>
+                Nested List Items
+            </tm-list-subheader>
+            <tm-list-item-button>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Sent mail
+                </tm-list-item-text>
+            </tm-list-item-button>
+            <tm-list-item-button>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Drafts
+                </tm-list-item-text>
+            </tm-list-item-button>
+            <tm-list-item-button id=toggle-inbox aria-expanded=true aria-controls=inbox-children>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Inbox
+                </tm-list-item-text>
+                <span class=expand><svg viewBox="0 0 24 24" aria-hidden=true class=less><path d="m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></svg><svg viewBox="0 0 24 24" aria-hidden=true class=more><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></span>
+            </tm-list-item-button>
+            <tm-list id=inbox-children disable-padding role=group aria-label=Inbox>
+                <tm-list-item-button class=indented>
+                    <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></tm-list-item-icon>
+                    <tm-list-item-text>
+                        Starred
+                    </tm-list-item-text>
+                </tm-list-item-button>
+            </tm-list>
+        </tm-list>
+    </div>
+
+    <h2 id=folder>Folder list</h2>
+    <div class=box>
+        <tm-list id=folder-list>
+            <tm-list-item>
+                <tm-list-item-avatar><tm-avatar imp-h="tree-mui/avatar/root.html"><script type=precede data-extends=el-maker src="tree-mui/avatar/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2M8.5 13.5l2.5 3.01L14.5 12l4.5 6H5z"/></svg></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Photos
+                    <span slot=secondary>Jan 9, 2014</span>
+                </tm-list-item-text>
+            </tm-list-item>
+            <tm-list-item>
+                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2m-6 0h-4V4h4z"/></svg></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Work
+                    <span slot=secondary>Jan 7, 2014</span>
+                </tm-list-item-text>
+            </tm-list-item>
+            <tm-list-item>
+                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="m13.127 14.56 1.43-1.43 6.44 6.443L19.57 21zm4.293-5.73 2.86-2.86c-3.95-3.95-10.35-3.96-14.3-.02 3.93-1.3 8.31-.25 11.44 2.88M5.95 5.98c-3.94 3.95-3.93 10.35.02 14.3l2.86-2.86C5.7 14.29 4.65 9.91 5.95 5.98m.02-.02-.01.01c-.38 3.01 1.17 6.88 4.3 10.02l5.73-5.73c-3.13-3.13-7.01-4.68-10.02-4.3"/></svg></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Vacation
+                    <span slot=secondary>July 20, 2014</span>
+                </tm-list-item-text>
+            </tm-list-item>
+        </tm-list>
+    </div>
+
+    <h2 id=interactive>Interactive</h2>
+    <p class=note>MUI's "Interactive" demo: dense, with secondary text and secondary actions.  The switches change the list's attributes.</p>
+    <div class=controls>
+        <label><input type=checkbox id=dense-switch> Enable dense</label>
+        <label><input type=checkbox id=secondary-switch> Enable secondary text</label>
+    </div>
+    <div class=box>
+        <tm-list id=interactive-list>
+            <tm-list-item id=interactive-0>
+                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Single-line item
+                </tm-list-item-text>
+                <tm-icon-button imp-h="tree-mui/icon-button/root.html" slot=secondary-action edge=end aria-label="delete item 1"><script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></tm-icon-button>
+            </tm-list-item>
+            <tm-list-item id=interactive-1>
+                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Single-line item
+                </tm-list-item-text>
+                <tm-icon-button slot=secondary-action edge=end aria-label="delete item 2"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></tm-icon-button>
+            </tm-list-item>
+            <tm-list-item id=interactive-2>
+                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Single-line item
+                </tm-list-item-text>
+                <tm-icon-button slot=secondary-action edge=end aria-label="delete item 3"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></tm-icon-button>
+            </tm-list-item>
+        </tm-list>
+    </div>
+
+    <h2 id=selected>Selected list item</h2>
+    <div class=box>
+        <tm-list id=selected-list role=navigation aria-label="Selected list item">
+            <tm-list-item-button selected aria-current=page id=sel-inbox>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Inbox
+                </tm-list-item-text>
+            </tm-list-item-button>
+            <tm-list-item-button id=sel-drafts>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Drafts
+                </tm-list-item-text>
+            </tm-list-item-button>
+        </tm-list>
+        <hr class=divider>
+        <tm-list id=selected-list-2 role=navigation aria-label="More folders">
+            <tm-list-item-button id=sel-trash>
+                <tm-list-item-text>
+                    Trash
+                </tm-list-item-text>
+            </tm-list-item-button>
+            <tm-list-item-button id=sel-spam>
+                <tm-list-item-text>
+                    Spam
+                </tm-list-item-text>
+            </tm-list-item-button>
+        </tm-list>
+    </div>
+
+    <h2 id=align>Align list items</h2>
+    <div class=box>
+        <tm-list id=align-list>
+            <tm-list-item align-items=flex-start id=align-1>
+                <tm-list-item-avatar><tm-avatar src="media/person-1.svg" alt="Remy Sharp"></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Brunch this weekend?
+                    <span slot=secondary><span class=strong>Ali Connors</span> — I'll be in your neighborhood doing errands this…</span>
+                </tm-list-item-text>
+            </tm-list-item>
+            <div aria-hidden=true class="divider inset"></div>
+            <tm-list-item align-items=flex-start>
+                <tm-list-item-avatar><tm-avatar src="media/person-2.svg" alt="Travis Howard"></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Summer BBQ
+                    <span slot=secondary><span class=strong>to Scott, Alex, Jennifer</span> — Wish I could come, but I'm out of town this…</span>
+                </tm-list-item-text>
+            </tm-list-item>
+            <div aria-hidden=true class="divider inset"></div>
+            <tm-list-item align-items=flex-start>
+                <tm-list-item-avatar><tm-avatar src="media/person-3.svg" alt="Cindy Baker"></tm-avatar></tm-list-item-avatar>
+                <tm-list-item-text>
+                    Oui Oui
+                    <span slot=secondary><span class=strong>Sandra Adams</span> — Do you have Paris recommendations? Have you ever…</span>
+                </tm-list-item-text>
+            </tm-list-item>
+        </tm-list>
+    </div>
+
+    <h2 id=pinned>Pinned subheader list</h2>
+    <div class=box>
+        <tm-list id=pinned-list class=pinned tabindex=0 aria-label="Pinned subheader list">
+            <tm-list-item disable-padding>
+                <tm-list disable-padding aria-label="Section 0">
+                    <tm-list-subheader slot=subheader>
+                        I'm sticky 0
+                    </tm-list-subheader>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 0
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 1
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 2
+                        </tm-list-item-text>
+                    </tm-list-item>
+                </tm-list>
+            </tm-list-item>
+            <tm-list-item disable-padding>
+                <tm-list disable-padding aria-label="Section 1">
+                    <tm-list-subheader slot=subheader>
+                        I'm sticky 1
+                    </tm-list-subheader>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 0
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 1
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 2
+                        </tm-list-item-text>
+                    </tm-list-item>
+                </tm-list>
+            </tm-list-item>
+            <tm-list-item disable-padding>
+                <tm-list disable-padding aria-label="Section 2">
+                    <tm-list-subheader slot=subheader>
+                        I'm sticky 2
+                    </tm-list-subheader>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 0
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 1
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 2
+                        </tm-list-item-text>
+                    </tm-list-item>
+                </tm-list>
+            </tm-list-item>
+            <tm-list-item disable-padding>
+                <tm-list disable-padding aria-label="Section 3">
+                    <tm-list-subheader slot=subheader>
+                        I'm sticky 3
+                    </tm-list-subheader>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 0
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 1
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 2
+                        </tm-list-item-text>
+                    </tm-list-item>
+                </tm-list>
+            </tm-list-item>
+            <tm-list-item disable-padding>
+                <tm-list disable-padding aria-label="Section 4">
+                    <tm-list-subheader slot=subheader>
+                        I'm sticky 4
+                    </tm-list-subheader>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 0
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 1
+                        </tm-list-item-text>
+                    </tm-list-item>
+                    <tm-list-item>
+                        <tm-list-item-text>
+                            Item 2
+                        </tm-list-item-text>
+                    </tm-list-item>
+                </tm-list>
+            </tm-list-item>
+        </tm-list>
+    </div>
+
+    <h2 id=inset>Inset list</h2>
+    <div class=box>
+        <tm-list id=inset-list aria-label=contacts>
+            <tm-list-item disable-padding>
+                <tm-list-item-button>
+                    <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></tm-list-item-icon>
+                    <tm-list-item-text>
+                        Chelsea Otakan
+                    </tm-list-item-text>
+                </tm-list-item-button>
+            </tm-list-item>
+            <tm-list-item disable-padding>
+                <tm-list-item-button>
+                    <tm-list-item-text inset>
+                        Eric Hoffman
+                    </tm-list-item-text>
+                </tm-list-item-button>
+            </tm-list-item>
+        </tm-list>
+    </div>
+
+    <h2 id=gutterless>Gutterless list</h2>
+    <div class=box>
+        <tm-list id=gutterless-list>
+            <tm-list-item disable-gutters id=gutterless-1>
+                <tm-list-item-text>
+                    Line item 1
+                </tm-list-item-text>
+                <tm-icon-button slot=secondary-action aria-label="comment on line item 1"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4zM18 14H6v-2h12zm0-3H6V9h12zm0-3H6V6h12z"/></svg></tm-icon-button>
+            </tm-list-item>
+            <tm-list-item disable-gutters id=gutterless-2>
+                <tm-list-item-text>
+                    Line item 2
+                </tm-list-item-text>
+                <tm-icon-button slot=secondary-action aria-label="comment on line item 2"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4zM18 14H6v-2h12zm0-3H6V9h12zm0-3H6V6h12z"/></svg></tm-icon-button>
+            </tm-list-item>
+            <tm-list-item disable-gutters id=gutterless-3>
+                <tm-list-item-text>
+                    Line item 3
+                </tm-list-item-text>
+                <tm-icon-button slot=secondary-action aria-label="comment on line item 3"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4zM18 14H6v-2h12zm0-3H6V9h12zm0-3H6V6h12z"/></svg></tm-icon-button>
+            </tm-list-item>
+        </tm-list>
+    </div>
+
+    <h2 id=themed>Theming</h2>
+    <div class="box themed">
+        <tm-list id=themed-list role=navigation aria-label="Themed list">
+            <tm-list-item-button selected id=themed-selected>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Inbox
+                </tm-list-item-text>
+            </tm-list-item-button>
+            <tm-list-item-button>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                <tm-list-item-text>
+                    Drafts
+                </tm-list-item-text>
+            </tm-list-item-button>
+        </tm-list>
+    </div>
+    </main>
+    <script type=module>
+        // MUI's nested list: the Inbox button opens and closes its children.
+        const toggle = document.getElementById('toggle-inbox');
+        const children = document.getElementById('inbox-children');
+        toggle.addEventListener('click', () => {
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            children.hidden = !open;
+        });
+        // MUI's interactive demo: the switches set dense, and the secondary text.
+        const interactive = document.getElementById('interactive-list');
+        document.getElementById('dense-switch').addEventListener('change', e => { interactive.dense = e.target.checked; });
+        document.getElementById('secondary-switch').addEventListener('change', e => {
+            for (const t of interactive.querySelectorAll('tm-list-item-text')) {
+                const s = t.querySelector('[slot=secondary]');
+                if (e.target.checked && !s) t.insertAdjacentHTML('beforeend', '<span slot=secondary>Secondary text</span>');
+                if (!e.target.checked && s) s.remove();
+            }
+        });
+        // MUI's selected demo: a click selects the button, and marks it the current page.
+        for (const nav of document.querySelectorAll('#selected-list, #selected-list-2')) {
+            nav.addEventListener('click', e => {
+                const b = e.target.closest('tm-list-item-button');
+                if (!b) return;
+                for (const other of document.querySelectorAll('#selected-list tm-list-item-button, #selected-list-2 tm-list-item-button')) {
+                    other.selected = other === b;
+                    other.toggleAttribute('aria-current', other === b);
+                    if (other === b) other.setAttribute('aria-current', 'page');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "dense",
+                    "divider"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "dense",
+                        "divider",
+                        "disableGutters",
+                        "disablePadding",
+                        "alignItems"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "secondaryActionSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_rootEl_assignFromEvent": {
+                            "?.slotchangeEvent": "?."
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.secondaryActionSlot": "?.clone?.querySelector?.[name=secondary-action]",
+                                "?.role ?=": [
+                                    "!?.role",
+                                    "listitem"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "secondaryActionSlot",
+                                "slotchangeEvent"
+                            ],
+                            "ifAllOf": [
+                                "secondaryActionSlot"
+                            ],
+                            "assign": {
+                                "?.secondaryActionSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.secondaryActionSlot?.assignedElements|?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableGutters",
+                                "disablePadding",
+                                "alignItems"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-gutters",
+                                        "!!?.disableGutters"
+                                    ],
+                                    [
+                                        "disable-padding",
+                                        "!!?.disablePadding"
+                                    ]
+                                ],
+                                "align-items :=": "?.alignItems"
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableGutters": false,
+                        "disablePadding": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "dense": "dense",
+                "_dense": {
+                    "mapsTo": "dense",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "divider": "divider",
+                "_divider": {
+                    "mapsTo": "divider",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disableGutters": "disable-gutters",
+                "_disableGutters": {
+                    "mapsTo": "disableGutters",
+                    "instanceOf": "Boolean"
+                },
+                "disablePadding": "disable-padding",
+                "_disablePadding": {
+                    "mapsTo": "disablePadding",
+                    "instanceOf": "Boolean"
+                },
+                "alignItems": "align-items",
+                "_alignItems": {
+                    "mapsTo": "alignItems"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

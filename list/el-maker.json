@@ -1,0 +1,104 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "dense"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "dense",
+                        "disablePadding"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "subheaderSlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedElements",
+                            "toggle",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_rootEl_assignFromEvent": {
+                            "?.slotchangeEvent": "?."
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.subheaderSlot": "?.clone?.querySelector?.[name=subheader]",
+                                "?.role ?=": [
+                                    "!?.role",
+                                    "list"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "subheaderSlot",
+                                "slotchangeEvent"
+                            ],
+                            "ifAllOf": [
+                                "subheaderSlot"
+                            ],
+                            "assign": {
+                                "?.subheaderSlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.subheaderSlot?.assignedElements|?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disablePadding"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-padding",
+                                        "!!?.disablePadding"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disablePadding": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "dense": "dense",
+                "_dense": {
+                    "mapsTo": "dense",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disablePadding": "disable-padding",
+                "_disablePadding": {
+                    "mapsTo": "disablePadding",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

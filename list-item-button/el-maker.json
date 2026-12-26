@@ -1,0 +1,394 @@
+{
+    "assignFeatures": {
+        "faceUp": {
+            "customData": {
+                "valueless": true,
+                "integrateWithRoundabout": true
+            }
+        },
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "disabled",
+                    "loading",
+                    "selected",
+                    "dense",
+                    "divider"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "selected",
+                        "dense",
+                        "divider",
+                        "disableGutters",
+                        "alignItems",
+                        "disableRipple",
+                        "disableFocusRipple",
+                        "href",
+                        "target",
+                        "rel",
+                        "download",
+                        "type",
+                        "loading",
+                        "formDisabled",
+                        "aria-label",
+                        "aria-pressed",
+                        "aria-expanded",
+                        "aria-haspopup",
+                        "aria-current"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "buttonEl",
+                            "linkEl",
+                            "contentEl"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "toggleAttribute",
+                            "append",
+                            "requestSubmit",
+                            "resetForm",
+                            "setProperty"
+                        ]
+                    },
+                    "compacts": {
+                        "on_pointerdown_of_buttonEl_assignFromEvent": {
+                            "?.rippleX": "?.offsetX",
+                            "?.rippleY": "?.offsetY"
+                        },
+                        "on_pointerdown_of_linkEl_assignFromEvent": {
+                            "?.rippleX": "?.offsetX",
+                            "?.rippleY": "?.offsetY"
+                        },
+                        "on_keydown_of_buttonEl_assign": {
+                            "?.rippleX": null,
+                            "?.rippleY": null
+                        },
+                        "on_keydown_of_linkEl_assign": {
+                            "?.rippleX": null,
+                            "?.rippleY": null
+                        },
+                        "on_click_of_buttonEl_assignFromEvent": {
+                            "?.clickEvent": "?."
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.buttonEl": "?.clone?.querySelector?.button",
+                                "?.linkEl": "?.clone?.querySelector?.a",
+                                "?.contentEl": "?.clone?.querySelector?..content"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "href"
+                            ],
+                            "ifAllOf": [
+                                "contentEl"
+                            ],
+                            "assign": {
+                                "?.linkEl?.append ?=": [
+                                    "?.href",
+                                    "?.contentEl"
+                                ],
+                                "?.buttonEl?.append ?=": [
+                                    "!?.href",
+                                    "?.contentEl"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "href",
+                                "target",
+                                "rel",
+                                "download"
+                            ],
+                            "ifAllOf": [
+                                "linkEl"
+                            ],
+                            "assign": {
+                                "?.linkEl?.href :=": "?.href",
+                                "?.linkEl?.target :=": "?.target",
+                                "?.linkEl?.rel :=": "?.rel",
+                                "?.linkEl?.download :=": "?.download"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "aria-label",
+                                "aria-pressed",
+                                "aria-expanded",
+                                "aria-haspopup",
+                                "aria-current"
+                            ],
+                            "ifAllOf": [
+                                "buttonEl"
+                            ],
+                            "assign": {
+                                "?.buttonEl?.aria-label :=": "?.aria-label",
+                                "?.buttonEl?.aria-pressed :=": "?.aria-pressed",
+                                "?.buttonEl?.aria-expanded :=": "?.aria-expanded",
+                                "?.buttonEl?.aria-haspopup :=": "?.aria-haspopup",
+                                "?.buttonEl?.aria-current :=": "?.aria-current",
+                                "?.linkEl?.aria-label :=": "?.aria-label",
+                                "?.linkEl?.aria-expanded :=": "?.aria-expanded",
+                                "?.linkEl?.aria-haspopup :=": "?.aria-haspopup",
+                                "?.linkEl?.aria-current :=": "?.aria-current"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disabled",
+                                "formDisabled",
+                                "loading"
+                            ],
+                            "assign": {
+                                "?.inactive ?=": [
+                                    "?.disabled",
+                                    "||",
+                                    "?.formDisabled",
+                                    "||",
+                                    "?.loading",
+                                    "||",
+                                    false
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "inactive"
+                            ],
+                            "ifAllOf": [
+                                "buttonEl"
+                            ],
+                            "assign": {
+                                "?.buttonEl?.disabled": "!!?.inactive",
+                                "?.linkEl?.ariaDisabled ?=": [
+                                    "?.inactive",
+                                    "true",
+                                    null
+                                ],
+                                "?.linkEl?.tabIndex ?=": [
+                                    "?.inactive",
+                                    -1,
+                                    0
+                                ]
+                            }
+                        },
+                        {
+                            "delay": 0,
+                            "ifKeyIn": [
+                                "clickEvent"
+                            ],
+                            "ifAllOf": [
+                                "clickEvent"
+                            ],
+                            "assign": {
+                                "?.activation ?=": [
+                                    [
+                                        "?.clickEvent?.defaultPrevented",
+                                        false
+                                    ],
+                                    "?.clickEvent"
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "activation"
+                            ],
+                            "ifAllOf": [
+                                "activation"
+                            ],
+                            "assign": {
+                                "?.faceUp?.requestSubmit| ?=": [
+                                    [
+                                        "?.type",
+                                        "submit"
+                                    ],
+                                    true
+                                ],
+                                "?.faceUp?.resetForm| ?=": [
+                                    [
+                                        "?.type",
+                                        "reset"
+                                    ],
+                                    true
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableRipple",
+                                "disableFocusRipple"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-ripple",
+                                        "!!?.disableRipple"
+                                    ],
+                                    [
+                                        "disable-focus-ripple",
+                                        "!!?.disableFocusRipple"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "rippleX",
+                                "rippleY"
+                            ],
+                            "ifAllOf": [
+                                "contentEl"
+                            ],
+                            "assign": {
+                                "?.contentEl?.style?.setProperty =*": [
+                                    [
+                                        "--_x",
+                                        "?.rippleX"
+                                    ],
+                                    [
+                                        "--_y",
+                                        "?.rippleY"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableGutters",
+                                "alignItems"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-gutters",
+                                        "!!?.disableGutters"
+                                    ]
+                                ],
+                                "align-items :=": "?.alignItems"
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableRipple": false,
+                        "disableFocusRipple": false,
+                        "type": "button",
+                        "disableGutters": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "selected": "selected",
+                "_selected": {
+                    "mapsTo": "selected",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "dense": "dense",
+                "_dense": {
+                    "mapsTo": "dense",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "divider": "divider",
+                "_divider": {
+                    "mapsTo": "divider",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disableGutters": "disable-gutters",
+                "_disableGutters": {
+                    "mapsTo": "disableGutters",
+                    "instanceOf": "Boolean"
+                },
+                "alignItems": "align-items",
+                "_alignItems": {
+                    "mapsTo": "alignItems"
+                },
+                "loading": "loading",
+                "_loading": {
+                    "mapsTo": "loading",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "href": "href",
+                "_href": {
+                    "mapsTo": "href",
+                    "sourceOfTruth": true
+                },
+                "disableRipple": "disable-ripple",
+                "_disableRipple": {
+                    "mapsTo": "disableRipple",
+                    "instanceOf": "Boolean"
+                },
+                "disableFocusRipple": "disable-focus-ripple",
+                "_disableFocusRipple": {
+                    "mapsTo": "disableFocusRipple",
+                    "instanceOf": "Boolean"
+                },
+                "target": "target",
+                "_target": {
+                    "mapsTo": "target"
+                },
+                "rel": "rel",
+                "_rel": {
+                    "mapsTo": "rel"
+                },
+                "download": "download",
+                "_download": {
+                    "mapsTo": "download"
+                },
+                "type": "type",
+                "_type": {
+                    "mapsTo": "type"
+                },
+                "aria-label": "aria-label",
+                "_aria-label": {
+                    "mapsTo": "aria-label",
+                    "sourceOfTruth": true
+                },
+                "aria-pressed": "aria-pressed",
+                "_aria-pressed": {
+                    "mapsTo": "aria-pressed",
+                    "sourceOfTruth": true
+                },
+                "aria-expanded": "aria-expanded",
+                "_aria-expanded": {
+                    "mapsTo": "aria-expanded",
+                    "sourceOfTruth": true
+                },
+                "aria-haspopup": "aria-haspopup",
+                "_aria-haspopup": {
+                    "mapsTo": "aria-haspopup",
+                    "sourceOfTruth": true
+                },
+                "aria-current": "aria-current",
+                "_aria-current": {
+                    "mapsTo": "aria-current",
+                    "sourceOfTruth": true
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

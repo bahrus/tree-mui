@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-list-subheader</title>
+</head>
+<body>
+    <tm-list-subheader>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ListSubheader.  All CSS, keyed off the host's
+                 * attributes: color, inset, disable-gutters, disable-sticky.
+                 */
+                :host {
+                    display: block;
+                    box-sizing: border-box;
+                    line-height: 48px;
+                    list-style: none;
+                    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-weight: 500;
+                    font-size: 0.875rem;
+                    padding-inline: 16px;
+                    position: sticky;
+                    top: 0;
+                    z-index: 1;
+                    background-color: var(--mui-palette-background-paper, #fff);
+                }
+                :host([hidden]) { display: none; }
+                :host([color=primary]) { color: var(--mui-palette-primary-main, #1976d2); }
+                :host([color=inherit]) { color: inherit; }
+                :host([disable-gutters]) { padding-inline: 0; }
+                :host([inset]) { padding-left: 72px; }
+                :host([disable-sticky]) {
+                    position: static;
+                    z-index: auto;
+                    background-color: transparent;
+                }
+            </style>
+            <slot></slot>
+        </template>
+    </tm-list-subheader>
+</body>
+</html>

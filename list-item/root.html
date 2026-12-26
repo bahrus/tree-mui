@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-list-item</title>
+</head>
+<body>
+    <tm-list-item>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ListItem.  The host is the list item (role=listitem,
+                 * unless the page gives it another).  MUI's secondaryAction
+                 * prop is a slot, placed as MUI's ListItemSecondaryAction.
+                 *
+                 * The el-maker config marks the secondary-action slot empty
+                 * when nothing is in it, so the CSS leaves out its padding.
+                 */
+                :host {
+                    display: block;
+                }
+                :host([hidden]) { display: none; }
+                :host([dense]) {
+                    --_tm-list-py: 4px;
+                    /* ListItemText primary: body2 */
+                    --_tm-list-text-size: 0.875rem;
+                    --_tm-list-text-lh: 1.43;
+                    --_tm-list-text-ls: 0.01071em;
+                }
+                .root {
+                    display: flex;
+                    justify-content: flex-start;
+                    align-items: center;
+                    position: relative;
+                    text-decoration: none;
+                    width: 100%;
+                    box-sizing: border-box;
+                    text-align: left;
+                    padding: var(--_tm-list-py, 8px) 16px;
+                }
+                :host([disable-gutters]) .root { padding-inline: 0; }
+                :host([disable-padding]) .root { padding: 0; }
+                :host([align-items=flex-start]) .root { align-items: flex-start; }
+                :host([divider]) .root {
+                    border-bottom: 1px solid var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+                    background-clip: padding-box;
+                }
+                /* room for the secondary action, which is absolutely placed; a button inside gets it too */
+                :host(:not([disable-padding])) .root:has(.secondary-action slot:not(.empty)) { padding-right: 48px; }
+                .root:has(.secondary-action slot:not(.empty)) { --_tm-list-button-pr: 48px; }
+                .secondary-action {
+                    position: absolute;
+                    right: 16px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                }
+                :host([disable-gutters]) .secondary-action { right: 0; }
+                .secondary-action:has(slot.empty) { display: none; }
+                /* a nested list (MUI's pinned subheader demo) fills the item */
+                ::slotted(tm-list) { flex: 1 1 auto; min-width: 0; }
+                /* ListItemIcon and ListItemAvatar: plain elements, styled here, by the item they sit in */
+                ::slotted(tm-list-item-icon) {
+                    min-width: 36px;
+                    color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+                    flex-shrink: 0;
+                    display: inline-flex;
+                }
+                ::slotted(tm-list-item-avatar) {
+                    display: block;
+                    min-width: 56px;
+                    flex-shrink: 0;
+                }
+                :host([align-items=flex-start]) ::slotted(:is(tm-list-item-icon, tm-list-item-avatar)) { margin-top: 8px; }
+            </style>
+            <div class=root part=root>
+                <slot></slot>
+                <div class=secondary-action part=secondary-action><slot name=secondary-action></slot></div>
+            </div>
+        </template>
+    </tm-list-item>
+</body>
+</html>

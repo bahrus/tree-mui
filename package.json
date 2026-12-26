@@ -39,6 +39,7 @@
     "build-fab": "node fab/el-maker.mjs",
     "build-grid": "node grid/build.mjs",
     "build-icon": "node icon/el-maker.mjs",
+    "build-list": "node list/el-maker.mjs && node list-item/el-maker.mjs && node list-item-button/el-maker.mjs && node list-item-text/el-maker.mjs && node list-subheader/el-maker.mjs",
     "build-linear-progress": "node linear-progress/el-maker.mjs",
     "build-image-list": "node image-list/el-maker.mjs && node image-list-item/el-maker.mjs && node image-list-item-bar/el-maker.mjs",
     "build-el-maker": "node --watch text-field/el-maker.mjs"

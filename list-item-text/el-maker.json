@@ -1,0 +1,100 @@
+{
+    "assignFeatures": {
+        "truthSourcer": {
+            "customData": {
+                "booleanAttributes": [
+                    "inset"
+                ]
+            }
+        },
+        "roundabout": {
+            "customData": {
+                "raConfig": {
+                    "propagate": [
+                        "inset",
+                        "disableTypography"
+                    ],
+                    "weakRef": {
+                        "properties": [
+                            "rootEl",
+                            "secondarySlot"
+                        ],
+                        "logIfCollected": "warn"
+                    },
+                    "assignOptions": {
+                        "withMethods": [
+                            "querySelector",
+                            "assignedNodes",
+                            "toggle",
+                            "toggleAttribute"
+                        ]
+                    },
+                    "compacts": {
+                        "on_slotchange_of_rootEl_assignFromEvent": {
+                            "?.slotchangeEvent": "?."
+                        }
+                    },
+                    "merges": [
+                        {
+                            "ifAllOf": [
+                                "clone"
+                            ],
+                            "assign": {
+                                "?.rootEl": "?.clone?.querySelector?..root",
+                                "?.secondarySlot": "?.clone?.querySelector?.[name=secondary]"
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "secondarySlot",
+                                "slotchangeEvent"
+                            ],
+                            "ifAllOf": [
+                                "secondarySlot"
+                            ],
+                            "assign": {
+                                "?.secondarySlot?.classList?.toggle =*": [
+                                    [
+                                        "empty",
+                                        "!?.secondarySlot?.assignedNodes|?.length"
+                                    ]
+                                ]
+                            }
+                        },
+                        {
+                            "ifKeyIn": [
+                                "disableTypography"
+                            ],
+                            "assign": {
+                                "?.toggleAttribute =*": [
+                                    [
+                                        "disable-typography",
+                                        "!!?.disableTypography"
+                                    ]
+                                ]
+                            }
+                        }
+                    ],
+                    "defaultPropVals": {
+                        "disableTypography": false
+                    }
+                }
+            },
+            "withAttrs": {
+                "inset": "inset",
+                "_inset": {
+                    "mapsTo": "inset",
+                    "instanceOf": "Boolean",
+                    "sourceOfTruth": true,
+                    "valIfNull": false
+                },
+                "disableTypography": "disable-typography",
+                "_disableTypography": {
+                    "mapsTo": "disableTypography",
+                    "instanceOf": "Boolean"
+                }
+            }
+        },
+        "templateMaker": {}
+    }
+}

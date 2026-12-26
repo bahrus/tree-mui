@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-list-item-text</title>
+</head>
+<body>
+    <tm-list-item-text>
+        <template shadowrootmode="open">
+            <style adopt>
+                /*
+                 * MUI's ListItemText.  MUI's primary prop (or children) is the
+                 * default slot; secondary is the secondary slot.  Each gets
+                 * MUI's Typography: body1 (body2 when the list or item is
+                 * dense, through --_tm-list-text-*), and body2 in
+                 * text.secondary.
+                 *
+                 * The el-maker config marks the secondary slot empty when
+                 * nothing is in it, so the CSS leaves it out, with MUI's
+                 * single-line margins.
+                 */
+                :host {
+                    display: block;
+                    flex: 1 1 auto;
+                    min-width: 0;
+                }
+                :host([hidden]) { display: none; }
+                :host([inset]) { padding-left: 56px; }
+                .root { margin: 4px 0; }
+                .root:has(.secondary slot:not(.empty)) { margin: 6px 0; }
+                .primary {
+                    display: block;
+                    margin: 0;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-weight: 400;
+                    font-size: var(--_tm-list-text-size, 1rem);
+                    line-height: var(--_tm-list-text-lh, 1.5);
+                    letter-spacing: var(--_tm-list-text-ls, 0.00938em);
+                }
+                .secondary {
+                    display: block;
+                    margin: 0;
+                    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+                    font-weight: 400;
+                    font-size: 0.875rem;
+                    line-height: 1.43;
+                    letter-spacing: 0.01071em;
+                    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+                }
+                .secondary:has(slot.empty) { display: none; }
+                /* disableTypography: the content as it is */
+                :host([disable-typography]) :is(.primary, .secondary) { display: contents; }
+            </style>
+            <div class=root part=root>
+                <span class=primary part=primary><slot></slot></span>
+                <span class=secondary part=secondary><slot name=secondary></slot></span>
+            </div>
+        </template>
+    </tm-list-item-text>
+</body>
+</html>
