@@ -26,6 +26,7 @@
     "build-card": "node card/el-maker.mjs",
     "build-app-bar": "node app-bar/el-maker.mjs",
     "build-autocomplete": "node autocomplete/el-maker.mjs",
+    "build-number-field": "node number-field/el-maker.mjs",
     "build-avatar": "node avatar/el-maker.mjs",
     "build-backdrop": "node backdrop/el-maker.mjs",
     "build-badge": "node badge/el-maker.mjs",

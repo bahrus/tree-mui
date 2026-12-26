@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-number-field demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        section { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+        tm-number-field { width: 220px; }
+        output { font-size: 0.875rem; align-self: center; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-number-field</h1>
+
+    <h2>Outlined field</h2>
+    <section>
+        <!-- FIRST instance: imp-h + precede import the template and define the element -->
+        <tm-number-field imp-h="tree-mui/number-field/root.html" id=amount label=Amount min=10 max=40 helper-text="Enter value between 10 and 40">
+            <script type=precede data-extends=el-maker src="tree-mui/number-field/el-maker.json"></script>
+        </tm-number-field>
+        <tm-number-field id=small size=small label=Small min=10 max=40 value=20></tm-number-field>
+        <tm-number-field id=error error label=Error min=10 max=40 value=100 helper-text="Must be 40 or less"></tm-number-field>
+    </section>
+
+    <h2>Spinner field</h2>
+    <section>
+        <tm-number-field id=quantity spinner label=Quantity min=0 max=10 value=1></tm-number-field>
+        <tm-number-field id=spinner-small spinner size=small label="Small spinner" min=0 max=10 value=5></tm-number-field>
+    </section>
+
+    <h2>Step, units, variants</h2>
+    <section>
+        <tm-number-field id=price label=Price step=0.25 min=0 value=1.50>
+            <span slot=start-adornment>$</span>
+        </tm-number-field>
+        <tm-number-field id=weight label=Weight min=0 value=70>
+            <span slot=end-adornment>kg</span>
+        </tm-number-field>
+        <tm-number-field id=filled variant=filled label=Filled value=3></tm-number-field>
+        <tm-number-field id=standard variant=standard label=Standard value=3></tm-number-field>
+    </section>
+
+    <h2>Disabled and read only</h2>
+    <section>
+        <tm-number-field id=disabled disabled label=Disabled value=5></tm-number-field>
+        <tm-number-field id=readonly readonly label="Read only" value=5></tm-number-field>
+    </section>
+
+    <h2>In a form</h2>
+    <form id=form>
+        <section>
+            <tm-number-field id=guests name=guests required label=Guests min=1 max=12></tm-number-field>
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button type=submit variant=contained imp-h="tree-mui/button/root.html" id=submit>
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Submit
+            </tm-button>
+            <output id=submitted></output>
+        </section>
+    </form>
+    <script>
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            submitted.value = `Submitted: ${new URLSearchParams(new FormData(form))}`;
+        });
+    </script>
+    </main>
+</body>
+</html>

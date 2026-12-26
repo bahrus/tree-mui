@@ -77,6 +77,12 @@ const scans = {
         await expect(page.locator('#submit button')).toBeVisible();
         await expect.poll(() => page.locator('#movie').evaluate(el => el.shadowRoot.querySelectorAll('datalist option').length)).toBe(10);
     } },
+    'number-field': { settle: async page => {
+        await expect(page.locator('#amount input')).toBeVisible();
+        await expect(page.locator('#submit button')).toBeVisible();
+        await expect(page.locator('#error .increment')).toBeDisabled();
+        await expect(page.locator('#weight .adornment.end')).toBeVisible();
+    } },
     'avatar': { settle: async page => {
         await expect(page.locator('#image-1 .img')).toBeVisible();
         await expect(page.locator('#fallback-letter .letter')).toBeVisible();
