@@ -59,19 +59,19 @@
                 .secondary-action:has(slot.empty) { display: none; }
                 /* a nested list (MUI's pinned subheader demo) fills the item */
                 ::slotted(tm-list) { flex: 1 1 auto; min-width: 0; }
-                /* ListItemIcon and ListItemAvatar: plain elements, styled here, by the item they sit in */
-                ::slotted(tm-list-item-icon) {
+                /* ListItemIcon and ListItemAvatar: plain <div>s with a class, styled here, by the item they sit in */
+                ::slotted(.tm-list-item-icon) {
                     min-width: 36px;
                     color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
                     flex-shrink: 0;
                     display: inline-flex;
                 }
-                ::slotted(tm-list-item-avatar) {
+                ::slotted(.tm-list-item-avatar) {
                     display: block;
                     min-width: 56px;
                     flex-shrink: 0;
                 }
-                :host([align-items=flex-start]) ::slotted(:is(tm-list-item-icon, tm-list-item-avatar)) { margin-top: 8px; }
+                :host([align-items=flex-start]) ::slotted(:is(.tm-list-item-icon, .tm-list-item-avatar)) { margin-top: 8px; }
             </style>
             <div class=root part=root>
                 <slot></slot>

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * tm-menu is a stylesheet (menu/menu.css) over the browser's own menu
+ * tm-menu is a stylesheet (menu/menu.css), a class on the browser's own menu
  * elements: these check MUI's Menu styles, and that the browser's menu
  * behavior comes through.  They need a browser with the menu elements
  * (Chrome 162 or later): the chrome-canary project, where Canary is
@@ -70,9 +70,9 @@ async function axTree(page) {
     }));
 }
 
-test('the banner says the browser has the menu elements; tm-menu is never defined', async ({ page }) => {
+test('the banner says the browser has the menu elements; tm-menu is a class on the menulist', async ({ page }) => {
     await expect(page.locator('#support')).toHaveText('This browser has the native menu elements.');
-    expect(await page.evaluate(() => customElements.get('tm-menu'))).toBeUndefined();
+    expect(await page.locator('.tm-menu').first().evaluate(e => e.localName)).toBe('menulist');
 });
 
 test('the list: MUI\'s Paper at elevation 8, MenuList padding, body1, below its button', async ({ page }) => {
@@ -94,11 +94,14 @@ test('the list: MUI\'s Paper at elevation 8, MenuList padding, body1, below its 
 
 test('it opens below its button whenever it fits, not on the roomier side', async ({ page }) => {
     // the icon menu's button sits lower than the middle: more room above, enough below
-    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.setViewportSize({ width: 1000, height: 700 });
     await openByMouse(page, 'icon-button', 'icon-menu');
     const button = await page.locator('#icon-button').boundingBox();
-    expect(button.y).toBeGreaterThan(400);
-    expect((await page.locator('#icon-menu').boundingBox()).y).toBeGreaterThanOrEqual(button.y + button.height);
+    const menu = await page.locator('#icon-menu').boundingBox();
+    const below = 700 - (button.y + button.height);
+    expect(button.y).toBeGreaterThan(below);
+    expect(below).toBeGreaterThan(menu.height);
+    expect(menu.y).toBeGreaterThanOrEqual(button.y + button.height);
 });
 
 test('items: MUI\'s MenuItem, 48px high on small screens, hover and keyboard focus', async ({ page }) => {
@@ -200,7 +203,7 @@ test('dense: 32px items, body2', async ({ page }) => {
 test('icons and shortcuts: a 36px ListItemIcon, the shortcut at the end in text.secondary', async ({ page }) => {
     await openByMouse(page, 'icon-button', 'icon-menu');
     const cut = page.locator('#cut');
-    const icon = cut.locator('tm-list-item-icon');
+    const icon = cut.locator('.tm-list-item-icon');
     await expect(icon).toHaveCSS('min-width', '36px');
     await expect(icon).toHaveCSS('color', 'rgba(0, 0, 0, 0.54)');
     expect((await icon.locator('svg').boundingBox()).width).toBe(24);

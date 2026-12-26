@@ -43,7 +43,7 @@ export abstract class ListItemInfo implements SimpleWCInfo {
         secondaryAction: 'Wrapper of the secondary-action slot, part secondary-action (MUI: MuiListItemSecondaryAction-root)';
     };
     slots: {
-        '': 'A tm-list-item-icon or tm-list-item-avatar, a tm-list-item-text, or a tm-list-item-button (MUI: children)';
+        '': 'A <div class=tm-list-item-icon> or <div class=tm-list-item-avatar>, a tm-list-item-text, or a tm-list-item-button (MUI: children)';
         'secondary-action': 'At the right, e.g. a tm-icon-button (MUI: secondaryAction)';
     };
 }

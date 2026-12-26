@@ -22,56 +22,56 @@
 <body>
     <main>
     <h1>tm-link</h1>
-    <p class=note>A stylesheet: <code>&lt;tm-link&gt;</code> is never defined.  It wraps a native <code>&lt;a&gt;</code>, which keeps all its own behavior, and carries MUI's props as attributes.</p>
+    <p class=note>A stylesheet: the <code>tm-link</code> class on a native <code>&lt;a&gt;</code>, which keeps all its own behavior, with MUI's props as <code>data-</code> attributes.</p>
 
     <h2 id=links>Links</h2>
     <div class=row>
-        <tm-link id=plain><a href="#links">Link</a></tm-link>
-        <tm-link id=inherit color=inherit><a href="#links">color="inherit"</a></tm-link>
-        <tm-link id=body2 variant=body2><a href="#links">variant="body2"</a></tm-link>
+        <a id=plain class=tm-link href="#links">Link</a>
+        <a id=inherit class=tm-link data-color=inherit href="#links">color="inherit"</a>
+        <a id=body2 class=tm-link data-variant=body2 href="#links">variant="body2"</a>
     </div>
 
     <h2 id=underline>Underline</h2>
     <div class=row>
-        <tm-link id=u-none underline=none><a href="#underline">underline="none"</a></tm-link>
-        <tm-link id=u-hover underline=hover><a href="#underline">underline="hover"</a></tm-link>
-        <tm-link id=u-always><a href="#underline">underline="always"</a></tm-link>
+        <a id=u-none class=tm-link data-underline=none href="#underline">underline="none"</a>
+        <a id=u-hover class=tm-link data-underline=hover href="#underline">underline="hover"</a>
+        <a id=u-always class=tm-link href="#underline">underline="always"</a>
     </div>
 
     <h2 id=colors>Colors</h2>
     <div class=row>
-        <tm-link id=c-secondary color=secondary><a href="#colors">secondary</a></tm-link>
-        <tm-link id=c-error color=error><a href="#colors">error</a></tm-link>
-        <tm-link id=c-info color=info><a href="#colors">info</a></tm-link>
-        <tm-link id=c-success color=success><a href="#colors">success</a></tm-link>
-        <tm-link id=c-warning color=warning><a href="#colors">warning</a></tm-link>
-        <tm-link id=c-text-primary color=textPrimary><a href="#colors">textPrimary</a></tm-link>
-        <tm-link id=c-text-secondary color=textSecondary><a href="#colors">textSecondary</a></tm-link>
-        <tm-link id=c-themed class=themed><a href="#colors">themed primary</a></tm-link>
+        <a id=c-secondary class=tm-link data-color=secondary href="#colors">secondary</a>
+        <a id=c-error class=tm-link data-color=error href="#colors">error</a>
+        <a id=c-info class=tm-link data-color=info href="#colors">info</a>
+        <a id=c-success class=tm-link data-color=success href="#colors">success</a>
+        <a id=c-warning class=tm-link data-color=warning href="#colors">warning</a>
+        <a id=c-text-primary class=tm-link data-color=textPrimary href="#colors">textPrimary</a>
+        <a id=c-text-secondary class=tm-link data-color=textSecondary href="#colors">textSecondary</a>
+        <a id=c-themed class="tm-link themed" href="#colors">themed primary</a>
     </div>
 
     <h2 id=variants>Typography variants</h2>
     <div class=row>
-        <tm-link id=v-h5 variant=h5><a href="#variants">h5</a></tm-link>
-        <tm-link id=v-subtitle2 variant=subtitle2><a href="#variants">subtitle2</a></tm-link>
-        <tm-link id=v-caption variant=caption><a href="#variants">caption</a></tm-link>
-        <tm-link id=v-button variant=button><a href="#variants">button</a></tm-link>
-        <tm-link id=v-overline variant=overline><a href="#variants">overline</a></tm-link>
+        <a id=v-h5 class=tm-link data-variant=h5 href="#variants">h5</a>
+        <a id=v-subtitle2 class=tm-link data-variant=subtitle2 href="#variants">subtitle2</a>
+        <a id=v-caption class=tm-link data-variant=caption href="#variants">caption</a>
+        <a id=v-button class=tm-link data-variant=button href="#variants">button</a>
+        <a id=v-overline class=tm-link data-variant=overline href="#variants">overline</a>
     </div>
 
     <h2 id=in-text>In a paragraph</h2>
-    <p class=row id=paragraph>MUI's links sit in running text: <tm-link><a href="#in-text">read the docs</a></tm-link>, or <tm-link underline=hover><a href="#in-text">see an example</a></tm-link>, and they take the paragraph's font.</p>
+    <p class=row id=paragraph>MUI's links sit in running text: <a class=tm-link href="#in-text">read the docs</a>, or <a class=tm-link data-underline=hover href="#in-text">see an example</a>, and they take the paragraph's font.</p>
 
     <h2 id=button-link>Button link</h2>
     <p class=note>MUI's <code>component="button"</code>: an action that looks like a link.  The button keeps its role and keyboard behavior.</p>
     <div class=row>
-        <tm-link id=as-button variant=body2><button type=button>Button Link</button></tm-link>
+        <button id=as-button class=tm-link data-variant=body2 type=button>Button Link</button>
         <output id=clicks>Not clicked</output>
     </div>
     <script>
         // only the demo's counter needs a script: the link itself is CSS
         let clicks = 0;
-        document.querySelector('#as-button button').addEventListener('click', () => {
+        document.getElementById('as-button').addEventListener('click', () => {
             document.getElementById('clicks').textContent = `Clicked ${++clicks} time${clicks === 1 ? '' : 's'}`;
         });
     </script>
@@ -79,7 +79,7 @@
     <h2 id=security>Security</h2>
     <p class=note>As MUI advises, a link that opens a new tab gets <code>rel="noopener noreferrer"</code>.  That's on the native <code>&lt;a&gt;</code>, where it belongs.</p>
     <div class=row>
-        <tm-link id=external><a href="https://mui.com/material-ui/react-link/" target=_blank rel="noopener noreferrer">MUI's Link docs (new tab)</a></tm-link>
+        <a id=external class=tm-link href="https://mui.com/material-ui/react-link/" target=_blank rel="noopener noreferrer">MUI's Link docs (new tab)</a>
     </div>
     </main>
 </body>

@@ -23,7 +23,7 @@
         .divider { margin: 0; flex-shrink: 0; border: 0 solid rgba(0, 0, 0, 0.12); border-bottom-width: thin; list-style: none; }
         .divider.inset { margin-left: 72px; }
         /* SvgIcon in a ListItemIcon */
-        tm-list-item-icon svg, .expand svg { width: 1em; height: 1em; font-size: 1.5rem; fill: currentColor; }
+        .tm-list-item-icon svg, .expand svg { width: 1em; height: 1em; font-size: 1.5rem; fill: currentColor; }
         tm-avatar svg { width: 1em; height: 1em; font-size: 1.25rem; fill: currentColor; }
         /* MUI's nested list: sx={{ pl: 4 }} on the inner button */
         tm-list-item-button.indented::part(root) { padding-left: 32px; }
@@ -52,7 +52,7 @@
                     <script type=precede data-extends=el-maker src="tree-mui/list-item/el-maker.json"></script>
                     <tm-list-item-button imp-h="tree-mui/list-item-button/root.html" id=inbox>
                         <script type=precede data-extends=el-maker src="tree-mui/list-item-button/el-maker.json"></script>
-                        <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                        <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></div>
                         <tm-list-item-text imp-h="tree-mui/list-item-text/root.html">
                             <script type=precede data-extends=el-maker src="tree-mui/list-item-text/el-maker.json"></script>
                             Inbox
@@ -61,7 +61,7 @@
                 </tm-list-item>
                 <tm-list-item disable-padding>
                     <tm-list-item-button>
-                        <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                        <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></div>
                         <tm-list-item-text>
                             Drafts
                         </tm-list-item-text>
@@ -98,19 +98,19 @@
                 Nested List Items
             </tm-list-subheader>
             <tm-list-item-button>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></div>
                 <tm-list-item-text>
                     Sent mail
                 </tm-list-item-text>
             </tm-list-item-button>
             <tm-list-item-button>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></div>
                 <tm-list-item-text>
                     Drafts
                 </tm-list-item-text>
             </tm-list-item-button>
             <tm-list-item-button id=toggle-inbox aria-expanded=true aria-controls=inbox-children>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></div>
                 <tm-list-item-text>
                     Inbox
                 </tm-list-item-text>
@@ -118,7 +118,7 @@
             </tm-list-item-button>
             <tm-list id=inbox-children disable-padding role=group aria-label=Inbox>
                 <tm-list-item-button class=indented>
-                    <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></tm-list-item-icon>
+                    <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div>
                     <tm-list-item-text>
                         Starred
                     </tm-list-item-text>
@@ -131,21 +131,21 @@
     <div class=box>
         <tm-list id=folder-list>
             <tm-list-item>
-                <tm-list-item-avatar><tm-avatar imp-h="tree-mui/avatar/root.html"><script type=precede data-extends=el-maker src="tree-mui/avatar/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2M8.5 13.5l2.5 3.01L14.5 12l4.5 6H5z"/></svg></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar imp-h="tree-mui/avatar/root.html"><script type=precede data-extends=el-maker src="tree-mui/avatar/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2M8.5 13.5l2.5 3.01L14.5 12l4.5 6H5z"/></svg></tm-avatar></div>
                 <tm-list-item-text>
                     Photos
                     <span slot=secondary>Jan 9, 2014</span>
                 </tm-list-item-text>
             </tm-list-item>
             <tm-list-item>
-                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2m-6 0h-4V4h4z"/></svg></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2m-6 0h-4V4h4z"/></svg></tm-avatar></div>
                 <tm-list-item-text>
                     Work
                     <span slot=secondary>Jan 7, 2014</span>
                 </tm-list-item-text>
             </tm-list-item>
             <tm-list-item>
-                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="m13.127 14.56 1.43-1.43 6.44 6.443L19.57 21zm4.293-5.73 2.86-2.86c-3.95-3.95-10.35-3.96-14.3-.02 3.93-1.3 8.31-.25 11.44 2.88M5.95 5.98c-3.94 3.95-3.93 10.35.02 14.3l2.86-2.86C5.7 14.29 4.65 9.91 5.95 5.98m.02-.02-.01.01c-.38 3.01 1.17 6.88 4.3 10.02l5.73-5.73c-3.13-3.13-7.01-4.68-10.02-4.3"/></svg></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="m13.127 14.56 1.43-1.43 6.44 6.443L19.57 21zm4.293-5.73 2.86-2.86c-3.95-3.95-10.35-3.96-14.3-.02 3.93-1.3 8.31-.25 11.44 2.88M5.95 5.98c-3.94 3.95-3.93 10.35.02 14.3l2.86-2.86C5.7 14.29 4.65 9.91 5.95 5.98m.02-.02-.01.01c-.38 3.01 1.17 6.88 4.3 10.02l5.73-5.73c-3.13-3.13-7.01-4.68-10.02-4.3"/></svg></tm-avatar></div>
                 <tm-list-item-text>
                     Vacation
                     <span slot=secondary>July 20, 2014</span>
@@ -163,21 +163,21 @@
     <div class=box>
         <tm-list id=interactive-list>
             <tm-list-item id=interactive-0>
-                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></div>
                 <tm-list-item-text>
                     Single-line item
                 </tm-list-item-text>
                 <tm-icon-button imp-h="tree-mui/icon-button/root.html" slot=secondary-action edge=end aria-label="delete item 1"><script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></tm-icon-button>
             </tm-list-item>
             <tm-list-item id=interactive-1>
-                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></div>
                 <tm-list-item-text>
                     Single-line item
                 </tm-list-item-text>
                 <tm-icon-button slot=secondary-action edge=end aria-label="delete item 2"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></tm-icon-button>
             </tm-list-item>
             <tm-list-item id=interactive-2>
-                <tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg></tm-avatar></div>
                 <tm-list-item-text>
                     Single-line item
                 </tm-list-item-text>
@@ -190,13 +190,13 @@
     <div class=box>
         <tm-list id=selected-list role=navigation aria-label="Selected list item">
             <tm-list-item-button selected aria-current=page id=sel-inbox>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></div>
                 <tm-list-item-text>
                     Inbox
                 </tm-list-item-text>
             </tm-list-item-button>
             <tm-list-item-button id=sel-drafts>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></div>
                 <tm-list-item-text>
                     Drafts
                 </tm-list-item-text>
@@ -221,7 +221,7 @@
     <div class=box>
         <tm-list id=align-list>
             <tm-list-item align-items=flex-start id=align-1>
-                <tm-list-item-avatar><tm-avatar src="media/person-1.svg" alt="Remy Sharp"></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar src="media/person-1.svg" alt="Remy Sharp"></tm-avatar></div>
                 <tm-list-item-text>
                     Brunch this weekend?
                     <span slot=secondary><span class=strong>Ali Connors</span> — I'll be in your neighborhood doing errands this…</span>
@@ -229,7 +229,7 @@
             </tm-list-item>
             <div aria-hidden=true class="divider inset"></div>
             <tm-list-item align-items=flex-start>
-                <tm-list-item-avatar><tm-avatar src="media/person-2.svg" alt="Travis Howard"></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar src="media/person-2.svg" alt="Travis Howard"></tm-avatar></div>
                 <tm-list-item-text>
                     Summer BBQ
                     <span slot=secondary><span class=strong>to Scott, Alex, Jennifer</span> — Wish I could come, but I'm out of town this…</span>
@@ -237,7 +237,7 @@
             </tm-list-item>
             <div aria-hidden=true class="divider inset"></div>
             <tm-list-item align-items=flex-start>
-                <tm-list-item-avatar><tm-avatar src="media/person-3.svg" alt="Cindy Baker"></tm-avatar></tm-list-item-avatar>
+                <div class=tm-list-item-avatar><tm-avatar src="media/person-3.svg" alt="Cindy Baker"></tm-avatar></div>
                 <tm-list-item-text>
                     Oui Oui
                     <span slot=secondary><span class=strong>Sandra Adams</span> — Do you have Paris recommendations? Have you ever…</span>
@@ -367,7 +367,7 @@
         <tm-list id=inset-list aria-label=contacts>
             <tm-list-item disable-padding>
                 <tm-list-item-button>
-                    <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></tm-list-item-icon>
+                    <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div>
                     <tm-list-item-text>
                         Chelsea Otakan
                     </tm-list-item-text>
@@ -411,13 +411,13 @@
     <div class="box themed">
         <tm-list id=themed-list role=navigation aria-label="Themed list">
             <tm-list-item-button selected id=themed-selected>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2m0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19z"/></svg></div>
                 <tm-list-item-text>
                     Inbox
                 </tm-list-item-text>
             </tm-list-item-button>
             <tm-list-item-button>
-                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></tm-list-item-icon>
+                <div class=tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden=true><path d="M21.99 8c0-.72-.37-1.35-.94-1.7L12 1 2.95 6.3C2.38 6.65 2 7.28 2 8v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zM12 13 3.74 7.84 12 3l8.26 4.84z"/></svg></div>
                 <tm-list-item-text>
                     Drafts
                 </tm-list-item-text>

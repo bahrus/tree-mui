@@ -1,7 +1,8 @@
 //@ts-check
 /**
  * Writes grid.css: MUI's Grid (v2), as a stylesheet.  No element is
- * defined: <tm-grid> stays an unknown element, styled by these rules.
+ * defined: the tm-grid class goes on a plain element (a <div>, as MUI
+ * renders), and MUI's props are data- attributes.
  *
  * The layout is MUI's own (mui-system/src/Grid/gridGenerator.ts), with its
  * CSS variable names:
@@ -17,6 +18,8 @@
  * rule per value.  An item's own size and offset don't have that problem:
  * those read the item's attributes directly, with typed attr().
  *
+ * The rules are in the tm layer, so a page's own (unlayered) styles win.
+ *
  * Run: npm run build-grid
  */
 import { writeFileSync } from 'fs';
@@ -31,8 +34,8 @@ const spacingValues = Array.from({ length: 25 }, (_, i) => i / 2);
 const directions = ['row', 'row-reverse', 'column', 'column-reverse'];
 
 const spacing = n => n === 0 ? '0px' : `calc(${n} * var(--mui-spacing, 8px))`;
-const rowSpacingAttrs = breakpoints.map(([bp]) => `[row-spacing${bp}]`).join(', ');
-const columnSpacingAttrs = breakpoints.map(([bp]) => `[column-spacing${bp}]`).join(', ');
+const rowSpacingAttrs = breakpoints.map(([bp]) => `[data-row-spacing${bp}]`).join(', ');
+const columnSpacingAttrs = breakpoints.map(([bp]) => `[data-column-spacing${bp}]`).join(', ');
 
 const parentColumns = 'var(--Grid-parent-columns)';
 const parentColumnSpacing = 'var(--Grid-parent-columnSpacing)';
@@ -42,91 +45,97 @@ function rulesFor(bp) {
     const out = [];
     // ---- containers: columns, for the children ----
     for (const n of columnValues) {
-        out.push(`tm-grid[container][columns${bp}="${n}"] { --Grid-columns: ${n}; }`);
-        out.push(`tm-grid[container][columns${bp}="${n}"] > * { --Grid-parent-columns: ${n}; }`);
+        out.push(`.tm-grid[data-container][data-columns${bp}="${n}"] { --Grid-columns: ${n}; }`);
+        out.push(`.tm-grid[data-container][data-columns${bp}="${n}"] > * { --Grid-parent-columns: ${n}; }`);
     }
     // ---- containers: spacing (rowSpacing and columnSpacing default to it) ----
     for (const n of spacingValues) {
         const v = spacing(n);
-        out.push(`tm-grid[container][spacing${bp}="${n}"]:not(${rowSpacingAttrs}) { --Grid-rowSpacing: ${v}; }`);
-        out.push(`tm-grid[container][spacing${bp}="${n}"]:not(${rowSpacingAttrs}) > * { --Grid-parent-rowSpacing: ${v}; }`);
-        out.push(`tm-grid[container][spacing${bp}="${n}"]:not(${columnSpacingAttrs}) { --Grid-columnSpacing: ${v}; }`);
-        out.push(`tm-grid[container][spacing${bp}="${n}"]:not(${columnSpacingAttrs}) > * { --Grid-parent-columnSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-spacing${bp}="${n}"]:not(${rowSpacingAttrs}) { --Grid-rowSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-spacing${bp}="${n}"]:not(${rowSpacingAttrs}) > * { --Grid-parent-rowSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-spacing${bp}="${n}"]:not(${columnSpacingAttrs}) { --Grid-columnSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-spacing${bp}="${n}"]:not(${columnSpacingAttrs}) > * { --Grid-parent-columnSpacing: ${v}; }`);
     }
     for (const n of spacingValues) {
         const v = spacing(n);
-        out.push(`tm-grid[container][row-spacing${bp}="${n}"] { --Grid-rowSpacing: ${v}; }`);
-        out.push(`tm-grid[container][row-spacing${bp}="${n}"] > * { --Grid-parent-rowSpacing: ${v}; }`);
-        out.push(`tm-grid[container][column-spacing${bp}="${n}"] { --Grid-columnSpacing: ${v}; }`);
-        out.push(`tm-grid[container][column-spacing${bp}="${n}"] > * { --Grid-parent-columnSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-row-spacing${bp}="${n}"] { --Grid-rowSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-row-spacing${bp}="${n}"] > * { --Grid-parent-rowSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-column-spacing${bp}="${n}"] { --Grid-columnSpacing: ${v}; }`);
+        out.push(`.tm-grid[data-container][data-column-spacing${bp}="${n}"] > * { --Grid-parent-columnSpacing: ${v}; }`);
     }
     // ---- containers: direction ----
     for (const d of directions) {
-        out.push(`tm-grid[container][direction${bp}="${d}"] { flex-direction: ${d}; }`);
+        out.push(`.tm-grid[data-container][data-direction${bp}="${d}"] { flex-direction: ${d}; }`);
     }
     // ---- items: size (a number of columns, auto or grow) ----
-    out.push(`tm-grid[size${bp}] {
-    --_size: attr(size${bp} type(<number>));
+    out.push(`.tm-grid[data-size${bp}] {
+    --_size: attr(data-size${bp} type(<number>));
     flex-grow: 0;
     flex-basis: auto;
     width: calc(100% * var(--_size) / ${parentColumns} - (${parentColumns} - var(--_size)) * (${parentColumnSpacing} / ${parentColumns}));
 }`);
-    out.push(`tm-grid[size${bp}="grow"] { flex-basis: 0; flex-grow: 1; max-width: 100%; }`);
-    out.push(`tm-grid[size${bp}="auto"] { flex-basis: auto; flex-grow: 0; flex-shrink: 0; max-width: none; width: auto; }`);
+    out.push(`.tm-grid[data-size${bp}="grow"] { flex-basis: 0; flex-grow: 1; max-width: 100%; }`);
+    out.push(`.tm-grid[data-size${bp}="auto"] { flex-basis: auto; flex-grow: 0; flex-shrink: 0; max-width: none; width: auto; }`);
     // ---- items: offset (a number of columns, or auto) ----
-    out.push(`tm-grid[offset${bp}] {
-    --_offset: attr(offset${bp} type(<number>));
+    out.push(`.tm-grid[data-offset${bp}] {
+    --_offset: attr(data-offset${bp} type(<number>));
     margin-left: calc(100% * var(--_offset) / ${parentColumns} + ${parentColumnSpacing} * var(--_offset) / ${parentColumns});
 }`);
-    out.push(`tm-grid[offset${bp}="auto"] { margin-left: auto; }`);
+    out.push(`.tm-grid[data-offset${bp}="auto"] { margin-left: auto; }`);
     return out.join('\n');
 }
 
 const css = [
 `/*
  * MUI's Grid (v2), as a stylesheet: generated by grid/build.mjs, don't edit.
- * <tm-grid> is never defined: no script, no shadow root.  Attributes follow
- * MUI's props, with a breakpoint suffix for responsive values:
+ * No script, no shadow root: the tm-grid class goes on a plain element (a
+ * <div>, as MUI renders), and MUI's props are data- attributes, with a
+ * breakpoint suffix for responsive values:
  *
- *   <tm-grid container spacing=2 columns=12>
- *       <tm-grid size=12 size-md=6>…</tm-grid>
- *   </tm-grid>
+ *   <div class=tm-grid data-container data-spacing=2 data-columns=12>
+ *       <div class=tm-grid data-size=12 data-size-md=6>…</div>
+ *   </div>
  *
- * container, columns (1-24), spacing, row-spacing, column-spacing (0-12, in
- * steps of 0.5, times --mui-spacing), direction, wrap; size (a number, auto,
- * grow), offset (a number, auto).  Breakpoints: -sm 600px, -md 900px, -lg
- * 1200px, -xl 1536px (MUI's defaults), all min-width.
+ * data-container, data-columns (1-24), data-spacing, data-row-spacing,
+ * data-column-spacing (0-12, in steps of 0.5, times --mui-spacing),
+ * data-direction, data-wrap; data-size (a number, auto, grow), data-offset
+ * (a number, auto).  Breakpoints: -sm 600px, -md 900px, -lg 1200px, -xl
+ * 1536px (MUI's defaults), all min-width.
+ *
+ * In the tm cascade layer: a page's own styles win over these.
  */`,
-`tm-grid {
+'@layer tm {',
+`.tm-grid {
     display: block;
     min-width: 0;
     box-sizing: border-box;
 }
-tm-grid[hidden] { display: none; }
-tm-grid[container] {
+.tm-grid[hidden] { display: none; }
+.tm-grid[data-container] {
     display: flex;
     flex-wrap: wrap;
     gap: var(--Grid-rowSpacing) var(--Grid-columnSpacing);
     --Grid-columns: 12;
 }
-tm-grid[container][wrap="nowrap"] { flex-wrap: nowrap; }
-tm-grid[container][wrap="wrap-reverse"] { flex-wrap: wrap-reverse; }
+.tm-grid[data-container][data-wrap="nowrap"] { flex-wrap: nowrap; }
+.tm-grid[data-container][data-wrap="wrap-reverse"] { flex-wrap: wrap-reverse; }
 /* MUI: a nested container has 12 columns unless it says otherwise */
-tm-grid[container] > * { --Grid-parent-columns: 12; }
+.tm-grid[data-container] > * { --Grid-parent-columns: 12; }
 /*
  * MUI: spacing 0 at the top; a nested container keeps its parent's spacing
  * unless it says otherwise (it inherits the variables).
  */
-tm-grid[container]:where(:not(tm-grid[container] > *)) {
+.tm-grid[data-container]:where(:not(.tm-grid[data-container] > *)) {
     --Grid-rowSpacing: 0px;
     --Grid-columnSpacing: 0px;
 }
-tm-grid[container]:where(:not(tm-grid[container] > *)) > * {
+.tm-grid[data-container]:where(:not(.tm-grid[data-container] > *)) > * {
     --Grid-parent-rowSpacing: 0px;
     --Grid-parent-columnSpacing: 0px;
 }`,
 rulesFor(''),
 ...breakpoints.slice(1).map(([bp, px]) => `@media (min-width: ${px}px) {\n${rulesFor(bp)}\n}`),
+'}',
 ].join('\n\n') + '\n';
 
 const out = fileURLToPath(new URL('./grid.css', import.meta.url));

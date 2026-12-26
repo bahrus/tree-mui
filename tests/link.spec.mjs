@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * tm-link is a stylesheet (link/link.css) over a native <a> or <button>:
+ * tm-link is a stylesheet (link/link.css), a class on a native <a> or <button>:
  * these check MUI's Link styles, and that the native element keeps its own
  * behavior.
  */
@@ -11,14 +11,14 @@ test.beforeEach(async ({ page }) => {
     page.on('pageerror', e => page.errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
     await page.goto('./demo/link.html');
-    await expect(page.locator('#plain a')).toHaveCSS('color', 'rgb(25, 118, 210)');
+    await expect(page.locator('#plain')).toHaveCSS('color', 'rgb(25, 118, 210)');
 });
 
 test.afterEach(async ({ page }) => {
     expect(page.errors).toEqual([]);
 });
 
-const el = (page, id) => page.locator(`#${id} > :is(a, button)`);
+const el = (page, id) => page.locator(`#${id}`);
 
 /**
  * A computed color as rgba(r, g, b, a), whichever way the browser writes it:
@@ -45,8 +45,8 @@ test('a link: primary, underlined at 40% of its color, in the surrounding font',
 
 test('it stays a native link: role, name, href, keyboard', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Link', exact: true })).toHaveAttribute('href', '#links');
-    expect(await page.evaluate(() => customElements.get('tm-link'))).toBeUndefined();
-    await page.locator('#plain a').focus();
+    expect(await page.locator('#plain').evaluate(e => e.localName)).toBe('a');
+    await page.locator('#plain').focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#links$/);
 });
@@ -81,7 +81,7 @@ test('colors: the palette, text colors, inherit, and a page theme; underlines at
     await expect(el(page, 'inherit')).toHaveCSS('color', 'rgba(0, 0, 0, 0.87)');
     expect(await decoColor(page, 'inherit')).toBe('rgba(0, 0, 0, 0.87)');
     // textDisabled: its own color, not at 40%
-    await page.locator('#plain').evaluate(l => l.setAttribute('color', 'textDisabled'));
+    await page.locator('#plain').evaluate(l => l.setAttribute('data-color', 'textDisabled'));
     await expect.poll(() => decoColor(page, 'plain')).toBe('rgba(0, 0, 0, 0.38)');
 });
 
@@ -115,7 +115,7 @@ test('button link: a button that reads as a link, and still acts as a button', a
     await page.getByRole('button', { name: 'Button Link' }).click();
     await expect(page.locator('#clicks')).toHaveText('Clicked 1 time');
     // keyboard focus shows the outline; Space presses it
-    await page.locator('#as-button button').focus();
+    await page.locator('#as-button').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');
     await expect(b).toHaveCSS('outline-style', 'auto');

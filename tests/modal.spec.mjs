@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * tm-modal is a stylesheet (modal/modal.css) over a native <dialog>: these
+ * tm-modal is a stylesheet (modal/modal.css), a class on a native <dialog>: these
  * check MUI's backdrop, its fade and the scroll lock, and that the dialog's
  * own behavior comes through.
  */
@@ -25,8 +25,8 @@ const transitions = (page, id) => page.locator(`#${id}`).evaluate(e => document.
     .filter(a => a.effect.target === e)
     .map(a => [a.transitionProperty, a.effect.getTiming().duration, a.effect.pseudoElement ?? '']));
 
-test('it\'s a native dialog: never defined, opened by a button with no script', async ({ page }) => {
-    expect(await page.evaluate(() => customElements.get('tm-modal'))).toBeUndefined();
+test('it\'s a native dialog with a class, opened by a button with no script', async ({ page }) => {
+    expect(await page.locator('#basic').evaluate(e => [e.localName, e.className])).toEqual(['dialog', 'tm-modal']);
     await page.locator('#basic-button').click();
     const dialog = page.getByRole('dialog', { name: 'Text in a modal' });
     await expect(dialog).toBeVisible();
@@ -93,7 +93,7 @@ test('the page behind: inert, and its scroll locked', async ({ page }) => {
     await expect(page.locator('html')).toHaveCSS('overflow', 'visible');
 });
 
-test('disable-scroll-lock: the page behind still scrolls', async ({ page }) => {
+test('data-disable-scroll-lock: the page behind still scrolls', async ({ page }) => {
     await page.locator('#scroll-button').click();
     await expect(page.locator('#scrolls')).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow', 'visible');
@@ -122,7 +122,7 @@ test('nested: the child stacks on top with its own backdrop; Escape closes it fi
     await expect(parent).toBeVisible();
 });
 
-test('fade: the content and backdrop fade in over 225ms and out over 195ms', async ({ page }) => {
+test('data-fade: the content and backdrop fade in over 225ms and out over 195ms', async ({ page }) => {
     await page.locator('#fade-button').click();
     expect(await transitions(page, 'faded')).toEqual(expect.arrayContaining([
         ['opacity', 225, ''], ['background-color', 225, '::backdrop'],
@@ -137,7 +137,7 @@ test('fade: the content and backdrop fade in over 225ms and out over 195ms', asy
     await expect(page.locator('#faded')).toBeHidden();
 });
 
-test('hide-backdrop: no dimming; a click outside still closes it', async ({ page }) => {
+test('data-hide-backdrop: no dimming; a click outside still closes it', async ({ page }) => {
     await page.locator('#hidden-button').click();
     await expect(page.locator('#no-backdrop')).toBeVisible();
     await page.waitForTimeout(300);

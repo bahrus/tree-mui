@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * tm-grid is a stylesheet (grid/grid.css): these check its layout against
+ * tm-grid is a stylesheet (grid/grid.css), a class on plain <div>s: these check its layout against
  * MUI's Grid formulas, at viewports either side of the breakpoints.
  *
  * MUI's item width, for size s of a parent's c columns with column spacing g:
@@ -183,10 +183,10 @@ test('wrap=nowrap keeps one row', async ({ page }) => {
     near(kids[2][1] + kids[2][0], width);
 });
 
-test('no element is defined, and items have MUI base styles', async ({ page }) => {
+test('a class on plain divs, and items have MUI base styles', async ({ page }) => {
     await open(page, 1000);
-    expect(await page.evaluate(() => customElements.get('tm-grid'))).toBeUndefined();
-    const item = page.locator('#basic > tm-grid').first();
+    expect(await page.locator('#basic').evaluate(e => e.localName)).toBe('div');
+    const item = page.locator('#basic > .tm-grid').first();
     await expect(item).toHaveCSS('box-sizing', 'border-box');
     await expect(item).toHaveCSS('min-width', '0px');
 });

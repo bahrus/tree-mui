@@ -110,7 +110,7 @@ const scans = {
     } },
     'link': { settle: async page => {
         // a stylesheet: settled once it has loaded
-        await expect(page.locator('#plain a')).toHaveCSS('color', 'rgb(25, 118, 210)');
+        await expect(page.locator('#plain')).toHaveCSS('color', 'rgb(25, 118, 210)');
     } },
     'linear-progress': { settle: async page => {
         await expect(page.locator('#border')).toHaveAttribute('aria-valuenow', '50');

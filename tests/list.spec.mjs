@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 /**
  * tm-list, tm-list-item, tm-list-item-button, tm-list-item-text and
- * tm-list-subheader against MUI's List styles; tm-list-item-icon and
- * tm-list-item-avatar are styled by the item they sit in.
+ * tm-list-subheader against MUI's List styles; the tm-list-item-icon and
+ * tm-list-item-avatar classes (on plain <div>s) are styled by the item they sit in.
  */
 
 test.beforeEach(async ({ page }) => {
@@ -50,7 +50,7 @@ test('list and item: MUI\'s padding, 48px rows, icon and text', async ({ page })
     const btn = await box(page, '#inbox');
     expect(btn.h).toBe(48);
     expect(await shadow(page, '#inbox', 'button', 'padding')).toBe('8px 16px');
-    const icon = page.locator('#inbox tm-list-item-icon');
+    const icon = page.locator('#inbox .tm-list-item-icon');
     await expect(icon).toHaveCSS('min-width', '36px');
     await expect(icon).toHaveCSS('color', 'rgba(0, 0, 0, 0.54)');
     const text = page.locator('#inbox tm-list-item-text');
@@ -66,7 +66,7 @@ test('text: secondary in body2 and text.secondary, with MUI\'s two-line margins;
     expect(await shadow(page, t, '.secondary', 'color')).toBe('rgba(0, 0, 0, 0.6)');
     expect(await shadow(page, t, '.root', 'margin')).toBe('6px 0px');
     expect((await box(page, '#folder-list tm-list-item >> nth=0')).h).toBe(72);
-    await expect(page.locator('#folder-list tm-list-item-avatar').first()).toHaveCSS('min-width', '56px');
+    await expect(page.locator('#folder-list .tm-list-item-avatar').first()).toHaveCSS('min-width', '56px');
     // inset lines up with the text beside an icon
     await expect(page.locator('#inset-list tm-list-item-text[inset]')).toHaveCSS('padding-left', '56px');
 });
@@ -146,12 +146,12 @@ test('the ripple starts where the pointer goes down', async ({ page }) => {
 });
 
 test('align-items flex-start: avatars and icons stay at the top', async ({ page }) => {
-    await expect(page.locator('#align-1 tm-list-item-avatar')).toHaveCSS('margin-top', '8px');
+    await expect(page.locator('#align-1 .tm-list-item-avatar')).toHaveCSS('margin-top', '8px');
     // the avatar at the top: the item's padding, then its own margin
     const item = await box(page, '#align-1');
-    const avatar = await box(page, '#align-1 tm-list-item-avatar');
+    const avatar = await box(page, '#align-1 .tm-list-item-avatar');
     expect(avatar.y - item.y).toBe(16);
-    await expect(page.locator('#folder-list tm-list-item-avatar').first()).toHaveCSS('margin-top', '0px');
+    await expect(page.locator('#folder-list .tm-list-item-avatar').first()).toHaveCSS('margin-top', '0px');
 });
 
 test('subheader: MUI\'s type, sticky in a scrolling list, and no list padding above it', async ({ page }) => {

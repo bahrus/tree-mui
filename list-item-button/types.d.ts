@@ -41,7 +41,7 @@ export abstract class ListItemButtonInfo implements SimpleWCInfo {
         ripple: 'The ripple container (MUI: MuiTouchRipple-root)';
     };
     slots: {
-        '': 'A tm-list-item-icon or tm-list-item-avatar, and a tm-list-item-text (MUI: children)';
+        '': 'A <div class=tm-list-item-icon> or <div class=tm-list-item-avatar>, and a tm-list-item-text (MUI: children)';
     };
 }
 
