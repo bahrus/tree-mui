@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-dialog demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-dialog is a stylesheet: the native <dialog> does the rest.  The
+         buttons, text field and app bar inside are elements, imported below. -->
+    <link rel="stylesheet" href="../dialog/dialog.css">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2.section { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* the openers: plain buttons in MUI's outlined-button look (commandfor names an ID, which a tm-button's inner button can't) */
+        button.opener {
+            font: 500 0.875rem/1.75 Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.02857em; text-transform: uppercase;
+            padding: 5px 15px; min-width: 64px; border: 1px solid rgba(25, 118, 210, 0.5); border-radius: 4px;
+            background: transparent; color: #1976d2; cursor: pointer;
+        }
+        button.opener:hover { border-color: #1976d2; background: rgba(25, 118, 210, 0.04); }
+        .controls { display: flex; gap: 16px; align-items: center; margin: 8px 0 16px; font-size: 0.875rem; }
+        /* MUI's sizes demo: a box inside the content */
+        .sizes-box { display: flex; flex-direction: column; margin: auto; width: fit-content; padding-top: 16px; }
+        /* the full-screen dialog's list */
+        .settings { list-style: none; margin: 0; padding: 8px 0; }
+        .settings li { padding: 8px 16px; }
+        .settings li span { display: block; font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); }
+        .settings hr { margin: 0; border: 0; border-bottom: thin solid rgba(0, 0, 0, 0.12); }
+        output { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); margin-left: 16px; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-dialog</h1>
+    <p class=note>A stylesheet: the <code>tm-dialog</code> class on a native <code>&lt;dialog&gt;</code>, which is MUI's Paper and brings the top layer, the focus trap, Escape and a click outside.  The parts are classes too: <code>tm-dialog-title</code>, <code>tm-dialog-content</code>, <code>tm-dialog-content-text</code> and <code>tm-dialog-actions</code>.  Buttons in a <code>&lt;form method=dialog&gt;</code> close it.</p>
+
+    <h2 class=section id=alerts>Alerts</h2>
+    <button class=opener id=alert-button commandfor=alert command=show-modal>Open alert dialog</button>
+    <output id=alert-result></output>
+    <dialog id=alert class=tm-dialog closedby=any aria-labelledby=alert-title aria-describedby=alert-text>
+        <h2 id=alert-title class=tm-dialog-title>Use Google's location service?</h2>
+        <div class=tm-dialog-content>
+            <p id=alert-text class=tm-dialog-content-text>Let Google help apps determine location. This means sending anonymous location data to Google, even when no apps are running.</p>
+        </div>
+        <form method=dialog class=tm-dialog-actions id=alert-actions>
+            <!-- FIRST tm-button: imp-h + precede define it -->
+            <tm-button type=submit id=disagree imp-h="tree-mui/button/root.html">
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Disagree
+            </tm-button>
+            <tm-button type=submit id=agree>Agree</tm-button>
+        </form>
+    </dialog>
+    <script>
+        // Only the demo's result line needs a script: the dialog itself is CSS.
+        document.getElementById('alert').addEventListener('close', () => {
+            document.getElementById('alert-result').textContent = 'Closed';
+        });
+    </script>
+
+    <h2 class=section id=form-dialogs>Form dialogs</h2>
+    <p class=note>The form wraps the parts: a <code>&lt;form&gt;</code> straight inside the dialog lays out as if it weren't there.</p>
+    <button class=opener id=form-button commandfor=subscribe command=show-modal>Open form dialog</button>
+    <dialog id=subscribe class=tm-dialog closedby=any aria-labelledby=subscribe-title>
+        <form method=dialog>
+            <h2 id=subscribe-title class=tm-dialog-title>Subscribe</h2>
+            <div class=tm-dialog-content>
+                <p class=tm-dialog-content-text>To subscribe to this website, please enter your email address here. We will send updates occasionally.</p>
+                <!-- FIRST tm-text-field: imp-h + precede define it -->
+                <tm-text-field id=email name=email label="Email Address" type=email variant=standard full-width margin=dense
+                    imp-h="tree-mui/text-field/root.html">
+                    <script type=precede data-extends=el-maker src="tree-mui/text-field/el-maker.json"></script>
+                </tm-text-field>
+            </div>
+            <div class=tm-dialog-actions>
+                <tm-button type=submit id=cancel>Cancel</tm-button>
+                <tm-button type=submit id=subscribe-submit>Subscribe</tm-button>
+            </div>
+        </form>
+    </dialog>
+
+    <h2 class=section id=sizes>Optional sizes</h2>
+    <p class=note><code>data-max-width</code> (xs, sm, md, lg, xl, false) and <code>data-full-width</code>.</p>
+    <div class=controls>
+        <label>maxWidth
+            <select id=max-width-select>
+                <option>false</option><option>xs</option><option selected>sm</option><option>md</option><option>lg</option><option>xl</option>
+            </select>
+        </label>
+        <label><input type=checkbox id=full-width-check checked> fullWidth</label>
+        <button class=opener id=sizes-button commandfor=sized command=show-modal>Open max-width dialog</button>
+    </div>
+    <dialog id=sized class=tm-dialog data-max-width=sm data-full-width closedby=any aria-labelledby=sized-title>
+        <h2 id=sized-title class=tm-dialog-title>Optional sizes</h2>
+        <div class=tm-dialog-content>
+            <p class=tm-dialog-content-text>You can set my maximum width and whether to adapt or not.</p>
+            <div class=sizes-box><span id=sized-says>maxWidth sm, fullWidth</span></div>
+        </div>
+        <form method=dialog class=tm-dialog-actions>
+            <tm-button type=submit>Close</tm-button>
+        </form>
+    </dialog>
+    <script>
+        // Only the demo's controls need a script: they set the dialog's data- attributes.
+        const sized = document.getElementById('sized');
+        const sayIt = () => document.getElementById('sized-says').textContent =
+            `maxWidth ${sized.dataset.maxWidth}${'fullWidth' in sized.dataset ? ', fullWidth' : ''}`;
+        document.getElementById('max-width-select').addEventListener('change', e => { sized.dataset.maxWidth = e.target.value; sayIt(); });
+        document.getElementById('full-width-check').addEventListener('change', e => { sized.toggleAttribute('data-full-width', e.target.checked); sayIt(); });
+    </script>
+
+    <h2 class=section id=full-screen>Full-screen dialogs</h2>
+    <button class=opener id=full-screen-button commandfor=full command=show-modal>Open full-screen dialog</button>
+    <dialog id=full class=tm-dialog data-full-screen closedby=any aria-labelledby=full-title>
+        <form method=dialog>
+            <!-- FIRST tm-app-bar and tm-icon-button: imp-h + precede define them -->
+            <tm-app-bar position=relative imp-h="tree-mui/app-bar/root.html">
+                <script type=precede data-extends=el-maker src="tree-mui/app-bar/el-maker.json"></script>
+                <tm-icon-button slot=start edge=start color=inherit aria-label=close type=submit id=full-close
+                    imp-h="tree-mui/icon-button/root.html">
+                    <script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script>
+                    <svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </tm-icon-button>
+                <span slot=title id=full-title>Sound</span>
+                <tm-button color=inherit type=submit id=full-save>save</tm-button>
+            </tm-app-bar>
+            <ul class=settings>
+                <li>Phone ringtone<span>Titania</span></li>
+                <li><hr></li>
+                <li>Default notification ringtone<span>Tethys</span></li>
+            </ul>
+        </form>
+    </dialog>
+
+    <h2 class=section id=responsive>Responsive full-screen</h2>
+    <p class=note><code>data-full-screen=md</code>: full screen below the md breakpoint (900px), as MUI's demo does with <code>useMediaQuery(theme.breakpoints.down('md'))</code>.  Here it's CSS.</p>
+    <button class=opener id=responsive-button commandfor=responsive-dialog command=show-modal>Open responsive dialog</button>
+    <dialog id=responsive-dialog class=tm-dialog data-full-screen=md closedby=any aria-labelledby=responsive-title>
+        <h2 id=responsive-title class=tm-dialog-title>Use Google's location service?</h2>
+        <div class=tm-dialog-content>
+            <p class=tm-dialog-content-text>Let Google help apps determine location. This means sending anonymous location data to Google, even when no apps are running.</p>
+        </div>
+        <form method=dialog class=tm-dialog-actions>
+            <tm-button type=submit>Disagree</tm-button>
+            <tm-button type=submit>Agree</tm-button>
+        </form>
+    </dialog>
+
+    <h2 class=section id=scrolling>Scrolling long content</h2>
+    <p class=note>MUI's <code>scroll="paper"</code>: the content scrolls, between dividers; the title and actions stay.</p>
+    <button class=opener id=scroll-button commandfor=long command=show-modal>scroll=paper</button>
+    <dialog id=long class=tm-dialog closedby=any aria-labelledby=long-title>
+        <h2 id=long-title class=tm-dialog-title>Subscribe</h2>
+        <div class=tm-dialog-content data-dividers id=long-content tabindex=0 aria-label="Terms">
+            <p class=tm-dialog-content-text id=long-text></p>
+        </div>
+        <form method=dialog class=tm-dialog-actions>
+            <tm-button type=submit>Cancel</tm-button>
+            <tm-button type=submit>Subscribe</tm-button>
+        </form>
+    </dialog>
+    <script>
+        // MUI's demo text, fifty times over
+        document.getElementById('long-text').textContent = Array(50).fill(
+            'Cras mattis consectetur purus sit amet fermentum. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Praesent commodo cursus magna, vel scelerisque nisl consectetur et.'
+        ).join('\n');
+    </script>
+    </main>
+</body>
+</html>

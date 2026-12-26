@@ -62,6 +62,11 @@ const scans = {
     'modal': { settle: async page => {
         await expect(page.locator('#basic-button')).toBeVisible();
     } },
+    // Dialogs closed.  With them open: tests/dialog.spec.mjs.
+    'dialog': { settle: async page => {
+        await expect(page.locator('#agree button')).toBeAttached();
+        await expect(page.locator('#email input')).toBeAttached();
+    } },
     'app-bar': { settle: async page => {
         await expect(page.locator('#menu button')).toBeVisible();
         await expect(page.locator('#login button')).toBeVisible();
