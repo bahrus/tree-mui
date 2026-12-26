@@ -1,0 +1,291 @@
+/*
+ * MUI's Menu, as a stylesheet over the browser's own menu elements
+ * (https://open-ui.org/components/menu.explainer/).  <tm-menu> is never
+ * defined: no script, no shadow root.  It wraps a native <menulist>, which
+ * brings the behavior: the popover, anchoring, the menu roles, focus, arrow
+ * keys, Escape, submenus, checkable items.  The stylesheet brings MUI's look.
+ *
+ *   <button commandfor=account command=toggle-popover>Dashboard</button>
+ *   <tm-menu>
+ *       <menulist id=account>
+ *           <menuitem>Profile</menuitem>
+ *           <menuitem>My account</menuitem>
+ *           <hr>
+ *           <menuitem>Logout</menuitem>
+ *       </menulist>
+ *   </tm-menu>
+ *
+ * Attributes on <tm-menu>:
+ *   dense: MUI's dense MenuList (32px items, body2)
+ *   checkmark=none: no check on radio items, only MUI's selected background,
+ *       as MUI's own single-choice menus look
+ *
+ * Inside a <menulist>:
+ *   <menuitem>, <menuitemcheckbox>, <menuitemradio>: MUI's MenuItem
+ *   a checked <menuitemradio>: MUI's selected MenuItem
+ *   <hr>: MUI's Divider, as MUI spaces it after a MenuItem
+ *   <fieldset><legend>: a group, its legend as MUI's ListSubheader
+ *   <tm-list-item-icon>: MUI's ListItemIcon (never defined either)
+ *   <kbd>: a shortcut, as MUI's demos show one (body2, text.secondary, at the end)
+ *   <submenu>: a nested menu (MUI has none; this follows MUI's look)
+ *
+ * Colors follow MUI's CSS-variables theme names, with MUI's default
+ * light-theme values as fallbacks.
+ *
+ * Needs a browser with the menu elements: Chrome 162 or later.  Elsewhere the
+ * elements are unknown and inert: the lists stay hidden, rather than spill
+ * their items into the page, and their buttons do nothing.
+ */
+tm-menu {
+    display: contents;
+    --_tm-menu-font: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    --_tm-menu-primary: var(--mui-palette-primary-main, #1976d2);
+    --_tm-menu-selected: var(--mui-palette-action-selectedOpacity, 0.08);
+    --_tm-menu-hover: var(--mui-palette-action-hoverOpacity, 0.04);
+    --_tm-menu-focus: var(--mui-palette-action-focusOpacity, 0.12);
+    /* MUI's Grow, with duration="auto" for a menu of five or six items */
+    --_tm-menu-duration: var(--tm-menu-transition-duration, 300ms);
+    --_tm-menu-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- the list: MUI's Paper (elevation 8) and MenuList ---------- */
+
+tm-menu menulist {
+    box-sizing: border-box;
+    min-width: 16px;
+    min-height: 16px;
+    /* MUI: calc(100% - 96px) of the viewport, which its Popover fills */
+    max-height: calc(100dvh - 96px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 8px 0;
+    border: 0;
+    border-radius: var(--mui-shape-borderRadius, 4px);
+    background-color: var(--mui-palette-background-paper, #fff);
+    background-image: var(--mui-overlays-8, none);
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    box-shadow: var(--mui-shadows-8, 0px 5px 5px -3px rgba(0,0,0,0.2), 0px 8px 10px 1px rgba(0,0,0,0.14), 0px 3px 14px 2px rgba(0,0,0,0.12));
+    outline: 0;
+    /*
+     * Where it opens: the browser's default (below, at the inline start,
+     * flipping when it doesn't fit), but below whenever it fits, as MUI's,
+     * not on whichever side has more room.
+     */
+    position-try-order: normal;
+    /* body1 */
+    font-family: var(--_tm-menu-font);
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.00938em;
+
+    /*
+     * Grow.  Closing: opacity over the duration, the scale over two thirds of
+     * it after a third's delay, as MUI's exit.  It grows from the corner
+     * nearest its anchor, where the browser puts it by default (below, at the
+     * inline start).
+     */
+    opacity: 0;
+    transform: scale(0.75, 0.5625);
+    transform-origin: top left;
+    transition:
+        opacity var(--_tm-menu-duration) var(--_tm-menu-ease),
+        transform calc(var(--_tm-menu-duration) * 0.666) var(--_tm-menu-ease) calc(var(--_tm-menu-duration) * 0.333),
+        overlay var(--_tm-menu-duration) allow-discrete,
+        display var(--_tm-menu-duration) allow-discrete;
+}
+tm-menu menulist:dir(rtl) { transform-origin: top right; }
+/*
+ * Closed, it isn't shown, as the browser's own style has it.  Said again here
+ * for browsers without the menu elements, where a <menulist> is an unknown
+ * inline element that would show its items in the page: it never matches
+ * :popover-open there.
+ */
+tm-menu menulist:not(:popover-open) { display: none; }
+/* Opening: opacity over the duration, the scale over two thirds of it. */
+tm-menu menulist:popover-open {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity var(--_tm-menu-duration) var(--_tm-menu-ease),
+        transform calc(var(--_tm-menu-duration) * 0.666) var(--_tm-menu-ease),
+        overlay var(--_tm-menu-duration) allow-discrete,
+        display var(--_tm-menu-duration) allow-discrete;
+}
+@starting-style {
+    tm-menu menulist:popover-open {
+        opacity: 0;
+        transform: scale(0.75, 0.5625);
+    }
+}
+/* A submenu sits beside its item, so it grows from the side it opens on. */
+tm-menu submenu > menulist { transform-origin: top left; }
+tm-menu submenu > menulist:dir(rtl) { transform-origin: top right; }
+@media (prefers-reduced-motion: reduce) {
+    tm-menu menulist, tm-menu menulist:popover-open { transition: none; }
+}
+
+/* ---------- items: MUI's MenuItem ---------- */
+
+tm-menu menulist :is(menuitem, menuitemcheckbox, menuitemradio) {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0;
+    min-height: 48px;
+    padding: 6px 16px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 600px) {
+    tm-menu menulist :is(menuitem, menuitemcheckbox, menuitemradio) { min-height: auto; }
+}
+tm-menu menulist :is(menuitem, menuitemcheckbox, menuitemradio):hover {
+    background-color: var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04));
+}
+@media (hover: none) {
+    tm-menu menulist :is(menuitem, menuitemcheckbox, menuitemradio):hover { background-color: transparent; }
+}
+/* MUI's focusVisible.  The browser moves focus item to item. */
+tm-menu menulist :is(menuitem, menuitemcheckbox, menuitemradio):focus-visible {
+    background-color: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12));
+}
+/* A submenu's item, while its submenu is open */
+tm-menu menulist submenu > menuitem:open {
+    background-color: var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04));
+}
+/* selected: the chosen radio item */
+tm-menu menulist menuitemradio:checked {
+    background-color: rgb(from var(--_tm-menu-primary) r g b / var(--_tm-menu-selected));
+}
+tm-menu menulist menuitemradio:checked:focus-visible {
+    background-color: rgb(from var(--_tm-menu-primary) r g b / calc(var(--_tm-menu-selected) + var(--_tm-menu-focus)));
+}
+tm-menu menulist menuitemradio:checked:hover {
+    background-color: rgb(from var(--_tm-menu-primary) r g b / calc(var(--_tm-menu-selected) + var(--_tm-menu-hover)));
+}
+@media (hover: none) {
+    tm-menu menulist menuitemradio:checked:hover {
+        background-color: rgb(from var(--_tm-menu-primary) r g b / var(--_tm-menu-selected));
+    }
+}
+tm-menu menulist :is(menuitem, menuitemcheckbox, menuitemradio)[disabled] {
+    opacity: var(--mui-palette-action-disabledOpacity, 0.38);
+    color: inherit;
+    pointer-events: none;
+}
+
+/* ---------- the check, and the submenu arrow ---------- */
+
+/*
+ * The browser's check, drawn as MUI's Check icon in a ListItemIcon's place
+ * (36px).  Unchecked items keep the space, as MUI's demos inset their text.
+ */
+tm-menu menulist :is(menuitemcheckbox, menuitemradio)::checkmark {
+    content: "" / "";
+    flex-shrink: 0;
+    box-sizing: content-box;
+    width: 24px;
+    height: 24px;
+    padding-inline-end: 12px;
+    background-color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+    background-clip: content-box;
+    mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>') no-repeat left / 24px 24px content-box;
+}
+tm-menu menulist :is(menuitemcheckbox, menuitemradio):dir(rtl)::checkmark { mask-position: right; }
+tm-menu[checkmark=none] menulist menuitemradio::checkmark { content: none; }
+/* MUI's ChevronRight, at the end, mirrored in right-to-left */
+tm-menu menulist submenu > menuitem::expand-icon {
+    content: "" / "";
+    flex-shrink: 0;
+    box-sizing: content-box;
+    width: 24px;
+    height: 24px;
+    margin-inline: auto 0;
+    padding-inline-start: 16px;
+    background-color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+    background-clip: content-box;
+    mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>') no-repeat right / 24px 24px content-box;
+}
+tm-menu menulist submenu > menuitem:dir(rtl)::expand-icon { transform: scaleX(-1); }
+
+/* ---------- what goes inside items ---------- */
+
+/* MUI's ListItemIcon, as MenuItem sizes it */
+tm-menu menulist tm-list-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    min-width: 36px;
+    color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+}
+tm-menu menulist tm-list-item-icon > svg {
+    width: 1em;
+    height: 1em;
+    font-size: 1.5rem;
+    fill: currentColor;
+}
+/* A shortcut: MUI's Typography body2, text.secondary, after a growing ListItemText */
+tm-menu menulist kbd {
+    margin-inline-start: auto;
+    padding-inline-start: 16px;
+    font-family: var(--_tm-menu-font);
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    letter-spacing: 0.01071em;
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+}
+
+/* ---------- dividers and groups ---------- */
+
+/* MUI's Divider, with MenuItem's margin around it */
+tm-menu menulist hr {
+    height: 0;
+    margin: 8px 0;
+    border: 0;
+    border-bottom: thin solid var(--mui-palette-divider, rgba(0, 0, 0, 0.12));
+    flex-shrink: 0;
+}
+tm-menu menulist fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+/* MUI's ListSubheader */
+tm-menu menulist legend {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 16px;
+    font-family: var(--_tm-menu-font);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 48px;
+    letter-spacing: normal;
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+}
+
+/* ---------- dense ---------- */
+
+tm-menu[dense] menulist :is(menuitem, menuitemcheckbox, menuitemradio) {
+    min-height: 32px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    letter-spacing: 0.01071em;
+}
+tm-menu[dense] menulist tm-list-item-icon > svg { font-size: 1.25rem; }

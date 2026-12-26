@@ -54,6 +54,10 @@ const scans = {
         await expect(page.locator('#settings button')).toBeVisible();
         await expect(page.locator('#basic .avatar slot')).toHaveClass(/empty/);
     } },
+    // Menus closed.  With them open, in a browser that has the menu elements: tests/menu.spec.mjs.
+    'menu': { settle: async page => {
+        await expect(page.locator('#support')).not.toBeEmpty();
+    } },
     'app-bar': { settle: async page => {
         await expect(page.locator('#menu button')).toBeVisible();
         await expect(page.locator('#login button')).toBeVisible();

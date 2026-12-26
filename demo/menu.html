@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-menu demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-menu is a stylesheet, not a script: the browser's own menu elements do the rest -->
+    <link rel="stylesheet" href="../menu/menu.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); max-width: 70ch; }
+        /* the demo's own support banner */
+        #support { max-width: 70ch; padding: 6px 16px; border-radius: 4px; font-size: 0.875rem; line-height: 1.43; }
+        #support.yes { background: #edf7ed; color: #1e4620; }
+        #support.no { background: #fff4e5; color: #663c00; }
+        /* the demo's triggers: plain buttons in MUI's text-button look */
+        button.trigger {
+            font: 500 0.875rem/1.75 Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.02857em; text-transform: uppercase;
+            padding: 6px 8px; min-width: 64px; border: 0; border-radius: 4px; background: transparent; color: #1976d2; cursor: pointer;
+        }
+        button.trigger:hover { background: rgba(25, 118, 210, 0.04); }
+        button.trigger.icon { min-width: 0; padding: 8px; border-radius: 50%; color: rgba(0, 0, 0, 0.54); line-height: 0; }
+        button.trigger.icon:hover { background: rgba(0, 0, 0, 0.04); }
+        button.trigger svg { width: 24px; height: 24px; fill: currentColor; }
+        /* "Selected menu": MUI's demo opens it from a list item */
+        button.list-trigger {
+            display: block; width: 360px; max-width: 100%; text-align: start; padding: 8px 16px; border: 0; background: #fff; cursor: pointer;
+            font: 400 1rem/1.5 Roboto, Helvetica, Arial, sans-serif; letter-spacing: 0.00938em; color: rgba(0, 0, 0, 0.87);
+        }
+        button.list-trigger:hover { background: rgba(0, 0, 0, 0.04); }
+        button.list-trigger span { display: block; font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; color: rgba(0, 0, 0, 0.6); }
+        .themed { --mui-palette-primary-main: #00695c; }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-menu</h1>
+    <p class=note>A stylesheet: <code>&lt;tm-menu&gt;</code> is never defined.  It wraps the browser's own <code>&lt;menulist&gt;</code>, which brings the popover, the menu roles, focus and the keyboard.  The stylesheet brings MUI's look.</p>
+    <p id=support role=status></p>
+    <script>
+        // Only the demo's banner needs a script: the menus are the browser's own.
+        const support = document.getElementById('support');
+        if (typeof HTMLMenuListElement === 'function') {
+            support.className = 'yes';
+            support.textContent = 'This browser has the native menu elements.';
+        } else {
+            support.className = 'no';
+            support.textContent = 'This browser doesn\'t have the native menu elements yet, so the menus below won\'t open.  Try Chrome 162 or later (Chrome Canary for now).  If they still don\'t open there, turn on "Experimental Web Platform features" at chrome://flags.';
+        }
+    </script>
+
+    <h2 id=basic>Basic menu</h2>
+    <button class=trigger id=basic-button commandfor=basic-menu command=toggle-popover>Dashboard</button>
+    <tm-menu>
+        <menulist id=basic-menu>
+            <menuitem>Profile</menuitem>
+            <menuitem>My account</menuitem>
+            <menuitem>Logout</menuitem>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=icons>Icon menu</h2>
+    <p class=note>Icons in <code>&lt;tm-list-item-icon&gt;</code>, and shortcuts in <code>&lt;kbd&gt;</code>.</p>
+    <button class=trigger id=icon-button commandfor=icon-menu command=toggle-popover>Edit</button>
+    <tm-menu>
+        <menulist id=icon-menu style="width: 320px">
+            <menuitem id=cut>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z"/></svg></tm-list-item-icon>
+                Cut <kbd>⌘X</kbd>
+            </menuitem>
+            <menuitem>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></tm-list-item-icon>
+                Copy <kbd>⌘C</kbd>
+            </menuitem>
+            <menuitem>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg></tm-list-item-icon>
+                Paste <kbd>⌘V</kbd>
+            </menuitem>
+            <hr>
+            <menuitem>
+                <tm-list-item-icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg></tm-list-item-icon>
+                Web Clipboard
+            </menuitem>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=dense>Dense menu</h2>
+    <p class=note>MUI's demo marks the chosen spacing with a check, and insets the others.  Here they're radio items: the browser keeps one checked, and the check takes the icon's place.  <code>defaultchecked</code> picks the first.</p>
+    <button class=trigger id=dense-button commandfor=dense-menu command=toggle-popover>Spacing</button>
+    <tm-menu dense>
+        <menulist id=dense-menu style="width: 320px">
+            <menuitemradio name=spacing>Single</menuitemradio>
+            <menuitemradio name=spacing>1.15</menuitemradio>
+            <menuitemradio name=spacing id=double defaultchecked>Double</menuitemradio>
+            <menuitemradio name=spacing>Custom: 1.2</menuitemradio>
+            <hr>
+            <menuitemcheckbox>Add space before paragraph</menuitemcheckbox>
+            <menuitemcheckbox>Add space after paragraph</menuitemcheckbox>
+            <hr>
+            <menuitem>Custom spacing...</menuitem>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=selected>Selected menu</h2>
+    <p class=note>One option chosen: a checked radio item is MUI's selected item.  The first option is disabled, as in MUI's demo.</p>
+    <button class=list-trigger id=lock-button commandfor=lock-menu command=toggle-popover>When device is locked<span>Choose what shows</span></button>
+    <tm-menu checkmark=none>
+        <menulist id=lock-menu>
+            <menuitemradio name=lock id=love disabled>Show some love to MUI</menuitemradio>
+            <menuitemradio name=lock id=show-all defaultchecked>Show all notification content</menuitemradio>
+            <menuitemradio name=lock>Hide sensitive notification content</menuitemradio>
+            <menuitemradio name=lock>Hide all notification content</menuitemradio>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=grouped>Grouped menu</h2>
+    <p class=note>Groups are <code>&lt;fieldset&gt;</code>s, their <code>&lt;legend&gt;</code> as MUI's ListSubheader.</p>
+    <button class=trigger id=grouped-button commandfor=grouped-menu command=toggle-popover>Options</button>
+    <tm-menu>
+        <menulist id=grouped-menu>
+            <fieldset id=category-1>
+                <legend>Category 1</legend>
+                <menuitem>Option 1</menuitem>
+                <menuitem>Option 2</menuitem>
+            </fieldset>
+            <fieldset>
+                <legend>Category 2</legend>
+                <menuitem>Option 3</menuitem>
+                <menuitem>Option 4</menuitem>
+            </fieldset>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=max-height>Max height menu</h2>
+    <p class=note>A height of four and a half items, so it scrolls, as in MUI's demo.</p>
+    <button class="trigger icon" id=long-button commandfor=long-menu command=toggle-popover aria-label="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+    <tm-menu checkmark=none>
+        <menulist id=long-menu style="max-height: 216px; width: 20ch">
+            <menuitemradio name=moon>None</menuitemradio>
+            <menuitemradio name=moon>Atria</menuitemradio>
+            <menuitemradio name=moon>Callisto</menuitemradio>
+            <menuitemradio name=moon>Dione</menuitemradio>
+            <menuitemradio name=moon>Ganymede</menuitemradio>
+            <menuitemradio name=moon>Hangouts Call</menuitemradio>
+            <menuitemradio name=moon>Luna</menuitemradio>
+            <menuitemradio name=moon>Oberon</menuitemradio>
+            <menuitemradio name=moon>Phobos</menuitemradio>
+            <menuitemradio name=moon defaultchecked>Pyxis</menuitemradio>
+            <menuitemradio name=moon>Sedna</menuitemradio>
+            <menuitemradio name=moon>Titania</menuitemradio>
+            <menuitemradio name=moon>Triton</menuitemradio>
+            <menuitemradio name=moon>Umbriel</menuitemradio>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=nested>Nested menu</h2>
+    <p class=note>MUI has no nested menus; the browser does.  A <code>&lt;submenu&gt;</code> opens beside its item, with arrow keys or on hover, and takes the same look.</p>
+    <button class=trigger id=file-button commandfor=file-menu command=toggle-popover>File</button>
+    <tm-menu>
+        <menulist id=file-menu>
+            <menuitem>New</menuitem>
+            <submenu>
+                <menuitem id=recent>Open Recent</menuitem>
+                <menulist id=recent-menu>
+                    <menuitem>Document1.txt</menuitem>
+                    <menuitem>Report.docx</menuitem>
+                    <menuitem>Spreadsheet.xlsx</menuitem>
+                    <hr>
+                    <menuitem>Clear List</menuitem>
+                </menulist>
+            </submenu>
+            <hr>
+            <menuitem>Save</menuitem>
+            <menuitem id=print disabled>Print</menuitem>
+        </menulist>
+    </tm-menu>
+
+    <h2 id=theme>Themed</h2>
+    <p class=note>MUI's theme variables reach in: here <code>--mui-palette-primary-main</code>, for the selected item.</p>
+    <button class=trigger id=themed-button commandfor=themed-menu command=toggle-popover>Sort</button>
+    <tm-menu class=themed checkmark=none>
+        <menulist id=themed-menu>
+            <menuitemradio name=sort defaultchecked>Newest</menuitemradio>
+            <menuitemradio name=sort>Oldest</menuitemradio>
+        </menulist>
+    </tm-menu>
+    </main>
+</body>
+</html>
