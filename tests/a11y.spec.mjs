@@ -128,6 +128,11 @@ const scans = {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#plain')).toHaveCSS('color', 'rgb(25, 118, 210)');
     } },
+    'progress': { settle: async page => {
+        await expect(page.locator('#elevator')).toHaveAttribute('aria-valuenow', /\d/);
+        await expect(page.locator('#accept button.root')).toBeVisible();
+        await page.waitForTimeout(400); // the buttons' color transitions
+    } },
     'paper': { settle: async page => {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#basic')).toHaveCSS('border-radius', '4px');
