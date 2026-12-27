@@ -1,0 +1,123 @@
+/*
+ * MUI's FormControl, FormLabel, FormControlLabel and FormHelperText, as a
+ * stylesheet: the pieces around a radio group (and, later, switches and
+ * checkboxes that aren't tm-checkbox).  Classes on native elements, MUI's
+ * props as data- attributes:
+ *
+ *   <fieldset class=tm-form-control>                 FormControl component="fieldset"
+ *       <legend class=tm-form-label>Gender</legend>  FormLabel component="legend"
+ *       <label class=tm-form-control-label>          FormControlLabel
+ *           <input type=radio class=tm-radio name=gender value=female> Female
+ *       </label>
+ *       <p class=tm-form-helper-text>…</p>           FormHelperText
+ *   </fieldset>
+ *
+ * tm-form-control
+ *   data-error: the label and helper text in the error color.  Also on its
+ *          own once a required control in it is :user-invalid (the browser
+ *          has asked for an answer).
+ *   :disabled (a disabled fieldset): the label and helper text grayed out,
+ *          and every control in it disabled, by the browser.
+ *   Focus inside: the label in the primary color (MUI's focused).
+ *   A required control inside: the label gets MUI's asterisk.
+ * tm-form-control-label
+ *   data-label-placement: end (default), start, top, bottom
+ *   A disabled control inside: the label grayed out.
+ *
+ * Colors follow MUI's CSS-variables theme names, with MUI's default
+ * light-theme values as fallbacks.  In the tm cascade layer: a page's own
+ * styles win over these.
+ */
+@layer tm {
+/* ---------- FormControl ---------- */
+.tm-form-control {
+    display: inline-flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    vertical-align: top;
+}
+
+/* ---------- FormLabel ---------- */
+.tm-form-label {
+    padding: 0;
+    position: relative;
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.4375em;
+    letter-spacing: 0.00938em;
+}
+.tm-form-control:focus-within > .tm-form-label {
+    color: var(--mui-palette-primary-main, #1976d2);
+}
+.tm-form-control:disabled > .tm-form-label {
+    color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+}
+.tm-form-control:is([data-error], :has(:user-invalid)) > .tm-form-label {
+    color: var(--mui-palette-error-main, #d32f2f);
+}
+/* MUI: the asterisk, hidden from screen readers (empty alt text) */
+.tm-form-control:has(:required) > .tm-form-label::after {
+    content: "\2009*" / "";
+}
+
+/* ---------- FormControlLabel ---------- */
+.tm-form-control-label {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* pulls the control out by its padding, so the icon lines up with the text around it */
+    margin-left: -11px;
+    margin-right: 16px;
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.00938em;
+}
+.tm-form-control-label[data-label-placement=start] {
+    flex-direction: row-reverse;
+    margin-left: 16px;
+    margin-right: -11px;
+}
+.tm-form-control-label[data-label-placement=top] {
+    flex-direction: column-reverse;
+    margin-left: 16px;
+    margin-right: 0;
+}
+.tm-form-control-label[data-label-placement=bottom] {
+    flex-direction: column;
+    margin-left: 16px;
+    margin-right: 0;
+}
+.tm-form-control-label:has(:disabled) {
+    cursor: default;
+    color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+}
+
+/* ---------- FormHelperText ---------- */
+.tm-form-helper-text {
+    margin: 3px 0 0;
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 400;
+    font-size: 0.75rem;
+    line-height: 1.66;
+    letter-spacing: 0.03333em;
+    text-align: left;
+}
+.tm-form-control:disabled > .tm-form-helper-text {
+    color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+}
+.tm-form-control:is([data-error], :has(:user-invalid)) > .tm-form-helper-text {
+    color: var(--mui-palette-error-main, #d32f2f);
+}
+}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-radio demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-radio is a stylesheet, not a script; the form pieces around it are another -->
+    <link rel="stylesheet" href="../radio/radio.css">
+    <link rel="stylesheet" href="../form-control/form-control.css">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        // only for the "Check Answer" button (tm-button)
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p { max-width: 70ch; line-height: 1.5; }
+        .value { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); margin-top: 8px; }
+
+        /* MUI's Color demo: pink[800], and pink[600] when checked (a page style wins over the tm layer) */
+        .pink { color: #ad1457; }
+        .pink:checked { color: #d81b60; }
+
+        /* MUI's Customization demo (BpIcon, BpCheckedIcon), on the same input */
+        .bp {
+            --tm-radio-icon-size: 16px;
+            --_bp-face: #f5f8fa;
+            background-image:
+                radial-gradient(circle, transparent 7.5px, rgba(16, 22, 26, 0.2) 7.5px 8px, transparent 8.5px),
+                radial-gradient(circle, rgba(255, 255, 255, 0.8) 0, var(--_bp-face) 8px, transparent 8.5px);
+        }
+        .bp:hover { --_bp-face: #ebf1f5; background-color: transparent; }
+        .bp:checked {
+            --_bp-face: #137cbd;
+            background-image:
+                radial-gradient(circle, #fff 3.2px, transparent 3.6px),
+                radial-gradient(circle, #137cbd 8px, transparent 8.5px);
+        }
+        .bp:checked:hover {
+            background-image:
+                radial-gradient(circle, #fff 3.2px, transparent 3.6px),
+                radial-gradient(circle, #106ba3 8px, transparent 8.5px);
+        }
+        .bp:disabled { background-image: radial-gradient(circle, rgba(206, 217, 224, 0.5) 8px, transparent 8.5px); }
+        .bp:focus-visible { outline: 2px auto rgba(19, 124, 189, 0.6); outline-offset: -7px; }
+
+        /* MUI's useRadioGroup demo: the checked option's label in the primary color */
+        .highlight-checked .tm-form-control-label:has(:checked) { color: var(--mui-palette-primary-main, #1976d2); }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-radio</h1>
+
+    <h2>Radio group</h2>
+    <fieldset class=tm-form-control id=basic>
+        <legend class=tm-form-label>Gender</legend>
+        <div class=tm-radio-group>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=radio-buttons-group value=female checked> Female</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=radio-buttons-group value=male> Male</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=radio-buttons-group value=other> Other</label>
+        </div>
+    </fieldset>
+
+    <h2>Direction</h2>
+    <fieldset class=tm-form-control id=row>
+        <legend class=tm-form-label>Gender</legend>
+        <div class=tm-radio-group data-row>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=row-radio-buttons-group value=female> Female</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=row-radio-buttons-group value=male> Male</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=row-radio-buttons-group value=other> Other</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=row-radio-buttons-group value=disabled disabled> other</label>
+        </div>
+    </fieldset>
+
+    <h2>Controlled</h2>
+    <p>The browser keeps the value: <code>form.elements.name.value</code> reads it, and sets it.</p>
+    <form id=controlled-form>
+        <fieldset class=tm-form-control id=controlled>
+            <legend class=tm-form-label>Gender</legend>
+            <div class=tm-radio-group>
+                <label class=tm-form-control-label><input type=radio class=tm-radio name=controlled-radio-buttons-group value=female checked> Female</label>
+                <label class=tm-form-control-label><input type=radio class=tm-radio name=controlled-radio-buttons-group value=male> Male</label>
+            </div>
+        </fieldset>
+        <div class=value>Value: <output id=controlled-value>female</output></div>
+    </form>
+
+    <h2>Standalone radio buttons</h2>
+    <p>No visible labels: each input is named with <code>aria-label</code>.</p>
+    <div id=standalone>
+        <input type=radio class=tm-radio name=radio-buttons value=a aria-label=A checked>
+        <input type=radio class=tm-radio name=radio-buttons value=b aria-label=B>
+    </div>
+
+    <h2>Size</h2>
+    <div id=size>
+        <input type=radio class=tm-radio name=size-radio-button-demo value=a aria-label=A data-size=small checked>
+        <input type=radio class=tm-radio name=size-radio-button-demo value=b aria-label=B>
+        <input type=radio class=tm-radio name=size-radio-button-demo value=c aria-label=C style="--tm-radio-icon-size: 28px">
+    </div>
+
+    <h2>Color</h2>
+    <div id=color>
+        <input type=radio class=tm-radio name=color-radio-button-demo value=a aria-label=A checked>
+        <input type=radio class=tm-radio name=color-radio-button-demo value=b aria-label=B data-color=secondary>
+        <input type=radio class=tm-radio name=color-radio-button-demo value=c aria-label=C data-color=success>
+        <input type=radio class=tm-radio name=color-radio-button-demo value=d aria-label=D data-color=default>
+        <input type=radio class="tm-radio pink" name=color-radio-button-demo value=e aria-label=E>
+    </div>
+
+    <h2>Label placement</h2>
+    <fieldset class=tm-form-control id=placement>
+        <legend class=tm-form-label>Label placement</legend>
+        <div class=tm-radio-group data-row>
+            <label class=tm-form-control-label data-label-placement=top><input type=radio class=tm-radio name=position value=top checked> Top</label>
+            <label class=tm-form-control-label data-label-placement=start><input type=radio class=tm-radio name=position value=start> Start</label>
+            <label class=tm-form-control-label data-label-placement=bottom><input type=radio class=tm-radio name=position value=bottom> Bottom</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=position value=end> End</label>
+        </div>
+    </fieldset>
+
+    <h2>Show error</h2>
+    <form id=quiz-form>
+        <fieldset class=tm-form-control id=quiz style="margin: 24px">
+            <legend class=tm-form-label>Pop quiz: MUI is…</legend>
+            <div class=tm-radio-group>
+                <label class=tm-form-control-label><input type=radio class=tm-radio name=quiz value=best> The best!</label>
+                <label class=tm-form-control-label><input type=radio class=tm-radio name=quiz value=worst> The worst.</label>
+            </div>
+            <p class=tm-form-helper-text id=quiz-helper aria-live=polite>Choose wisely</p>
+            <!-- FIRST instance: imp-h + precede import the template and define the element -->
+            <tm-button id=check type=submit variant=outlined style="margin: 8px 8px 0 0" imp-h="tree-mui/button/root.html">
+                <script type=precede data-extends=el-maker src="tree-mui/button/el-maker.json"></script>
+                Check Answer
+            </tm-button>
+        </fieldset>
+    </form>
+
+    <h2>Required</h2>
+    <p>
+        Native validation, which MUI leaves to you: submitting with nothing chosen stops the form,
+        and the group turns to the error color (<code>:user-invalid</code>), with no script.
+    </p>
+    <form id=required-form>
+        <fieldset class=tm-form-control id=required>
+            <legend class=tm-form-label>Delivery</legend>
+            <div class=tm-radio-group>
+                <label class=tm-form-control-label><input type=radio class=tm-radio name=delivery value=standard required> Standard</label>
+                <label class=tm-form-control-label><input type=radio class=tm-radio name=delivery value=express> Express</label>
+            </div>
+        </fieldset>
+        <div><button id=required-submit>Submit</button> <output id=required-result></output></div>
+    </form>
+
+    <h2>Disabled group</h2>
+    <fieldset class=tm-form-control id=disabled-group disabled>
+        <legend class=tm-form-label>Gender</legend>
+        <div class=tm-radio-group>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=disabled-group value=female checked> Female</label>
+            <label class=tm-form-control-label><input type=radio class=tm-radio name=disabled-group value=male> Male</label>
+        </div>
+        <p class=tm-form-helper-text>Not available</p>
+    </fieldset>
+
+    <h2>Customization</h2>
+    <fieldset class=tm-form-control id=customized>
+        <legend class=tm-form-label>Gender</legend>
+        <div class=tm-radio-group>
+            <label class=tm-form-control-label><input type=radio class="tm-radio bp" data-color=default data-disable-ripple name=customized-radios value=female checked> Female</label>
+            <label class=tm-form-control-label><input type=radio class="tm-radio bp" data-color=default data-disable-ripple name=customized-radios value=male> Male</label>
+            <label class=tm-form-control-label><input type=radio class="tm-radio bp" data-color=default data-disable-ripple name=customized-radios value=other> Other</label>
+            <label class=tm-form-control-label><input type=radio class="tm-radio bp" data-color=default data-disable-ripple name=customized-radios value=disabled disabled> (Disabled option)</label>
+        </div>
+    </fieldset>
+
+    <h2>Highlight the checked label</h2>
+    <p>MUI's <code>useRadioGroup</code> demo, in CSS: <code>.tm-form-control-label:has(:checked)</code>.</p>
+    <div class="tm-radio-group highlight-checked" role=radiogroup aria-label="Use radio group" id=highlight>
+        <label class=tm-form-control-label><input type=radio class=tm-radio name=use-radio-group value=first checked> First</label>
+        <label class=tm-form-control-label><input type=radio class=tm-radio name=use-radio-group value=second> Second</label>
+    </div>
+
+    <script>
+        // Page code, as in MUI's demos: the radios themselves have none.
+        const $ = id => document.getElementById(id);
+
+        // Controlled: the form keeps the value.
+        const controlled = $('controlled-form').elements['controlled-radio-buttons-group'];
+        $('controlled-form').addEventListener('change', () => { $('controlled-value').value = controlled.value; });
+
+        // Show error: MUI's pop quiz.
+        const quiz = $('quiz-form');
+        const setQuiz = (text, error) => {
+            $('quiz-helper').textContent = text;
+            $('quiz').toggleAttribute('data-error', error);
+        };
+        quiz.addEventListener('change', () => setQuiz('Choose wisely', false));
+        quiz.addEventListener('submit', e => {
+            e.preventDefault();
+            const value = quiz.elements.quiz.value;
+            if (value === 'best') setQuiz('You got it!', false);
+            else if (value === 'worst') setQuiz('Sorry, wrong answer!', true);
+            else setQuiz('Please select an option.', true);
+        });
+
+        // Required: only reached once the browser's validation passes.
+        $('required-form').addEventListener('submit', e => {
+            e.preventDefault();
+            $('required-result').value = `Sent: ${e.target.elements.delivery.value}`;
+        });
+    </script>
+    </main>
+</body>
+</html>

@@ -1,0 +1,202 @@
+/*
+ * MUI's Radio and RadioGroup, as a stylesheet.  No script, no shadow root:
+ * the tm-radio class goes on a native <input type=radio>, so the browser
+ * keeps everything a radio group needs (one checked per name, arrow keys,
+ * Tab to the checked one, the form value, required), and MUI's props are
+ * data- attributes:
+ *
+ *   <fieldset class=tm-form-control>
+ *       <legend class=tm-form-label>Gender</legend>
+ *       <div class=tm-radio-group>
+ *           <label class=tm-form-control-label><input type=radio class=tm-radio name=gender value=female checked> Female</label>
+ *           <label class=tm-form-control-label><input type=radio class=tm-radio name=gender value=male> Male</label>
+ *       </div>
+ *   </fieldset>
+ *
+ * (tm-form-control, tm-form-label and tm-form-control-label are in
+ * form-control/form-control.css.)
+ *
+ * On the input:
+ *   data-color: primary (default), secondary, error, info, success, warning, default
+ *   data-size: medium (default), small
+ *   data-disable-ripple: no hover circle, click ripple or focus ripple
+ *   --tm-radio-icon-size: the icon's size (MUI: the SvgIcon's fontSize), 1.5rem
+ * On the group:
+ *   data-row: side by side (MUI: row)
+ *
+ * The icon is MUI's: a ring (radius 10 of 24, 2 thick) and a dot (radius 5)
+ * that scales in when checked (150ms, easeOut) and out when not (easeIn).
+ * Both are drawn as gradients on the input, as are the hover circle, the
+ * click ripple and the keyboard focus ripple, so the markup is only the input.
+ * In forced colors mode the browser's own radio comes back.
+ *
+ * Colors follow MUI's CSS-variables theme names, with MUI's default
+ * light-theme values as fallbacks.  In the tm cascade layer: a page's own
+ * styles win over these (a page's `color` sets both states, as MUI's sx does).
+ */
+
+/* Animated by transitions and keyframes, so they need a type. */
+@property --_tm-radio-dot { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --_tm-radio-ripple { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --_tm-radio-ripple-opacity { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --_tm-radio-focus { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --_tm-radio-pulse { syntax: '<number>'; inherits: false; initial-value: 1; }
+
+@layer tm {
+.tm-radio {
+    --_tm-radio-main: var(--mui-palette-primary-main, #1976d2);
+    /* MUI: fontSize of the SvgIcon.  small 1.25rem, medium 1.5rem. */
+    --_tm-radio-icon: var(--tm-radio-icon-size, 1.5rem);
+}
+.tm-radio[data-size=small] { --_tm-radio-icon: var(--tm-radio-icon-size, 1.25rem); }
+.tm-radio[data-color=secondary] { --_tm-radio-main: var(--mui-palette-secondary-main, #9c27b0); }
+.tm-radio[data-color=error] { --_tm-radio-main: var(--mui-palette-error-main, #d32f2f); }
+.tm-radio[data-color=info] { --_tm-radio-main: var(--mui-palette-info-main, #0288d1); }
+.tm-radio[data-color=success] { --_tm-radio-main: var(--mui-palette-success-main, #2e7d32); }
+.tm-radio[data-color=warning] { --_tm-radio-main: var(--mui-palette-warning-main, #ed6c02); }
+.tm-radio[data-color=default] { --_tm-radio-main: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54)); }
+
+.tm-radio {
+    /* one icon unit: MUI's icons are drawn in a 24-unit box */
+    --_tm-radio-u: calc(var(--_tm-radio-icon) / 24);
+    /* SwitchBase: 9px of padding around the icon */
+    --_tm-radio-box: calc(var(--_tm-radio-icon) + 18px);
+    --_tm-radio-dot-r: calc(var(--_tm-radio-u) * 5 * var(--_tm-radio-dot));
+    --_tm-radio-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    /* half the antialiasing band at the icon's edges */
+    --_tm-radio-aa: 0.35px;
+
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    width: var(--_tm-radio-box);
+    height: var(--_tm-radio-box);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    outline: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-image:
+        /* the dot */
+        radial-gradient(circle,
+            currentColor calc(var(--_tm-radio-dot-r) - var(--_tm-radio-dot) * var(--_tm-radio-aa)),
+            transparent calc(var(--_tm-radio-dot-r) + var(--_tm-radio-dot) * var(--_tm-radio-aa))),
+        /* the ring */
+        radial-gradient(circle,
+            transparent calc(var(--_tm-radio-u) * 8 - var(--_tm-radio-aa)),
+            currentColor calc(var(--_tm-radio-u) * 8 + var(--_tm-radio-aa)) calc(var(--_tm-radio-u) * 10 - var(--_tm-radio-aa)),
+            transparent calc(var(--_tm-radio-u) * 10 + var(--_tm-radio-aa))),
+        /* the click ripple (TouchRipple, centered) */
+        radial-gradient(circle,
+            rgb(from currentColor r g b / var(--_tm-radio-ripple-opacity)) calc(var(--_tm-radio-box) / 2 * var(--_tm-radio-ripple)),
+            transparent calc(var(--_tm-radio-box) / 2 * var(--_tm-radio-ripple))),
+        /* the keyboard focus ripple, off until :focus-visible */
+        none;
+    transition:
+        --_tm-radio-dot 150ms cubic-bezier(0.4, 0, 1, 1),
+        --_tm-radio-ripple-opacity 550ms var(--_tm-radio-ease),
+        background-color 150ms var(--_tm-radio-ease);
+}
+.tm-radio:checked {
+    --_tm-radio-dot: 1;
+    color: var(--_tm-radio-main);
+    transition:
+        --_tm-radio-dot 150ms cubic-bezier(0, 0, 0.2, 1),
+        --_tm-radio-ripple-opacity 550ms var(--_tm-radio-ease),
+        background-color 150ms var(--_tm-radio-ease);
+}
+.tm-radio:disabled {
+    color: var(--mui-palette-action-disabled, rgba(0, 0, 0, 0.26));
+    cursor: default;
+}
+
+/* hover: the color at MUI's hoverOpacity, checked or not */
+.tm-radio:hover:not(:disabled, [data-disable-ripple]) {
+    background-color: rgb(from var(--_tm-radio-main) r g b / var(--mui-palette-action-hoverOpacity, 0.04));
+}
+@media (hover: none) {
+    .tm-radio:hover:not(:disabled) { background-color: transparent; }
+}
+
+/* click: a ripple grows from the center at 0.3, then fades when released */
+.tm-radio:active:not(:disabled, [data-disable-ripple]) {
+    --_tm-radio-ripple-opacity: 0.3;
+    animation: tm-radio-ripple-enter 550ms var(--_tm-radio-ease);
+}
+@keyframes tm-radio-ripple-enter {
+    from { --_tm-radio-ripple: 0; --_tm-radio-ripple-opacity: 0.1; }
+    to { --_tm-radio-ripple: 1; --_tm-radio-ripple-opacity: 0.3; }
+}
+
+/* keyboard focus: a circle at 0.3 that pulsates (MUI's focusRipple) */
+.tm-radio:focus-visible:not([data-disable-ripple]) {
+    background-image:
+        radial-gradient(circle,
+            currentColor calc(var(--_tm-radio-dot-r) - var(--_tm-radio-dot) * var(--_tm-radio-aa)),
+            transparent calc(var(--_tm-radio-dot-r) + var(--_tm-radio-dot) * var(--_tm-radio-aa))),
+        radial-gradient(circle,
+            transparent calc(var(--_tm-radio-u) * 8 - var(--_tm-radio-aa)),
+            currentColor calc(var(--_tm-radio-u) * 8 + var(--_tm-radio-aa)) calc(var(--_tm-radio-u) * 10 - var(--_tm-radio-aa)),
+            transparent calc(var(--_tm-radio-u) * 10 + var(--_tm-radio-aa))),
+        radial-gradient(circle,
+            rgb(from currentColor r g b / var(--_tm-radio-ripple-opacity)) calc(var(--_tm-radio-box) / 2 * var(--_tm-radio-ripple)),
+            transparent calc(var(--_tm-radio-box) / 2 * var(--_tm-radio-ripple))),
+        radial-gradient(circle,
+            rgb(from currentColor r g b / 0.3) calc(var(--_tm-radio-box) / 2 * var(--_tm-radio-focus) * var(--_tm-radio-pulse)),
+            transparent calc(var(--_tm-radio-box) / 2 * var(--_tm-radio-focus) * var(--_tm-radio-pulse)));
+    animation:
+        tm-radio-focus-enter 550ms var(--_tm-radio-ease),
+        tm-radio-pulsate 2500ms var(--_tm-radio-ease) 200ms infinite;
+}
+.tm-radio:focus-visible:active:not(:disabled, [data-disable-ripple]) {
+    animation:
+        tm-radio-ripple-enter 550ms var(--_tm-radio-ease),
+        tm-radio-pulsate 2500ms var(--_tm-radio-ease) 200ms infinite;
+}
+@keyframes tm-radio-focus-enter {
+    from { --_tm-radio-focus: 0; }
+    to { --_tm-radio-focus: 1; }
+}
+@keyframes tm-radio-pulsate {
+    0% { --_tm-radio-pulse: 1; }
+    50% { --_tm-radio-pulse: 0.92; }
+    100% { --_tm-radio-pulse: 1; }
+}
+/* MUI asks for a focus style of your own when the ripple is off */
+.tm-radio[data-disable-ripple]:focus-visible {
+    outline: 2px solid var(--_tm-radio-main);
+    outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-radio, .tm-radio:checked { transition: none; }
+    .tm-radio:is(:active, :focus-visible) { animation: none; }
+}
+
+/* Forced colors: the browser's own radio, which the system colors reach */
+@media (forced-colors: active) {
+    .tm-radio {
+        appearance: auto;
+        width: auto;
+        height: auto;
+        margin: 13px;
+        background-image: none;
+    }
+    .tm-radio:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+
+/* ---------- RadioGroup (MUI: a FormGroup with role radiogroup) ---------- */
+.tm-radio-group {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+}
+.tm-radio-group[data-row] { flex-direction: row; }
+}

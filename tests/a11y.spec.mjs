@@ -133,6 +133,11 @@ const scans = {
         await expect(page.locator('#accept button.root')).toBeVisible();
         await page.waitForTimeout(400); // the buttons' color transitions
     } },
+    'radio': { settle: async page => {
+        // stylesheets, and the quiz's button
+        await expect(page.locator('#basic input').first()).toHaveCSS('width', '42px');
+        await expect(page.getByRole('button', { name: 'Check Answer' })).toBeVisible();
+    } },
     'paper': { settle: async page => {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#basic')).toHaveCSS('border-radius', '4px');
