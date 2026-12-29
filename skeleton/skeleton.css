@@ -1,0 +1,102 @@
+/*
+ * MUI's Skeleton, as a stylesheet.  No script, no shadow root: the
+ * tm-skeleton class goes on a <span> (MUI's root) or any element, MUI's
+ * props are data- attributes, and the size is plain CSS (MUI's width and
+ * height props become inline styles too):
+ *
+ *   <span class=tm-skeleton></span>                                  a line of text
+ *   <span class=tm-skeleton data-variant=circular style="width: 40px; height: 40px"></span>
+ *   <span class=tm-skeleton data-variant=rectangular data-animation=wave style="width: 210px; height: 118px"></span>
+ *
+ * data-variant: text (default), circular, rectangular, rounded
+ * data-animation: pulse (default), wave, false
+ *
+ * text takes the font size around it: a line's height, drawn at 60% of it
+ * (MUI's scale(1, 0.6)), so a stack of them reads like a paragraph.
+ *
+ * With children, it takes their size and hides them (MUI's "inferring
+ * dimensions"): wrap the real avatar or heading, and the skeleton is exactly
+ * as big.  A width or height in its style wins over the children's.
+ *
+ * Colors follow MUI's CSS-variables theme names (Skeleton.bg for the shape,
+ * action.hover for the wave), with MUI's light-theme values as fallbacks.
+ * In the tm cascade layer: a page's own background-color wins, as MUI's sx
+ * bgcolor does.
+ *
+ * Skeletons set no ARIA, as MUI's don't: an empty span is already silent,
+ * and hidden children are hidden from screen readers too.  Mark the region
+ * that is loading with aria-busy="true" until it's done.
+ */
+@layer tm {
+.tm-skeleton {
+    display: block;
+    background-color: var(--mui-palette-Skeleton-bg, rgba(0, 0, 0, 0.11));
+    height: 1.2em;
+    animation: tm-skeleton-pulse 2s ease-in-out 0.5s infinite;
+}
+
+/* ---------- variants ---------- */
+.tm-skeleton:is(:not([data-variant]), [data-variant=text]) {
+    margin-top: 0;
+    margin-bottom: 0;
+    height: auto;
+    transform-origin: 0 55%;
+    transform: scale(1, 0.6);
+    /* MUI: the radius, stretched back so it looks round after the scale */
+    border-radius: 4px / 6.7px;
+}
+/* a line's height, when there's nothing to size it (MUI: &:empty::before; whitespace counts as nothing here too) */
+.tm-skeleton:is(:not([data-variant]), [data-variant=text]):not(:has(> *))::before {
+    content: "\00a0";
+}
+.tm-skeleton[data-variant=circular] { border-radius: 50%; }
+.tm-skeleton[data-variant=rounded] { border-radius: var(--mui-shape-borderRadius, 4px); }
+
+/* ---------- children: their size, hidden ---------- */
+.tm-skeleton:has(> *) > * { visibility: hidden; }
+.tm-skeleton:has(> *):not([style*="width"]) { max-width: fit-content; }
+.tm-skeleton:has(> *):not([style*="height"]) { height: auto; }
+
+/* ---------- animations ---------- */
+@keyframes tm-skeleton-pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+.tm-skeleton[data-animation=wave] {
+    position: relative;
+    overflow: hidden;
+    animation: none;
+    /* MUI: makes Safari clip the wave to the rounded corners */
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+.tm-skeleton[data-animation=wave]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04)), transparent);
+    transform: translateX(-100%);
+    animation: tm-skeleton-wave 2s linear 0.5s infinite;
+}
+@keyframes tm-skeleton-wave {
+    0% { transform: translateX(-100%); }
+    /* +0.5s of delay between each loop */
+    50% { transform: translateX(100%); }
+    100% { transform: translateX(100%); }
+}
+.tm-skeleton[data-animation=false] { animation: none; }
+
+/* As MUI: no pulse and no wave when the user asks for less motion */
+@media (prefers-reduced-motion: reduce) {
+    .tm-skeleton { animation: none; }
+    .tm-skeleton[data-animation=wave]::after { animation: none; display: none; }
+}
+
+/* Forced colors: a faint background would be painted over; keep the shapes visible */
+@media (forced-colors: active) {
+    .tm-skeleton {
+        forced-color-adjust: none;
+        background-color: GrayText;
+    }
+}
+}

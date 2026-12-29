@@ -138,6 +138,10 @@ const scans = {
         await expect(page.locator('#basic input').first()).toHaveCSS('width', '42px');
         await expect(page.getByRole('button', { name: 'Check Answer' })).toBeVisible();
     } },
+    'skeleton': { settle: async page => {
+        // a stylesheet: settled once it has loaded
+        await expect(page.locator('#usage')).toHaveCSS('display', 'block');
+    } },
     'paper': { settle: async page => {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#basic')).toHaveCSS('border-radius', '4px');

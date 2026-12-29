@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-skeleton demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-skeleton is a stylesheet, not a script (and so is the card around the wave example) -->
+    <link rel="stylesheet" href="../skeleton/skeleton.css">
+    <link rel="stylesheet" href="../paper/paper.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        h3 { font-weight: 400; font-size: 1.15rem; margin: 24px 0 12px; }
+        p { max-width: 70ch; line-height: 1.5; }
+        .stack { display: flex; flex-direction: column; gap: 8px; }
+        .muted { color: rgba(0, 0, 0, 0.6); }
+
+        /* Pulsate example: a row of video cards */
+        .videos { display: flex; overflow: hidden; }
+        .video { width: 210px; margin: 40px 4px 40px 0; flex-shrink: 0; }
+        .thumb { display: block; width: 210px; height: 118px; }
+        .video .meta { padding-top: 4px; }
+        .body2 { font-size: 0.875rem; line-height: 1.43; letter-spacing: 0.01071em; margin: 0 0 0.35em; }
+        .caption { display: block; font-size: 0.75rem; line-height: 1.66; letter-spacing: 0.03333em; color: rgba(0, 0, 0, 0.6); }
+
+        /* Wave example: a card (tm-paper), as MUI's Card */
+        .cards { display: flex; flex-wrap: wrap; }
+        .card { max-width: 345px; width: 345px; margin: 16px; overflow: hidden; }
+        .card .header { display: flex; align-items: center; padding: 16px; gap: 16px; }
+        .card .header .text { flex: 1 1 auto; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: #bdbdbd; color: #fff; font-size: 1.25rem;
+        }
+        .card .content { padding: 16px; }
+        .media { display: block; width: 100%; height: 140px; }
+
+        /* Inferring dimensions */
+        .h1 { font-size: 6rem; font-weight: 300; line-height: 1.167; letter-spacing: -0.01562em; }
+        .h3 { font-size: 3rem; font-weight: 400; line-height: 1.167; }
+        .body1 { font-size: 1rem; line-height: 1.5; letter-spacing: 0.00938em; }
+        .caption-type { font-size: 0.75rem; line-height: 1.66; letter-spacing: 0.03333em; }
+        .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; max-width: 900px; }
+        .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+
+        /* stand-in pictures, drawn in CSS so the page needs nothing from the network */
+        .pic-1 { background: linear-gradient(135deg, #ff8a65, #ba68c8); }
+        .pic-2 { background: linear-gradient(135deg, #4fc3f7, #81c784); }
+        .pic-3 { background: linear-gradient(135deg, #ffd54f, #e57373); }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-skeleton</h1>
+
+    <h2>Usage</h2>
+    <p>The skeleton takes the place of the picture, at its size, until the picture is ready.</p>
+    <div class=row style="gap: 16px">
+        <span class="thumb pic-1" role=img aria-label="A loaded picture"></span>
+        <span class=tm-skeleton id=usage data-variant=rectangular style="width: 210px; height: 118px"></span>
+    </div>
+
+    <h2>Variants</h2>
+    <div class=stack id=variants>
+        <!-- For variant="text", adjust the height via font-size -->
+        <span class=tm-skeleton id=text style="font-size: 1rem"></span>
+        <!-- For other variants, adjust the size with width and height -->
+        <span class=tm-skeleton id=circular data-variant=circular style="width: 40px; height: 40px"></span>
+        <span class=tm-skeleton id=rectangular data-variant=rectangular style="width: 210px; height: 60px"></span>
+        <span class=tm-skeleton id=rounded data-variant=rounded style="width: 210px; height: 60px"></span>
+    </div>
+
+    <h2>Animations</h2>
+    <div style="width: 300px">
+        <span class=tm-skeleton id=pulse></span>
+        <span class=tm-skeleton id=wave data-animation=wave></span>
+        <span class=tm-skeleton id=still data-animation=false></span>
+    </div>
+
+    <h3>Pulsate example</h3>
+    <div class=videos id=videos-loading aria-busy=true aria-label="Videos, loading" role=region>
+        <div class=video>
+            <span class="tm-skeleton" data-variant=rectangular style="width: 210px; height: 118px"></span>
+            <div class=meta>
+                <span class=tm-skeleton></span>
+                <span class=tm-skeleton style="width: 60%"></span>
+            </div>
+        </div>
+        <div class=video>
+            <span class="tm-skeleton" data-variant=rectangular style="width: 210px; height: 118px"></span>
+            <div class=meta>
+                <span class=tm-skeleton></span>
+                <span class=tm-skeleton style="width: 60%"></span>
+            </div>
+        </div>
+        <div class=video>
+            <span class="tm-skeleton" data-variant=rectangular style="width: 210px; height: 118px"></span>
+            <div class=meta>
+                <span class=tm-skeleton></span>
+                <span class=tm-skeleton style="width: 60%"></span>
+            </div>
+        </div>
+    </div>
+    <div class=videos id=videos-loaded role=region aria-label=Videos>
+        <div class=video>
+            <span class="thumb pic-1" role=img aria-label="Don Diablo thumbnail"></span>
+            <div class=meta>
+                <p class=body2>Don Diablo @ Tomorrowland Main Stage 2019 | Official…</p>
+                <span class=caption>Don Diablo</span>
+                <span class=caption>396k views • a week ago</span>
+            </div>
+        </div>
+        <div class=video>
+            <span class="thumb pic-2" role=img aria-label="Queen thumbnail"></span>
+            <div class=meta>
+                <p class=body2>Queen - Greatest Hits</p>
+                <span class=caption>Queen Official</span>
+                <span class=caption>40M views • 3 years ago</span>
+            </div>
+        </div>
+        <div class=video>
+            <span class="thumb pic-3" role=img aria-label="Calvin Harris thumbnail"></span>
+            <div class=meta>
+                <p class=body2>Calvin Harris, Sam Smith - Promises (Official Video)</p>
+                <span class=caption>Calvin Harris</span>
+                <span class=caption>130M views • 10 months ago</span>
+            </div>
+        </div>
+    </div>
+
+    <h3>Wave example</h3>
+    <div class=cards>
+        <article class="tm-paper card" id=card-loading aria-busy=true aria-label="Post, loading">
+            <div class=header>
+                <span class=tm-skeleton data-animation=wave data-variant=circular style="width: 40px; height: 40px"></span>
+                <div class=text>
+                    <span class=tm-skeleton data-animation=wave style="height: 10px; width: 80%; margin-bottom: 6px"></span>
+                    <span class=tm-skeleton data-animation=wave style="height: 10px; width: 40%"></span>
+                </div>
+            </div>
+            <span class=tm-skeleton id=card-media data-animation=wave data-variant=rectangular style="height: 190px"></span>
+            <div class=content>
+                <span class=tm-skeleton data-animation=wave style="height: 10px; margin-bottom: 6px"></span>
+                <span class=tm-skeleton data-animation=wave style="height: 10px; width: 80%"></span>
+            </div>
+        </article>
+        <article class="tm-paper card" aria-label=Post>
+            <div class=header>
+                <span class=avatar aria-hidden=true>T</span>
+                <div class=text>
+                    <div class=body2 style="margin: 0">Ted</div>
+                    <div class="body2 muted" style="margin: 0">5 hours ago</div>
+                </div>
+            </div>
+            <span class="media pic-2" role=img aria-label="Nicola Sturgeon on a TED talk stage"></span>
+            <div class=content>
+                <p class="body2 muted" style="margin: 0">Why First Minister of Scotland Nicola Sturgeon thinks GDP is the wrong measure of a country's success:</p>
+            </div>
+        </article>
+    </div>
+
+    <h2>Inferring dimensions</h2>
+    <p>
+        In text, an empty skeleton takes the font size around it.  Wrapped around real content,
+        it takes that content's size, and hides it.
+    </p>
+    <div class=columns>
+        <div>
+            <div class=h1><span class=tm-skeleton id=infer-h1></span></div>
+            <div class=h3><span class=tm-skeleton id=infer-h3></span></div>
+            <div class=body1><span class=tm-skeleton id=infer-body1></span></div>
+            <div class=caption-type><span class=tm-skeleton id=infer-caption></span></div>
+        </div>
+        <div>
+            <div class=h1>h1</div>
+            <div class=h3>h3</div>
+            <div class=body1>body1</div>
+            <div class=caption-type>caption</div>
+        </div>
+    </div>
+    <div class=columns>
+        <div>
+            <div class=row>
+                <span class=tm-skeleton id=infer-avatar data-variant=circular><span class=avatar>T</span></span>
+                <span class=tm-skeleton id=infer-line style="width: 100%"><span class=body1>.</span></span>
+            </div>
+            <span class=tm-skeleton id=infer-media data-variant=rectangular style="width: 100%"><span style="display: block; padding-top: 57%"></span></span>
+        </div>
+        <div>
+            <div class=row>
+                <span class=avatar aria-hidden=true>T</span>
+                <span class=body1>Ted</span>
+            </div>
+            <span class=pic-3 style="display: block; width: 100%; padding-top: 57%" role=img aria-label="A loaded picture"></span>
+        </div>
+    </div>
+
+    <h2>Color</h2>
+    <p>The color is the background color: a page style wins, as MUI's <code>bgcolor</code> does.</p>
+    <div style="background: #121212; padding: 64px; display: flex; justify-content: center">
+        <span class=tm-skeleton id=dark data-variant=rectangular style="background-color: #212121; width: 210px; height: 118px"></span>
+    </div>
+    </main>
+</body>
+</html>
