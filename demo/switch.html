@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-switch demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- tm-switch is a stylesheet, not a script; the form pieces around it are another -->
+    <link rel="stylesheet" href="../switch/switch.css">
+    <link rel="stylesheet" href="../form-control/form-control.css">
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { max-width: 70ch; line-height: 1.5; }
+        .value { font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); margin-top: 8px; }
+
+        /* MUI's Color demo: PinkSwitch, pink[600].  One color on :checked sets the thumb, track and ripples. */
+        .pink:checked { color: #d81b60; }
+
+        /* MUI's Customization demo: IOSSwitch */
+        .ios { width: 42px; height: 26px; margin: 8px; }
+        .ios::before { inset: 0; border-radius: 13px; background-color: #e9e9ea; opacity: 1; transition: background-color 500ms; }
+        .ios:checked { color: #fff; }
+        .ios:checked::before { background-color: #65c466; opacity: 1; }
+        .ios::after { top: 2px; left: 2px; width: 22px; height: 22px; border: 0; box-shadow: none; }
+        .ios:checked::after { translate: 16px; }
+        .ios:focus-visible::after { outline: 6px solid #33cf4d; outline-offset: 0; }
+        .ios:disabled::before { opacity: 0.7; }
+        .ios:disabled::after { background-color: #f5f5f5; }
+
+        /* MUI's Customization demo: AntSwitch, with Off and On around it */
+        .ant-row { display: flex; align-items: center; gap: 8px; }
+        .ant { width: 28px; height: 16px; }
+        .ant::before { inset: 0; border-radius: 8px; background-color: rgba(0, 0, 0, 0.25); opacity: 1; }
+        .ant:checked { color: #fff; }
+        .ant:checked::before { background-color: #1890ff; opacity: 1; }
+        .ant::after { top: 2px; left: 2px; width: 12px; height: 12px; border: 0; box-shadow: 0 2px 4px 0 rgb(0 35 11 / 20%); transition: translate 200ms, width 200ms; }
+        .ant:checked::after { translate: 12px; }
+        .ant:active::after { width: 15px; }
+        .ant:checked:active::after { translate: 9px; }
+        .ant:focus-visible { outline: 2px solid #1890ff; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main>
+    <h1>tm-switch</h1>
+    <p class=note>MUI's Switch, as a class on a native <code>&lt;input type=checkbox role=switch&gt;</code>: Space toggles it, forms get its value, and screen readers hear a switch, on or off.</p>
+
+    <h2>Basic switches</h2>
+    <div id=basic>
+        <input type=checkbox role=switch class=tm-switch aria-label="Switch demo" checked>
+        <input type=checkbox role=switch class=tm-switch aria-label="Switch demo 2">
+        <input type=checkbox role=switch class=tm-switch aria-label="Switch demo 3" disabled>
+        <input type=checkbox role=switch class=tm-switch aria-label="Switch demo 4" disabled checked>
+    </div>
+
+    <h2>Label</h2>
+    <div class=tm-form-group id=label>
+        <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch checked> Label</label>
+        <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch required> Required</label>
+        <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch disabled> Disabled</label>
+    </div>
+
+    <h2>Size</h2>
+    <div id=size>
+        <input type=checkbox role=switch class=tm-switch data-size=small aria-label=Small checked>
+        <input type=checkbox role=switch class=tm-switch aria-label=Medium checked>
+    </div>
+
+    <h2>Color</h2>
+    <div id=color>
+        <input type=checkbox role=switch class=tm-switch aria-label=Primary checked>
+        <input type=checkbox role=switch class=tm-switch data-color=secondary aria-label=Secondary checked>
+        <input type=checkbox role=switch class=tm-switch data-color=warning aria-label=Warning checked>
+        <input type=checkbox role=switch class=tm-switch data-color=default aria-label=Default checked>
+        <input type=checkbox role=switch class="tm-switch pink" aria-label="Color switch demo" checked>
+        <input type=checkbox role=switch class=tm-switch data-color=success aria-label="Success, disabled" checked disabled>
+    </div>
+
+    <h2>Controlled</h2>
+    <p class=note>The browser keeps the state: <code>input.checked</code> reads it, and sets it.</p>
+    <div>
+        <input type=checkbox role=switch class=tm-switch id=controlled aria-label=Controlled checked>
+        <div class=value>Checked: <output id=controlled-value>true</output></div>
+    </div>
+
+    <h2>Switches with FormGroup</h2>
+    <fieldset class=tm-form-control id=group>
+        <legend class=tm-form-label>Assign responsibility</legend>
+        <div class=tm-form-group>
+            <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch name=gilad checked> Gilad Gray</label>
+            <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch name=jason> Jason Killian</label>
+            <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch name=antoine checked> Antoine Llorente</label>
+        </div>
+        <p class=tm-form-helper-text>Be careful</p>
+    </fieldset>
+
+    <h2>Customization</h2>
+    <p class=note>A page's own styles win over the stylesheet's: MUI's iOS-style and Ant Design switches, restyling the track (<code>::before</code>) and the thumb (<code>::after</code>).</p>
+    <div class=tm-form-group id=custom>
+        <label class=tm-form-control-label><input type=checkbox role=switch class="tm-switch ios" checked> iOS style</label>
+        <div class=ant-row id=ant-row>
+            <span aria-hidden=true>Off</span>
+            <input type=checkbox role=switch class="tm-switch ant" aria-label="ant design" checked>
+            <span aria-hidden=true>On</span>
+        </div>
+    </div>
+
+    <h2>Label placement</h2>
+    <fieldset class=tm-form-control id=placement>
+        <legend class=tm-form-label>Label placement</legend>
+        <div class=tm-form-group data-row>
+            <label class=tm-form-control-label data-label-placement=top><input type=checkbox role=switch class=tm-switch> Top</label>
+            <label class=tm-form-control-label data-label-placement=start><input type=checkbox role=switch class=tm-switch> Start</label>
+            <label class=tm-form-control-label data-label-placement=bottom><input type=checkbox role=switch class=tm-switch> Bottom</label>
+            <label class=tm-form-control-label><input type=checkbox role=switch class=tm-switch> End</label>
+        </div>
+    </fieldset>
+
+    <h2>Edge</h2>
+    <p class=note><code>data-edge=start</code> and <code>end</code> pull a switch out by 8px, so its track lines up with the content around it.</p>
+    <div id=edge style="border-left: 1px dashed #ccc; border-right: 1px dashed #ccc; width: 240px; display: flex; justify-content: space-between">
+        <input type=checkbox role=switch class=tm-switch data-edge=start aria-label="Edge start">
+        <input type=checkbox role=switch class=tm-switch data-edge=end aria-label="Edge end">
+    </div>
+    </main>
+
+    <script type=module>
+        // MUI's Controlled demo: the page reads the state from the input
+        const controlled = document.getElementById('controlled');
+        controlled.addEventListener('change', () => {
+            document.getElementById('controlled-value').value = String(controlled.checked);
+        });
+    </script>
+</body>
+</html>

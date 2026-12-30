@@ -1,0 +1,248 @@
+/*
+ * MUI's Switch, as a stylesheet.  No script, no shadow root: the tm-switch
+ * class goes on a native <input type=checkbox role=switch>, so the browser
+ * keeps everything a checkbox does (Space toggles, the form value, required,
+ * disabled by a fieldset), and screen readers hear a switch, "on" or "off".
+ * MUI's Switch renders the same input, with the same role.
+ *
+ *   <label class=tm-form-control-label>
+ *       <input type=checkbox role=switch class=tm-switch checked> Label
+ *   </label>
+ *
+ * (tm-form-control-label and the rest are in form-control/form-control.css.)
+ *
+ * A page's own color on :checked sets the thumb, the track and the ripples.
+ *
+ * On the input:
+ *   data-color: primary (default), secondary, error, info, success, warning, default
+ *   data-size: medium (default), small
+ *   data-edge: start, end (MUI: edge, the negative margin that lines it up with text)
+ *   data-disable-ripple: no hover circle, click ripple or focus ripple
+ *
+ * MUI's parts, on the one input: the track is ::before, and the thumb is
+ * ::after, with its shadow (elevation 1).  The hover circle, the click
+ * ripple and the keyboard focus ripple are rings of box-shadow around the
+ * thumb, so they move with it, as MUI's switchBase does.
+ *
+ * Colors follow MUI's CSS-variables theme names (Switch.defaultColor,
+ * opacity.switchTrack …), with MUI's light-theme values as fallbacks.  In the
+ * tm cascade layer: a page's own styles win over these.
+ */
+
+/* Animated by keyframes, so they need a type. */
+@property --_tm-switch-ripple { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --_tm-switch-ripple-opacity { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --_tm-switch-focus { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --_tm-switch-pulse { syntax: '<number>'; inherits: false; initial-value: 1; }
+
+@layer tm {
+.tm-switch {
+    --_tm-switch-main: var(--mui-palette-primary-main, #1976d2);
+    /* the checked thumb when disabled: MUI's lighten(main, 0.62) */
+    --_tm-switch-disabled: var(--mui-palette-Switch-primaryDisabledColor, color-mix(in srgb, var(--_tm-switch-main) 38%, #fff));
+    /* medium: a 58 x 38 box, a 34 x 14 track inside 12px of padding, a 20px thumb in a 38px circle that moves 20px */
+    --_tm-switch-inset: 12px;
+    --_tm-switch-thumb: 20px;
+    --_tm-switch-base: 38px;
+    --_tm-switch-travel: 20px;
+    --_tm-switch-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tm-switch[data-color=secondary] {
+    --_tm-switch-main: var(--mui-palette-secondary-main, #9c27b0);
+    --_tm-switch-disabled: var(--mui-palette-Switch-secondaryDisabledColor, color-mix(in srgb, var(--_tm-switch-main) 38%, #fff));
+}
+.tm-switch[data-color=error] {
+    --_tm-switch-main: var(--mui-palette-error-main, #d32f2f);
+    --_tm-switch-disabled: var(--mui-palette-Switch-errorDisabledColor, color-mix(in srgb, var(--_tm-switch-main) 38%, #fff));
+}
+.tm-switch[data-color=info] {
+    --_tm-switch-main: var(--mui-palette-info-main, #0288d1);
+    --_tm-switch-disabled: var(--mui-palette-Switch-infoDisabledColor, color-mix(in srgb, var(--_tm-switch-main) 38%, #fff));
+}
+.tm-switch[data-color=success] {
+    --_tm-switch-main: var(--mui-palette-success-main, #2e7d32);
+    --_tm-switch-disabled: var(--mui-palette-Switch-successDisabledColor, color-mix(in srgb, var(--_tm-switch-main) 38%, #fff));
+}
+.tm-switch[data-color=warning] {
+    --_tm-switch-main: var(--mui-palette-warning-main, #ed6c02);
+    --_tm-switch-disabled: var(--mui-palette-Switch-warningDisabledColor, color-mix(in srgb, var(--_tm-switch-main) 38%, #fff));
+}
+/* small: 40 x 24, 7px of padding, a 16px thumb in a 24px circle that moves 16px */
+.tm-switch[data-size=small] {
+    --_tm-switch-inset: 7px;
+    --_tm-switch-thumb: 16px;
+    --_tm-switch-base: 24px;
+    --_tm-switch-travel: 16px;
+}
+
+/* ---------- the root: the input itself ---------- */
+.tm-switch {
+    appearance: none;
+    position: relative;
+    z-index: 0;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    box-sizing: border-box;
+    width: calc(var(--_tm-switch-travel) + var(--_tm-switch-base));
+    height: var(--_tm-switch-base);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* the thumb's color (MUI: the switchBase's), and its ripples' */
+    color: var(--mui-palette-Switch-defaultColor, #fff);
+    --_tm-switch-ripple-color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+    --_tm-switch-hover: transparent;
+}
+.tm-switch[data-edge=start] { margin-left: -8px; }
+.tm-switch[data-edge=end] { margin-right: -8px; }
+/* checked: the thumb in main, and the track, ripples and hover circle follow the
+   thumb's color, so a page's own :checked color sets them all (MUI's sx) */
+.tm-switch:checked {
+    color: var(--_tm-switch-main);
+    --_tm-switch-ripple-color: currentColor;
+}
+.tm-switch[data-color=default]:checked {
+    color: var(--mui-palette-Switch-defaultColor, #fff);
+    --_tm-switch-ripple-color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+}
+.tm-switch:disabled {
+    cursor: default;
+    color: var(--mui-palette-Switch-defaultDisabledColor, #f5f5f5);
+}
+.tm-switch:checked:disabled { color: var(--_tm-switch-disabled); }
+.tm-switch[data-color=default]:checked:disabled { color: var(--mui-palette-Switch-defaultDisabledColor, #f5f5f5); }
+@media print {
+    .tm-switch { print-color-adjust: exact; }
+}
+
+/* ---------- the track ---------- */
+.tm-switch::before {
+    content: "";
+    position: absolute;
+    inset: var(--_tm-switch-inset);
+    z-index: -1;
+    border-radius: 7px;
+    background-color: var(--mui-palette-common-onBackground, #000);
+    opacity: var(--mui-opacity-switchTrack, 0.38);
+    transition:
+        opacity 150ms var(--_tm-switch-ease),
+        background-color 150ms var(--_tm-switch-ease);
+}
+.tm-switch:checked::before {
+    background-color: currentColor;
+    opacity: 0.5;
+}
+.tm-switch:checked:disabled::before { background-color: var(--_tm-switch-main); }
+.tm-switch[data-color=default]:checked::before { background-color: var(--mui-palette-common-onBackground, #000); }
+.tm-switch:disabled::before { opacity: var(--mui-opacity-switchTrackDisabled, 0.12); }
+
+/* ---------- the thumb, and its rings ---------- */
+.tm-switch::after {
+    content: "";
+    position: absolute;
+    top: calc((var(--_tm-switch-base) - var(--_tm-switch-thumb)) / 2);
+    left: calc((var(--_tm-switch-base) - var(--_tm-switch-thumb)) / 2);
+    box-sizing: border-box;
+    width: var(--_tm-switch-thumb);
+    height: var(--_tm-switch-thumb);
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background-color: currentColor;
+    translate: 0;
+    /* rings out to the 38px circle (24px small), from the thumb's edge:
+       the click ripple, the focus ripple, the hover circle, then the thumb's own shadow */
+    --_tm-switch-r: calc(var(--_tm-switch-base) / 2);
+    --_tm-switch-t: calc(var(--_tm-switch-thumb) / 2);
+    box-shadow:
+        0 0 0 calc(var(--_tm-switch-r) * var(--_tm-switch-ripple) - var(--_tm-switch-t))
+            rgb(from var(--_tm-switch-ripple-color) r g b / var(--_tm-switch-ripple-opacity)),
+        0 0 0 calc(var(--_tm-switch-r) * var(--_tm-switch-focus) * var(--_tm-switch-pulse) - var(--_tm-switch-t))
+            rgb(from var(--_tm-switch-ripple-color) r g b / calc(0.3 * var(--_tm-switch-focus))),
+        0 0 0 calc(var(--_tm-switch-r) - var(--_tm-switch-t)) var(--_tm-switch-hover),
+        var(--mui-shadows-1, 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12));
+    transition:
+        translate 150ms var(--_tm-switch-ease),
+        --_tm-switch-ripple-opacity 550ms var(--_tm-switch-ease);
+}
+.tm-switch:checked::after { translate: var(--_tm-switch-travel); }
+
+/* hover: the circle in action.active (main when checked) at MUI's hoverOpacity */
+.tm-switch:hover:not(:disabled, [data-disable-ripple]) {
+    --_tm-switch-hover: rgb(from var(--mui-palette-action-active, rgba(0, 0, 0, 0.54)) r g b / var(--mui-palette-action-hoverOpacity, 0.04));
+}
+.tm-switch:checked:hover:not(:disabled, [data-disable-ripple], [data-color=default]) {
+    --_tm-switch-hover: rgb(from currentColor r g b / var(--mui-palette-action-hoverOpacity, 0.04));
+}
+@media (hover: none) {
+    .tm-switch:hover { --_tm-switch-hover: transparent; }
+}
+
+/* click: a ripple grows from the thumb's center at 0.3, then fades when released */
+.tm-switch:active:not(:disabled, [data-disable-ripple])::after {
+    --_tm-switch-ripple-opacity: 0.3;
+    animation: tm-switch-ripple-enter 550ms var(--_tm-switch-ease);
+}
+@keyframes tm-switch-ripple-enter {
+    from { --_tm-switch-ripple: 0; --_tm-switch-ripple-opacity: 0.1; }
+    to { --_tm-switch-ripple: 1; --_tm-switch-ripple-opacity: 0.3; }
+}
+
+/* keyboard focus: a circle at 0.3 that pulsates (MUI's focusRipple).  Unchecked,
+   MUI's is the thumb's white, which can't be seen on a white page: gray here. */
+.tm-switch:focus-visible:not([data-disable-ripple])::after {
+    --_tm-switch-focus: 1;
+    animation:
+        tm-switch-focus-enter 550ms var(--_tm-switch-ease),
+        tm-switch-pulsate 2500ms var(--_tm-switch-ease) 200ms infinite;
+}
+.tm-switch:focus-visible:active:not(:disabled, [data-disable-ripple])::after {
+    animation:
+        tm-switch-ripple-enter 550ms var(--_tm-switch-ease),
+        tm-switch-pulsate 2500ms var(--_tm-switch-ease) 200ms infinite;
+}
+@keyframes tm-switch-focus-enter {
+    from { --_tm-switch-focus: 0; }
+    to { --_tm-switch-focus: 1; }
+}
+@keyframes tm-switch-pulsate {
+    0% { --_tm-switch-pulse: 1; }
+    50% { --_tm-switch-pulse: 0.92; }
+    100% { --_tm-switch-pulse: 1; }
+}
+/* MUI asks for a focus style of your own when the ripple is off */
+.tm-switch[data-disable-ripple]:focus-visible {
+    outline: 2px solid var(--_tm-switch-ripple-color);
+    outline-offset: 0;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .tm-switch::before, .tm-switch::after { transition: none; }
+    .tm-switch:is(:active, :focus-visible):not([data-disable-ripple])::after,
+    .tm-switch:focus-visible:active:not(:disabled, [data-disable-ripple])::after { animation: none; }
+}
+
+/* ---------- Windows high contrast ---------- */
+/* The thumb and track are backgrounds, which forced colors would paint over
+   (MUI's thumb disappears; it only outlines the track).  System colors here. */
+@media (forced-colors: active) {
+    .tm-switch { forced-color-adjust: none; color: ButtonText; }
+    .tm-switch:checked { color: Highlight; }
+    .tm-switch:disabled { color: GrayText; }
+    .tm-switch::before {
+        box-sizing: border-box;
+        border: 1px solid ButtonBorder;
+        background-color: Canvas;
+        opacity: 1;
+    }
+    .tm-switch:checked::before { background-color: Highlight; border-color: Highlight; opacity: 0.5; }
+    .tm-switch:disabled::before { border-color: GrayText; background-color: Canvas; opacity: 1; }
+    .tm-switch::after { box-shadow: none; border-color: Canvas; }
+    .tm-switch:focus-visible { outline: 2px solid Highlight; outline-offset: 0; }
+}
+}

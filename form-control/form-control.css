@@ -1,7 +1,7 @@
 /*
  * MUI's FormControl, FormLabel, FormControlLabel and FormHelperText, as a
- * stylesheet: the pieces around a radio group (and, later, switches and
- * checkboxes that aren't tm-checkbox).  Classes on native elements, MUI's
+ * stylesheet: the pieces around radio groups and switches (and checkboxes
+ * that aren't tm-checkbox).  Classes on native elements, MUI's
  * props as data- attributes:
  *
  *   <fieldset class=tm-form-control>                 FormControl component="fieldset"
@@ -23,6 +23,9 @@
  * tm-form-control-label
  *   data-label-placement: end (default), start, top, bottom
  *   A disabled control inside: the label grayed out.
+ *   A required checkbox or switch inside: MUI's asterisk after the label.
+ * tm-form-group (FormGroup): the controls in a column
+ *   data-row: side by side
  *
  * Colors follow MUI's CSS-variables theme names, with MUI's default
  * light-theme values as fallbacks.  In the tm cascade layer: a page's own
@@ -98,10 +101,23 @@
     margin-left: 16px;
     margin-right: 0;
 }
+/* MUI: the asterisk after a required checkbox's or switch's label, hidden from screen readers.
+   Not a radio's: a required radio group gets it on the group's label. */
+.tm-form-control-label:has(> input[type=checkbox]:required)::after {
+    content: "\2009*" / "";
+}
 .tm-form-control-label:has(:disabled) {
     cursor: default;
     color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
 }
+
+/* ---------- FormGroup ---------- */
+.tm-form-group {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+}
+.tm-form-group[data-row] { flex-direction: row; }
 
 /* ---------- FormHelperText ---------- */
 .tm-form-helper-text {

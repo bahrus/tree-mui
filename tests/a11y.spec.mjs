@@ -142,6 +142,10 @@ const scans = {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#usage')).toHaveCSS('display', 'block');
     } },
+    'switch': { settle: async page => {
+        // a stylesheet: settled once it has loaded
+        await expect(page.locator('#basic input').first()).toHaveCSS('width', '58px');
+    } },
     'tabs': { settle: async page => {
         // a stylesheet: settled once it has loaded, and the indicator has followed the font
         await expect(page.locator('#basic [role=tab]').first()).toHaveCSS('min-height', '48px');
