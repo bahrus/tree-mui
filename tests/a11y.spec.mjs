@@ -142,6 +142,12 @@ const scans = {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#usage')).toHaveCSS('display', 'block');
     } },
+    'table': { settle: async page => {
+        // the stylesheet, and the checkboxes and icon buttons in the tables
+        await expect(page.locator('#basic thead th').first()).toHaveCSS('font-weight', '500');
+        await expect(page.getByRole('checkbox', { name: 'select all desserts' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Eclair history' })).toBeVisible();
+    } },
     'paper': { settle: async page => {
         // a stylesheet: settled once it has loaded
         await expect(page.locator('#basic')).toHaveCSS('border-radius', '4px');

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tm-table demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <!-- the table elements are a stylesheet, not a script; the paper around them is another -->
+    <link rel="stylesheet" href="../table/table.css">
+    <link rel="stylesheet" href="../paper/paper.css">
+    <!-- #include virtual="/imports.html" -->
+    <script type=module>
+        // only for the checkboxes and icon buttons in the tables (tm-checkbox, tm-icon-button)
+        import 'be-hive/be-hive.js';
+        import 'imp-h/imp-h.js';
+        import 'el-maker/def.js';
+    </script>
+    <style>
+        body { font-family: Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: rgba(0,0,0,.87); }
+        h2 { font-weight: 400; font-size: 1.5rem; margin: 32px 0 16px; }
+        p.note { max-width: 70ch; line-height: 1.5; }
+        section { max-width: 900px; }
+
+        /* Basic and Dense: no border under the last row (MUI's '&:last-child td, &:last-child th': { border: 0 }) */
+        .no-last-border > tbody > tr:last-child > * { border: 0; }
+
+        /* Sorting & selecting: MUI's EnhancedTableToolbar, a Toolbar */
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            min-height: 56px;
+            padding-left: 16px;
+            padding-right: 8px;
+        }
+        @media (min-width: 600px) { .table-toolbar { min-height: 64px; } }
+        .table-toolbar.has-selection { background-color: rgb(from #1976d2 r g b / 0.12); }
+        .table-toolbar > h3 { flex: 1 1 100%; margin: 0; font-weight: 500; font-size: 1.25rem; line-height: 1.6; letter-spacing: 0.0075em; }
+        .table-toolbar.has-selection > h3 { font-weight: 400; font-size: 1rem; line-height: 1.75; letter-spacing: 0.00938em; }
+        .table-toolbar .delete, .table-toolbar.has-selection .filter { display: none; }
+        .table-toolbar.has-selection .delete { display: inline-flex; }
+        #enhanced > tbody > tr:not(.empty-rows) { cursor: pointer; }
+
+        /* Customization: MUI's StyledTableCell and StyledTableRow */
+        #customized > thead > tr > th { background-color: #000; color: #fff; }
+        #customized > tbody > tr:nth-of-type(odd) { background-color: rgba(0, 0, 0, 0.04); }
+        #customized > tbody > tr:last-child > * { border: 0; }
+
+        /* Collapsible table: the summary row has no border; the details row has no vertical padding */
+        #collapsible > tbody > .summary-row > * { border-bottom: unset; }
+        #collapsible .detail-cell { padding-top: 0; padding-bottom: 0; }
+        #collapsible .history { margin: 8px; }
+        #collapsible .history > h3 { margin: 0 0 0.35em; font-weight: 500; font-size: 1.25rem; line-height: 1.6; letter-spacing: 0.0075em; }
+        #collapsible tm-icon-button[aria-expanded=true] .when-closed,
+        #collapsible tm-icon-button:not([aria-expanded=true]) .when-open { display: none; }
+
+        /* Sticky header and column grouping: MUI's Paper sx={{ width: '100%', overflow: 'hidden' }} */
+        .sticky-paper { width: 100%; overflow: hidden; }
+        .sticky-paper > .tm-table-container { max-height: 440px; }
+    </style>
+</head>
+<body>
+    <be-hive></be-hive>
+    <main>
+    <h1>tm-table</h1>
+    <p class=note>MUI's Table, TableContainer, TableHead, TableBody, TableFooter, TableRow, TableCell, TableSortLabel and TablePagination, as one stylesheet over the native table elements.</p>
+
+    <section>
+    <h2>Basic table</h2>
+    <div class="tm-table-container tm-paper">
+        <table class="tm-table no-last-border" id=basic style="min-width: 650px" aria-label="simple table">
+            <thead>
+                <tr><th scope=col>Dessert (100g serving)</th><th scope=col data-align=right>Calories</th><th scope=col data-align=right>Fat&nbsp;(g)</th><th scope=col data-align=right>Carbs&nbsp;(g)</th><th scope=col data-align=right>Protein&nbsp;(g)</th></tr>
+            </thead>
+            <tbody>
+            <tr><th scope=row>Frozen yoghurt</th><td data-align=right>159</td><td data-align=right>6</td><td data-align=right>24</td><td data-align=right>4</td></tr>
+            <tr><th scope=row>Ice cream sandwich</th><td data-align=right>237</td><td data-align=right>9</td><td data-align=right>37</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Eclair</th><td data-align=right>262</td><td data-align=right>16</td><td data-align=right>24</td><td data-align=right>6</td></tr>
+            <tr><th scope=row>Cupcake</th><td data-align=right>305</td><td data-align=right>3.7</td><td data-align=right>67</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Gingerbread</th><td data-align=right>356</td><td data-align=right>16</td><td data-align=right>49</td><td data-align=right>3.9</td></tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>Dense table</h2>
+    <div class="tm-table-container tm-paper">
+        <table class="tm-table no-last-border" id=dense data-size=small style="min-width: 650px" aria-label="a dense table">
+            <thead>
+                <tr><th scope=col>Dessert (100g serving)</th><th scope=col data-align=right>Calories</th><th scope=col data-align=right>Fat&nbsp;(g)</th><th scope=col data-align=right>Carbs&nbsp;(g)</th><th scope=col data-align=right>Protein&nbsp;(g)</th></tr>
+            </thead>
+            <tbody>
+            <tr><th scope=row>Frozen yoghurt</th><td data-align=right>159</td><td data-align=right>6</td><td data-align=right>24</td><td data-align=right>4</td></tr>
+            <tr><th scope=row>Ice cream sandwich</th><td data-align=right>237</td><td data-align=right>9</td><td data-align=right>37</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Eclair</th><td data-align=right>262</td><td data-align=right>16</td><td data-align=right>24</td><td data-align=right>6</td></tr>
+            <tr><th scope=row>Cupcake</th><td data-align=right>305</td><td data-align=right>3.7</td><td data-align=right>67</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Gingerbread</th><td data-align=right>356</td><td data-align=right>16</td><td data-align=right>49</td><td data-align=right>3.9</td></tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>Sorting &amp; selecting</h2>
+    <p class=note>The column headers sort: the header cell's <code>aria-sort</code> sets the label's arrow, and screen readers announce it.  A click on a row, or its checkbox, selects it.</p>
+    <div class=tm-paper style="margin-bottom: 16px">
+        <div class=table-toolbar id=enhanced-toolbar>
+            <h3 id=enhanced-title>Nutrition</h3>
+            <tm-icon-button class=delete aria-label=Delete title=Delete imp-h="tree-mui/icon-button/root.html"><script type=precede data-extends=el-maker src="tree-mui/icon-button/el-maker.json"></script><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></tm-icon-button>
+            <tm-icon-button class=filter aria-label="Filter list" title="Filter list"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M10 18h4v-2h-4zM3 6v2h18V6zm3 7h12v-2H6z"/></svg></tm-icon-button>
+        </div>
+        <div class=tm-table-container>
+            <table class=tm-table id=enhanced style="min-width: 750px" aria-labelledby=enhanced-title>
+                <thead>
+                    <tr>
+                        <td data-padding=checkbox><tm-checkbox id=select-all aria-label="select all desserts" imp-h="tree-mui/checkbox/root.html"><script type=precede data-extends=el-maker src="tree-mui/checkbox/el-maker.json"></script></tm-checkbox></td>
+                        <th scope=col data-padding=none data-sort=name><button class=tm-table-sort-label>Dessert (100g serving)</button></th>
+                        <th scope=col data-align=right data-sort=calories aria-sort=ascending><button class=tm-table-sort-label>Calories</button></th>
+                        <th scope=col data-align=right data-sort=fat><button class=tm-table-sort-label>Fat (g)</button></th>
+                        <th scope=col data-align=right data-sort=carbs><button class=tm-table-sort-label>Carbs (g)</button></th>
+                        <th scope=col data-align=right data-sort=protein><button class=tm-table-sort-label>Protein (g)</button></th>
+                    </tr>
+                </thead>
+                <tbody>
+            <tr data-hover data-name="Cupcake" data-calories=305 data-fat=3.7 data-carbs=67 data-protein=4.3><td data-padding=checkbox><tm-checkbox aria-label="Cupcake"></tm-checkbox></td><th scope=row data-padding=none>Cupcake</th><td data-align=right>305</td><td data-align=right>3.7</td><td data-align=right>67</td><td data-align=right>4.3</td></tr>
+            <tr data-hover data-name="Donut" data-calories=452 data-fat=25 data-carbs=51 data-protein=4.9><td data-padding=checkbox><tm-checkbox aria-label="Donut"></tm-checkbox></td><th scope=row data-padding=none>Donut</th><td data-align=right>452</td><td data-align=right>25</td><td data-align=right>51</td><td data-align=right>4.9</td></tr>
+            <tr data-hover data-name="Eclair" data-calories=262 data-fat=16 data-carbs=24 data-protein=6><td data-padding=checkbox><tm-checkbox aria-label="Eclair"></tm-checkbox></td><th scope=row data-padding=none>Eclair</th><td data-align=right>262</td><td data-align=right>16</td><td data-align=right>24</td><td data-align=right>6</td></tr>
+            <tr data-hover data-name="Frozen yoghurt" data-calories=159 data-fat=6 data-carbs=24 data-protein=4><td data-padding=checkbox><tm-checkbox aria-label="Frozen yoghurt"></tm-checkbox></td><th scope=row data-padding=none>Frozen yoghurt</th><td data-align=right>159</td><td data-align=right>6</td><td data-align=right>24</td><td data-align=right>4</td></tr>
+            <tr data-hover data-name="Gingerbread" data-calories=356 data-fat=16 data-carbs=49 data-protein=3.9><td data-padding=checkbox><tm-checkbox aria-label="Gingerbread"></tm-checkbox></td><th scope=row data-padding=none>Gingerbread</th><td data-align=right>356</td><td data-align=right>16</td><td data-align=right>49</td><td data-align=right>3.9</td></tr>
+            <tr data-hover data-name="Honeycomb" data-calories=408 data-fat=3.2 data-carbs=87 data-protein=6.5><td data-padding=checkbox><tm-checkbox aria-label="Honeycomb"></tm-checkbox></td><th scope=row data-padding=none>Honeycomb</th><td data-align=right>408</td><td data-align=right>3.2</td><td data-align=right>87</td><td data-align=right>6.5</td></tr>
+            <tr data-hover data-name="Ice cream sandwich" data-calories=237 data-fat=9 data-carbs=37 data-protein=4.3><td data-padding=checkbox><tm-checkbox aria-label="Ice cream sandwich"></tm-checkbox></td><th scope=row data-padding=none>Ice cream sandwich</th><td data-align=right>237</td><td data-align=right>9</td><td data-align=right>37</td><td data-align=right>4.3</td></tr>
+            <tr data-hover data-name="Jelly Bean" data-calories=375 data-fat=0 data-carbs=94 data-protein=0><td data-padding=checkbox><tm-checkbox aria-label="Jelly Bean"></tm-checkbox></td><th scope=row data-padding=none>Jelly Bean</th><td data-align=right>375</td><td data-align=right>0</td><td data-align=right>94</td><td data-align=right>0</td></tr>
+            <tr data-hover data-name="KitKat" data-calories=518 data-fat=26 data-carbs=65 data-protein=7><td data-padding=checkbox><tm-checkbox aria-label="KitKat"></tm-checkbox></td><th scope=row data-padding=none>KitKat</th><td data-align=right>518</td><td data-align=right>26</td><td data-align=right>65</td><td data-align=right>7</td></tr>
+            <tr data-hover data-name="Lollipop" data-calories=392 data-fat=0.2 data-carbs=98 data-protein=0><td data-padding=checkbox><tm-checkbox aria-label="Lollipop"></tm-checkbox></td><th scope=row data-padding=none>Lollipop</th><td data-align=right>392</td><td data-align=right>0.2</td><td data-align=right>98</td><td data-align=right>0</td></tr>
+            <tr data-hover data-name="Marshmallow" data-calories=318 data-fat=0 data-carbs=81 data-protein=2><td data-padding=checkbox><tm-checkbox aria-label="Marshmallow"></tm-checkbox></td><th scope=row data-padding=none>Marshmallow</th><td data-align=right>318</td><td data-align=right>0</td><td data-align=right>81</td><td data-align=right>2</td></tr>
+            <tr data-hover data-name="Nougat" data-calories=360 data-fat=19 data-carbs=9 data-protein=37><td data-padding=checkbox><tm-checkbox aria-label="Nougat"></tm-checkbox></td><th scope=row data-padding=none>Nougat</th><td data-align=right>360</td><td data-align=right>19</td><td data-align=right>9</td><td data-align=right>37</td></tr>
+            <tr data-hover data-name="Oreo" data-calories=437 data-fat=18 data-carbs=63 data-protein=4><td data-padding=checkbox><tm-checkbox aria-label="Oreo"></tm-checkbox></td><th scope=row data-padding=none>Oreo</th><td data-align=right>437</td><td data-align=right>18</td><td data-align=right>63</td><td data-align=right>4</td></tr>
+                    <tr class=empty-rows hidden><td colspan=6></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class=tm-table-pagination id=enhanced-pagination>
+            <label for=enhanced-rows-per-page>Rows per page:</label>
+            <select id=enhanced-rows-per-page><option>5</option><option>10</option><option>25</option></select>
+            <p>1–5 of 13</p>
+            <div class=tm-table-pagination-actions>
+                <tm-icon-button color=inherit data-action=previous aria-label="Go to previous page" title="Go to previous page" disabled><svg viewBox="0 0 24 24" aria-hidden=true><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg></tm-icon-button>
+                <tm-icon-button color=inherit data-action=next aria-label="Go to next page" title="Go to next page"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></tm-icon-button>
+            </div>
+        </div>
+    </div>
+    <tm-checkbox id=dense-padding>Dense padding</tm-checkbox>
+    </section>
+
+    <section>
+    <h2>Customization</h2>
+    <p class=note>A page's own styles win over the stylesheet's: a black header, and striped rows.</p>
+    <div class="tm-table-container tm-paper">
+        <table class=tm-table id=customized style="min-width: 700px" aria-label="customized table">
+            <thead>
+                <tr><th scope=col>Dessert (100g serving)</th><th scope=col data-align=right>Calories</th><th scope=col data-align=right>Fat&nbsp;(g)</th><th scope=col data-align=right>Carbs&nbsp;(g)</th><th scope=col data-align=right>Protein&nbsp;(g)</th></tr>
+            </thead>
+            <tbody>
+            <tr><th scope=row>Frozen yoghurt</th><td data-align=right>159</td><td data-align=right>6</td><td data-align=right>24</td><td data-align=right>4</td></tr>
+            <tr><th scope=row>Ice cream sandwich</th><td data-align=right>237</td><td data-align=right>9</td><td data-align=right>37</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Eclair</th><td data-align=right>262</td><td data-align=right>16</td><td data-align=right>24</td><td data-align=right>6</td></tr>
+            <tr><th scope=row>Cupcake</th><td data-align=right>305</td><td data-align=right>3.7</td><td data-align=right>67</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Gingerbread</th><td data-align=right>356</td><td data-align=right>16</td><td data-align=right>49</td><td data-align=right>3.9</td></tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>Custom pagination actions</h2>
+    <p class=note>The pagination in a cell of the table's footer, with first and last page buttons, and an "All" option.</p>
+    <div class="tm-table-container tm-paper">
+        <table class=tm-table id=custom-pagination style="min-width: 500px" aria-label="custom pagination table">
+            <tbody>
+            <tr><th scope=row>Frozen yoghurt</th><td data-align=right style="width: 160px">159</td><td data-align=right style="width: 160px">6</td></tr>
+            <tr><th scope=row>Ice cream sandwich</th><td data-align=right style="width: 160px">237</td><td data-align=right style="width: 160px">9</td></tr>
+            <tr><th scope=row>Eclair</th><td data-align=right style="width: 160px">262</td><td data-align=right style="width: 160px">16</td></tr>
+            <tr><th scope=row>Cupcake</th><td data-align=right style="width: 160px">305</td><td data-align=right style="width: 160px">3.7</td></tr>
+            <tr><th scope=row>Marshmallow</th><td data-align=right style="width: 160px">318</td><td data-align=right style="width: 160px">0</td></tr>
+            <tr><th scope=row>Gingerbread</th><td data-align=right style="width: 160px">356</td><td data-align=right style="width: 160px">16</td></tr>
+            <tr><th scope=row>Nougat</th><td data-align=right style="width: 160px">360</td><td data-align=right style="width: 160px">19</td></tr>
+            <tr><th scope=row>Jelly Bean</th><td data-align=right style="width: 160px">375</td><td data-align=right style="width: 160px">0</td></tr>
+            <tr><th scope=row>Lollipop</th><td data-align=right style="width: 160px">392</td><td data-align=right style="width: 160px">0.2</td></tr>
+            <tr><th scope=row>Honeycomb</th><td data-align=right style="width: 160px">408</td><td data-align=right style="width: 160px">3.2</td></tr>
+            <tr><th scope=row>Oreo</th><td data-align=right style="width: 160px">437</td><td data-align=right style="width: 160px">18</td></tr>
+            <tr><th scope=row>Donut</th><td data-align=right style="width: 160px">452</td><td data-align=right style="width: 160px">25</td></tr>
+            <tr><th scope=row>KitKat</th><td data-align=right style="width: 160px">518</td><td data-align=right style="width: 160px">26</td></tr>
+                <tr class=empty-rows hidden><td colspan=3></td></tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan=3>
+                        <div class=tm-table-pagination id=custom-pagination-pager>
+                            <label for=custom-rows-per-page>Rows per page:</label>
+                            <select id=custom-rows-per-page><option>5</option><option>10</option><option>25</option><option value=-1>All</option></select>
+                            <p>1–5 of 13</p>
+                            <div class=tm-table-pagination-actions>
+                                <tm-icon-button data-action=first aria-label="Go to first page" title="Go to first page" disabled><svg viewBox="0 0 24 24" aria-hidden=true><path d="M18.41 16.59 13.82 12l4.59-4.59L17 6l-6 6 6 6zM6 6h2v12H6z"/></svg></tm-icon-button>
+                                <tm-icon-button data-action=previous aria-label="Go to previous page" title="Go to previous page" disabled><svg viewBox="0 0 24 24" aria-hidden=true><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg></tm-icon-button>
+                                <tm-icon-button data-action=next aria-label="Go to next page" title="Go to next page"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></tm-icon-button>
+                                <tm-icon-button data-action=last aria-label="Go to last page" title="Go to last page"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5.59 7.41 10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z"/></svg></tm-icon-button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>Sticky header</h2>
+    <div class="tm-paper sticky-paper">
+        <!-- it scrolls: a focusable region, so the keyboard can scroll it too -->
+        <div class=tm-table-container tabindex=0 role=region aria-label="Countries">
+            <table class=tm-table id=sticky data-sticky-header aria-label="sticky table">
+                <thead>
+                    <tr>
+                        <th scope=col style="min-width: 170px">Name</th>
+                        <th scope=col style="min-width: 100px">ISO&nbsp;Code</th>
+                        <th scope=col data-align=right style="min-width: 170px">Population</th>
+                        <th scope=col data-align=right style="min-width: 170px">Size&nbsp;(km²)</th>
+                        <th scope=col data-align=right style="min-width: 170px">Density</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class=tm-table-pagination id=sticky-pagination>
+            <label for=sticky-rows-per-page>Rows per page:</label>
+            <select id=sticky-rows-per-page><option>10</option><option>25</option><option>100</option></select>
+            <p>1–10 of 15</p>
+            <div class=tm-table-pagination-actions>
+                <tm-icon-button color=inherit data-action=previous aria-label="Go to previous page" title="Go to previous page" disabled><svg viewBox="0 0 24 24" aria-hidden=true><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg></tm-icon-button>
+                <tm-icon-button color=inherit data-action=next aria-label="Go to next page" title="Go to next page"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></tm-icon-button>
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <section>
+    <h2>Column grouping</h2>
+    <div class="tm-paper sticky-paper">
+        <div class=tm-table-container tabindex=0 role=region aria-label="Countries, grouped">
+            <table class=tm-table id=grouping data-sticky-header aria-label="sticky table, grouped columns">
+                <thead>
+                    <tr>
+                        <th data-align=center colspan=2 scope=colgroup>Country</th>
+                        <th data-align=center colspan=3 scope=colgroup>Details</th>
+                    </tr>
+                    <tr>
+                        <th scope=col style="top: 57px; min-width: 170px">Name</th>
+                        <th scope=col style="top: 57px; min-width: 100px">ISO&nbsp;Code</th>
+                        <th scope=col data-align=right style="top: 57px; min-width: 170px">Population</th>
+                        <th scope=col data-align=right style="top: 57px; min-width: 170px">Size&nbsp;(km²)</th>
+                        <th scope=col data-align=right style="top: 57px; min-width: 170px">Density</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class=tm-table-pagination id=grouping-pagination>
+            <label for=grouping-rows-per-page>Rows per page:</label>
+            <select id=grouping-rows-per-page><option>10</option><option>25</option><option>100</option></select>
+            <p>1–10 of 15</p>
+            <div class=tm-table-pagination-actions>
+                <tm-icon-button color=inherit data-action=previous aria-label="Go to previous page" title="Go to previous page" disabled><svg viewBox="0 0 24 24" aria-hidden=true><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg></tm-icon-button>
+                <tm-icon-button color=inherit data-action=next aria-label="Go to next page" title="Go to next page"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></tm-icon-button>
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <section>
+    <h2>Collapsible table</h2>
+    <div class="tm-table-container tm-paper">
+        <table class=tm-table id=collapsible aria-label="collapsible table">
+            <thead>
+                <tr><td></td><th scope=col>Dessert (100g serving)</th><th scope=col data-align=right>Calories</th><th scope=col data-align=right>Fat&nbsp;(g)</th><th scope=col data-align=right>Carbs&nbsp;(g)</th><th scope=col data-align=right>Protein&nbsp;(g)</th></tr>
+            </thead>
+            <tbody>
+            <tr class=summary-row>
+                <td><tm-icon-button size=small aria-label="Frozen yoghurt history" aria-expanded=false data-controls=history-0><svg class=when-closed viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg><svg class=when-open viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></tm-icon-button></td>
+                <th scope=row>Frozen yoghurt</th><td data-align=right>159</td><td data-align=right>6</td><td data-align=right>24</td><td data-align=right>4</td>
+            </tr>
+            <tr>
+                <td colspan=6 class=detail-cell>
+                    <div id=history-0 hidden>
+                        <div class=history>
+                            <h3>History</h3>
+                            <table class=tm-table data-size=small aria-label="Frozen yoghurt purchases">
+                                <thead><tr><th scope=col>Date</th><th scope=col>Customer</th><th scope=col data-align=right>Amount</th><th scope=col data-align=right>Total price ($)</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope=row>2020-01-05</th><td>11091700</td><td data-align=right>3</td><td data-align=right>11.97</td></tr>
+                                    <tr><th scope=row>2020-01-02</th><td>Anonymous</td><td data-align=right>1</td><td data-align=right>3.99</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr class=summary-row>
+                <td><tm-icon-button size=small aria-label="Ice cream sandwich history" aria-expanded=false data-controls=history-1><svg class=when-closed viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg><svg class=when-open viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></tm-icon-button></td>
+                <th scope=row>Ice cream sandwich</th><td data-align=right>237</td><td data-align=right>9</td><td data-align=right>37</td><td data-align=right>4.3</td>
+            </tr>
+            <tr>
+                <td colspan=6 class=detail-cell>
+                    <div id=history-1 hidden>
+                        <div class=history>
+                            <h3>History</h3>
+                            <table class=tm-table data-size=small aria-label="Ice cream sandwich purchases">
+                                <thead><tr><th scope=col>Date</th><th scope=col>Customer</th><th scope=col data-align=right>Amount</th><th scope=col data-align=right>Total price ($)</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope=row>2020-01-05</th><td>11091700</td><td data-align=right>3</td><td data-align=right>14.97</td></tr>
+                                    <tr><th scope=row>2020-01-02</th><td>Anonymous</td><td data-align=right>1</td><td data-align=right>4.99</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr class=summary-row>
+                <td><tm-icon-button size=small aria-label="Eclair history" aria-expanded=false data-controls=history-2><svg class=when-closed viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg><svg class=when-open viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></tm-icon-button></td>
+                <th scope=row>Eclair</th><td data-align=right>262</td><td data-align=right>16</td><td data-align=right>24</td><td data-align=right>6</td>
+            </tr>
+            <tr>
+                <td colspan=6 class=detail-cell>
+                    <div id=history-2 hidden>
+                        <div class=history>
+                            <h3>History</h3>
+                            <table class=tm-table data-size=small aria-label="Eclair purchases">
+                                <thead><tr><th scope=col>Date</th><th scope=col>Customer</th><th scope=col data-align=right>Amount</th><th scope=col data-align=right>Total price ($)</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope=row>2020-01-05</th><td>11091700</td><td data-align=right>3</td><td data-align=right>11.37</td></tr>
+                                    <tr><th scope=row>2020-01-02</th><td>Anonymous</td><td data-align=right>1</td><td data-align=right>3.79</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr class=summary-row>
+                <td><tm-icon-button size=small aria-label="Cupcake history" aria-expanded=false data-controls=history-3><svg class=when-closed viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg><svg class=when-open viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></tm-icon-button></td>
+                <th scope=row>Cupcake</th><td data-align=right>305</td><td data-align=right>3.7</td><td data-align=right>67</td><td data-align=right>4.3</td>
+            </tr>
+            <tr>
+                <td colspan=6 class=detail-cell>
+                    <div id=history-3 hidden>
+                        <div class=history>
+                            <h3>History</h3>
+                            <table class=tm-table data-size=small aria-label="Cupcake purchases">
+                                <thead><tr><th scope=col>Date</th><th scope=col>Customer</th><th scope=col data-align=right>Amount</th><th scope=col data-align=right>Total price ($)</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope=row>2020-01-05</th><td>11091700</td><td data-align=right>3</td><td data-align=right>7.5</td></tr>
+                                    <tr><th scope=row>2020-01-02</th><td>Anonymous</td><td data-align=right>1</td><td data-align=right>2.5</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr class=summary-row>
+                <td><tm-icon-button size=small aria-label="Gingerbread history" aria-expanded=false data-controls=history-4><svg class=when-closed viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg><svg class=when-open viewBox="0 0 24 24" aria-hidden=true><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></tm-icon-button></td>
+                <th scope=row>Gingerbread</th><td data-align=right>356</td><td data-align=right>16</td><td data-align=right>49</td><td data-align=right>3.9</td>
+            </tr>
+            <tr>
+                <td colspan=6 class=detail-cell>
+                    <div id=history-4 hidden>
+                        <div class=history>
+                            <h3>History</h3>
+                            <table class=tm-table data-size=small aria-label="Gingerbread purchases">
+                                <thead><tr><th scope=col>Date</th><th scope=col>Customer</th><th scope=col data-align=right>Amount</th><th scope=col data-align=right>Total price ($)</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope=row>2020-01-05</th><td>11091700</td><td data-align=right>3</td><td data-align=right>4.5</td></tr>
+                                    <tr><th scope=row>2020-01-02</th><td>Anonymous</td><td data-align=right>1</td><td data-align=right>1.5</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>Spanning table</h2>
+    <div class="tm-table-container tm-paper">
+        <table class=tm-table id=spanning style="min-width: 700px" aria-label="spanning table">
+            <thead>
+                <tr><th data-align=center colspan=3 scope=colgroup>Details</th><th scope=col data-align=right>Price</th></tr>
+                <tr><th scope=col>Desc</th><th scope=col data-align=right>Qty.</th><th scope=col data-align=right>Unit</th><th scope=col data-align=right>Sum</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Paperclips (Box)</td><td data-align=right>100</td><td data-align=right>1.15</td><td data-align=right>115.00</td></tr>
+                <tr><td>Paper (Case)</td><td data-align=right>10</td><td data-align=right>45.99</td><td data-align=right>459.90</td></tr>
+                <tr><td>Waste Basket</td><td data-align=right>2</td><td data-align=right>17.99</td><td data-align=right>35.98</td></tr>
+                <tr><td rowspan=3></td><td colspan=2>Subtotal</td><td data-align=right>610.88</td></tr>
+                <tr><td>Tax</td><td data-align=right>7 %</td><td data-align=right>42.76</td></tr>
+                <tr><td colspan=2>Total</td><td data-align=right>653.64</td></tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+
+    <section>
+    <h2>Accessibility</h2>
+    <p class=note>A caption describes the table to screen readers, and MUI puts it under the table.</p>
+    <div class="tm-table-container tm-paper">
+        <table class=tm-table id=captioned style="min-width: 650px">
+            <caption>A basic table example with a caption</caption>
+            <thead>
+                <tr><th scope=col>Dessert (100g serving)</th><th scope=col data-align=right>Calories</th><th scope=col data-align=right>Fat&nbsp;(g)</th><th scope=col data-align=right>Carbs&nbsp;(g)</th><th scope=col data-align=right>Protein&nbsp;(g)</th></tr>
+            </thead>
+            <tbody>
+            <tr><th scope=row>Frozen yoghurt</th><td data-align=right>159</td><td data-align=right>6</td><td data-align=right>24</td><td data-align=right>4</td></tr>
+            <tr><th scope=row>Ice cream sandwich</th><td data-align=right>237</td><td data-align=right>9</td><td data-align=right>37</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Eclair</th><td data-align=right>262</td><td data-align=right>16</td><td data-align=right>24</td><td data-align=right>6</td></tr>
+            <tr><th scope=row>Cupcake</th><td data-align=right>305</td><td data-align=right>3.7</td><td data-align=right>67</td><td data-align=right>4.3</td></tr>
+            <tr><th scope=row>Gingerbread</th><td data-align=right>356</td><td data-align=right>16</td><td data-align=right>49</td><td data-align=right>3.9</td></tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+    </main>
+
+    <script type=module>
+        const numberFormat = new Intl.NumberFormat('en-US');
+
+        /**
+         * MUI's TablePagination arithmetic.  As in MUI, the page owns the page
+         * number and the rows per page (onPageChange, onRowsPerPageChange):
+         * this keeps the label and the buttons in step, and calls render.
+         */
+        function paginate(el, state, render) {
+            const select = el.querySelector('select');
+            const shown = el.querySelector('p');
+            const buttons = [...el.querySelectorAll('[data-action]')];
+            const button = action => buttons.find(b => b.dataset.action === action);
+            const lastPage = () => state.rowsPerPage === -1 ? 0 : Math.max(0, Math.ceil(state.count / state.rowsPerPage) - 1);
+            function update() {
+                const { page, rowsPerPage, count } = state;
+                const from = count === 0 ? 0 : page * rowsPerPage + 1;
+                const to = rowsPerPage === -1 ? count : Math.min(count, (page + 1) * rowsPerPage);
+                shown.textContent = `${numberFormat.format(from)}–${numberFormat.format(to)} of ${numberFormat.format(count)}`;
+                const disabled = b => ['first', 'previous'].includes(b.dataset.action) ? page === 0 : page >= lastPage();
+                // MUI moves focus off a button that becomes disabled, to one that isn't.  Before
+                // disabling it: once it is disabled, the focus has gone to the page.
+                const focused = buttons.find(b => b.matches(':focus-within'));
+                if (focused && disabled(focused)) buttons.find(b => !disabled(b))?.focus();
+                for (const b of buttons) b.toggleAttribute('disabled', disabled(b));
+                render();
+            }
+            const go = page => { state.page = page; update(); };
+            button('first')?.addEventListener('click', () => go(0));
+            button('previous')?.addEventListener('click', () => go(state.page - 1));
+            button('next')?.addEventListener('click', () => go(state.page + 1));
+            button('last')?.addEventListener('click', () => go(lastPage()));
+            select.value = String(state.rowsPerPage);
+            select.addEventListener('change', () => { state.rowsPerPage = Number(select.value); state.page = 0; update(); });
+            update();
+            return update;
+        }
+
+        /** Shows one page of rows, and fills a short last page with an empty row, as MUI's demos do. */
+        function showPage(rows, emptyRow, { page, rowsPerPage }, rowHeight) {
+            const start = rowsPerPage === -1 ? 0 : page * rowsPerPage;
+            const end = rowsPerPage === -1 ? rows.length : start + rowsPerPage;
+            rows.forEach((tr, i) => { tr.hidden = i < start || i >= end; });
+            if (!emptyRow) return;
+            const empty = page > 0 && rowsPerPage !== -1 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
+            emptyRow.hidden = empty === 0;
+            emptyRow.style.height = `${rowHeight * empty}px`;
+        }
+
+        // ---------- Sorting & selecting ----------
+        {
+            const table = document.getElementById('enhanced');
+            const tbody = table.tBodies[0];
+            const emptyRow = tbody.querySelector('.empty-rows');
+            const rows = [...tbody.querySelectorAll('tr[data-name]')];
+            const selectAll = document.getElementById('select-all');
+            const toolbar = document.getElementById('enhanced-toolbar');
+            const title = document.getElementById('enhanced-title');
+            const dense = document.getElementById('dense-padding');
+            const state = { order: 'asc', orderBy: 'calories', page: 0, rowsPerPage: 5, count: rows.length };
+            const checkbox = tr => tr.querySelector('tm-checkbox');
+
+            const compare = (a, b) => {
+                const [x, y] = [a.dataset[state.orderBy], b.dataset[state.orderBy]];
+                const [p, q] = state.orderBy === 'name' ? [x, y] : [Number(x), Number(y)];
+                const descending = q < p ? -1 : q > p ? 1 : 0;
+                return state.order === 'desc' ? descending : -descending;
+            };
+            function render() {
+                const sorted = [...rows].sort(compare);
+                tbody.prepend(...sorted);
+                showPage(sorted, emptyRow, state, table.dataset.size === 'small' ? 33 : 53);
+            }
+            const update = paginate(document.getElementById('enhanced-pagination'), state, render);
+
+            for (const th of table.tHead.querySelectorAll('th[data-sort]')) {
+                th.querySelector('button').addEventListener('click', () => {
+                    const id = th.dataset.sort;
+                    state.order = state.orderBy === id && state.order === 'asc' ? 'desc' : 'asc';
+                    state.orderBy = id;
+                    for (const other of table.tHead.querySelectorAll('th[data-sort]')) other.removeAttribute('aria-sort');
+                    th.setAttribute('aria-sort', state.order === 'asc' ? 'ascending' : 'descending');
+                    render();
+                });
+            }
+
+            function syncSelection() {
+                const selected = rows.filter(tr => checkbox(tr).checked);
+                for (const tr of rows) tr.toggleAttribute('data-selected', checkbox(tr).checked);
+                selectAll.checked = selected.length === rows.length;
+                selectAll.indeterminate = selected.length > 0 && selected.length < rows.length;
+                toolbar.classList.toggle('has-selection', selected.length > 0);
+                title.textContent = selected.length > 0 ? `${selected.length} selected` : 'Nutrition';
+            }
+            for (const tr of rows) {
+                checkbox(tr).addEventListener('change', syncSelection);
+                // MUI selects on a click anywhere in the row; the checkbox stays the keyboard's way in
+                tr.addEventListener('click', e => {
+                    if (e.target.closest('tm-checkbox')) return;
+                    checkbox(tr).checked = !checkbox(tr).checked;
+                    syncSelection();
+                });
+            }
+            selectAll.addEventListener('change', () => {
+                for (const tr of rows) checkbox(tr).checked = selectAll.checked;
+                syncSelection();
+            });
+            dense.addEventListener('change', () => {
+                if (dense.checked) table.dataset.size = 'small'; else delete table.dataset.size;
+                render();
+            });
+        }
+
+        // ---------- Custom pagination actions ----------
+        {
+            const tbody = document.getElementById('custom-pagination').tBodies[0];
+            const rows = [...tbody.querySelectorAll('tr:not(.empty-rows)')];
+            const emptyRow = tbody.querySelector('.empty-rows');
+            const state = { page: 0, rowsPerPage: 5, count: rows.length };
+            paginate(document.getElementById('custom-pagination-pager'), state, () => showPage(rows, emptyRow, state, 53));
+        }
+
+        // ---------- Sticky header and column grouping ----------
+        {
+            const countries = [
+                ['India', 'IN', 1324171354, 3287263],
+                ['China', 'CN', 1403500365, 9596961],
+                ['Italy', 'IT', 60483973, 301340],
+                ['United States', 'US', 327167434, 9833520],
+                ['Canada', 'CA', 37602103, 9984670],
+                ['Australia', 'AU', 25475400, 7692024],
+                ['Germany', 'DE', 83019200, 357578],
+                ['Ireland', 'IE', 4857000, 70273],
+                ['Mexico', 'MX', 126577691, 1972550],
+                ['Japan', 'JP', 126317000, 377973],
+                ['France', 'FR', 67022000, 640679],
+                ['United Kingdom', 'GB', 67545757, 242495],
+                ['Russia', 'RU', 146793744, 17098246],
+                ['Nigeria', 'NG', 200962417, 923768],
+                ['Brazil', 'BR', 210147125, 8515767],
+            ];
+            for (const id of ['sticky', 'grouping']) {
+                const tbody = document.getElementById(id).tBodies[0];
+                const rows = countries.map(([name, code, population, size]) => {
+                    const tr = document.createElement('tr');
+                    tr.toggleAttribute('data-hover', true);
+                    tr.innerHTML = `<th scope=row>${name}</th><td>${code}</td>`
+                        + `<td data-align=right>${population.toLocaleString('en-US')}</td>`
+                        + `<td data-align=right>${size.toLocaleString('en-US')}</td>`
+                        + `<td data-align=right>${(population / size).toFixed(2)}</td>`;
+                    return tr;
+                });
+                tbody.append(...rows);
+                const state = { page: 0, rowsPerPage: 10, count: rows.length };
+                paginate(document.getElementById(`${id}-pagination`), state, () => showPage(rows, null, state));
+            }
+        }
+
+        // ---------- Collapsible table ----------
+        for (const button of document.querySelectorAll('#collapsible tm-icon-button[data-controls]')) {
+            button.addEventListener('click', () => {
+                const open = button.getAttribute('aria-expanded') !== 'true';
+                button.setAttribute('aria-expanded', String(open));
+                document.getElementById(button.dataset.controls).hidden = !open;
+            });
+        }
+    </script>
+</body>
+</html>

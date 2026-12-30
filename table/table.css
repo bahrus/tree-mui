@@ -1,0 +1,365 @@
+/*
+ * MUI's Table elements, as a stylesheet.  No script, no shadow root: each
+ * MUI component is the native element it renders, MUI's props are data-
+ * attributes, and the table's own elements need no class at all:
+ *
+ *   <div class=tm-table-container>                       TableContainer
+ *     <table class=tm-table data-size=small>             Table
+ *       <caption>…</caption>
+ *       <thead><tr><th>…</th></tr></thead>               TableHead, TableRow, TableCell (head)
+ *       <tbody><tr data-hover data-selected>             TableBody, TableRow hover selected
+ *         <th scope=row>…</th><td data-align=right>…</td>
+ *       </tr></tbody>
+ *       <tfoot>…</tfoot>                                 TableFooter
+ *     </table>
+ *   </div>
+ *
+ * Table: data-size=small, data-padding=normal|checkbox|none, data-sticky-header.
+ *   As in MUI, size and padding are the default for every cell in the table.
+ * Row: data-hover (the hover color), data-selected.
+ * Cell: data-align=left|center|right|justify, data-padding, data-size,
+ *   data-variant=head|body|footer (otherwise from thead, tbody or tfoot).
+ *   aria-sort on a header cell is MUI's sortDirection.
+ *
+ * TableSortLabel is a <button class=tm-table-sort-label> in a header cell.
+ * It is active, with the arrow for the direction, when its cell has
+ * aria-sort="ascending" or "descending": one attribute, which screen readers
+ * announce, drives both.  Outside such a cell: data-active and
+ * data-direction=asc|desc.  data-hide-sort-icon hides the arrow until active.
+ *
+ * TablePagination is a toolbar, class=tm-table-pagination, around a <label>
+ * and <select> for the rows per page, a <p> for the displayed rows, and
+ * class=tm-table-pagination-actions around the buttons.  Put it after the
+ * table, or in a cell of the table's footer.  Turning the page is the page's
+ * job, as in MUI (onPageChange, onRowsPerPageChange): see demo/table.html.
+ *
+ * Colors follow MUI's CSS-variables theme names (TableCell.border,
+ * text.primary, action.hover …), with MUI's light-theme values as fallbacks.
+ * In the tm cascade layer: a page's own styles win.
+ */
+@layer tm {
+
+/* ---------- TableContainer ---------- */
+.tm-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* ---------- Table ---------- */
+.tm-table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    /* the cell padding for each size, read by the cells: a cell's own data-size sets them again */
+    --_tm-table-pad: 16px;
+    --_tm-table-checkbox-width: 48px;
+    --_tm-table-checkbox-pad: 0 0 0 4px;
+}
+.tm-table[data-sticky-header] { border-collapse: separate; }
+.tm-table > caption {
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    letter-spacing: 0.01071em;
+    padding: 16px;
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    text-align: left;
+    caption-side: bottom;
+}
+
+/* ---------- TableRow ---------- */
+.tm-table > * > tr {
+    color: inherit;
+    vertical-align: middle;
+}
+.tm-table > * > tr[data-hover]:hover {
+    background-color: var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04));
+}
+.tm-table > * > tr[data-selected] {
+    background-color: rgb(from var(--mui-palette-primary-main, #1976d2) r g b / var(--mui-palette-action-selectedOpacity, 0.08));
+}
+.tm-table > * > tr[data-selected]:hover {
+    background-color: rgb(from var(--mui-palette-primary-main, #1976d2) r g b / calc(var(--mui-palette-action-selectedOpacity, 0.08) + var(--mui-palette-action-hoverOpacity, 0.04)));
+}
+
+/* ---------- TableCell ---------- */
+.tm-table > * > tr > :is(th, td) {
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    letter-spacing: 0.01071em;
+    vertical-align: inherit;
+    border-bottom: 1px solid var(--mui-palette-TableCell-border, rgb(224, 224, 224));
+    text-align: left;
+    padding: var(--_tm-table-pad);
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+}
+
+/* variant: from the section, or the cell's own data-variant */
+.tm-table > thead > tr > :is(th, td),
+.tm-table > * > tr > :is(th, td)[data-variant=head] {
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    line-height: 1.5rem;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+.tm-table > tfoot > tr > :is(th, td),
+.tm-table > * > tr > :is(th, td)[data-variant=footer] {
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    line-height: 1.3125rem;
+    font-weight: 400;
+    font-size: 0.75rem;
+}
+.tm-table > * > tr > :is(th, td)[data-variant=body] {
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    line-height: 1.43;
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+/* size: sets the padding each padding mode uses, on the table or on one cell */
+.tm-table[data-size=small],
+.tm-table > * > tr > :is(th, td)[data-size=small] {
+    --_tm-table-pad: 6px 16px;
+    --_tm-table-checkbox-width: 24px;
+    --_tm-table-checkbox-pad: 0 12px 0 16px;
+}
+.tm-table > * > tr > :is(th, td)[data-size=medium] {
+    --_tm-table-pad: 16px;
+    --_tm-table-checkbox-width: 48px;
+    --_tm-table-checkbox-pad: 0 0 0 4px;
+}
+
+/* padding: the table's, then the cell's own, which wins */
+.tm-table[data-padding=checkbox] > * > tr > :is(th, td) {
+    width: var(--_tm-table-checkbox-width);
+    padding: var(--_tm-table-checkbox-pad);
+}
+.tm-table[data-padding=none] > * > tr > :is(th, td) { padding: 0; }
+.tm-table > * > tr > :is(th, td)[data-padding=normal] {
+    width: auto;
+    padding: var(--_tm-table-pad);
+}
+.tm-table > * > tr > :is(th, td)[data-padding=checkbox] {
+    width: var(--_tm-table-checkbox-width);
+    padding: var(--_tm-table-checkbox-pad);
+}
+.tm-table > * > tr > :is(th, td)[data-padding=none] { padding: 0; }
+/* a small checkbox cell: MUI takes the padding off what's in it ('& > *'), so the
+   checkbox fits the 24px.  For tm-checkbox, the padding is on its button part.
+   A checkbox cell, by the table's padding or its own, that is small, by the table's size or its own. */
+:is(.tm-table[data-padding=checkbox] > * > tr > :is(th, td):not([data-padding]), .tm-table > * > tr > :is(th, td)[data-padding=checkbox]):is(.tm-table[data-size=small] > * > tr > :is(th, td):not([data-size]), .tm-table > * > tr > :is(th, td)[data-size=small]) > *,
+:is(.tm-table[data-padding=checkbox] > * > tr > :is(th, td):not([data-padding]), .tm-table > * > tr > :is(th, td)[data-padding=checkbox]):is(.tm-table[data-size=small] > * > tr > :is(th, td):not([data-size]), .tm-table > * > tr > :is(th, td)[data-size=small]) > *::part(button) {
+    padding: 0;
+}
+
+/* align.  Right also reverses the flex direction, which a sort label
+   inherits: its arrow goes before the text, as in MUI. */
+.tm-table > * > tr > :is(th, td)[data-align=left] { text-align: left; }
+.tm-table > * > tr > :is(th, td)[data-align=center] { text-align: center; }
+.tm-table > * > tr > :is(th, td)[data-align=right] { text-align: right; flex-direction: row-reverse; }
+.tm-table > * > tr > :is(th, td)[data-align=justify] { text-align: justify; }
+
+/* sticky header: MUI makes only the head cells sticky */
+.tm-table[data-sticky-header] > thead > tr > :is(th, td) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--mui-palette-background-default, #fff);
+}
+
+/* ---------- TableSortLabel ---------- */
+.tm-table-sort-label {
+    /* ButtonBase, as a native button */
+    position: relative;
+    box-sizing: border-box;
+    background-color: transparent;
+    border: 0;
+    margin: 0;
+    border-radius: 0;
+    padding: 0;
+    user-select: none;
+    vertical-align: middle;
+    text-decoration: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    -webkit-tap-highlight-color: transparent;
+    /* TableSortLabel */
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: flex-start;
+    flex-direction: inherit;
+    align-items: center;
+    --_tm-sort-icon-color: currentColor;
+}
+/* ArrowDownward, 18px: pointing up for asc (rotated 180deg), down for desc */
+.tm-table-sort-label::after {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0 4px;
+    opacity: 0;
+    transform: rotate(180deg);
+    transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1), transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: var(--_tm-sort-icon-color);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.tm-table-sort-label:focus { color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6)); }
+/* MUI shows nothing more than the color change; a ring for keyboard users */
+.tm-table-sort-label:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.tm-table-sort-label:hover { color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6)); }
+.tm-table-sort-label:hover::after { opacity: 0.5; }
+/* active */
+:is(th, td):is([aria-sort=ascending], [aria-sort=descending]) .tm-table-sort-label,
+.tm-table-sort-label[data-active] {
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    --_tm-sort-icon-color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+}
+:is(th, td):is([aria-sort=ascending], [aria-sort=descending]) .tm-table-sort-label::after,
+.tm-table-sort-label[data-active]::after { opacity: 1; }
+/* direction */
+:is(th, td)[aria-sort=descending] .tm-table-sort-label::after,
+.tm-table-sort-label[data-direction=desc]::after { transform: rotate(0deg); }
+/* hideSortIcon: no arrow, not even on hover, until active */
+.tm-table-sort-label[data-hide-sort-icon]:not([data-active]):not(:is([aria-sort=ascending], [aria-sort=descending]) *)::after {
+    display: none;
+}
+
+/* ---------- TablePagination ---------- */
+.tm-table-pagination {
+    /* Toolbar, with TablePagination's overrides */
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 52px;
+    padding-left: 16px;
+    padding-right: 2px;
+    /* TablePagination */
+    overflow: auto;
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-size: 0.875rem;
+}
+@media (min-width: 600px) {
+    .tm-table-pagination { padding-left: 24px; }
+}
+/* MUI's spacer (flex 1 1 100%).  An auto margin also pushes the rest to the
+   end, but drops to 0 when they overflow, so they can be scrolled to. */
+.tm-table-pagination > :first-child { margin-inline-start: auto; }
+/* the select's label and the displayed rows: body2 */
+.tm-table-pagination > :is(label, p) {
+    flex-shrink: 0;
+    margin-block: 0;
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    letter-spacing: 0.01071em;
+}
+/* the rows per page select: MUI's standard Select with no underline */
+.tm-table-pagination > select {
+    flex-shrink: 0;
+    margin: 0 32px 0 8px;
+    appearance: none;
+    box-sizing: content-box;
+    min-width: 16px;
+    border: 0;
+    border-radius: 0;
+    padding: 4px 24px 5px 8px;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: 1.4375em;
+    text-align: right;
+    text-align-last: right;
+    cursor: pointer;
+    /* ArrowDropDown in action.active, where the browser can't style the picker icon */
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(0,0,0,0.54)'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") right center / 24px no-repeat;
+}
+.tm-table-pagination > select:focus-visible { background-color: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12)); }
+@supports (appearance: base-select) {
+    /* the customizable select: MUI's arrow, which turns over while open, and its Menu */
+    .tm-table-pagination > select,
+    .tm-table-pagination > select::picker(select) { appearance: base-select; }
+    .tm-table-pagination > select {
+        display: inline-flex;
+        align-items: center;
+        padding-right: 0;
+        background-image: none;
+        /* the browser's minimum is for the content box: with MUI's padding it is 29px tall, over the 24px a target needs */
+        min-block-size: 0;
+    }
+    .tm-table-pagination > select::picker-icon {
+        content: "";
+        width: 24px;
+        height: 24px;
+        /* MUI positions the icon over the padding: it doesn't make the select taller */
+        margin-block: calc((1.4375em - 24px) / 2);
+        background-color: var(--mui-palette-action-active, rgba(0, 0, 0, 0.54));
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+        transition: none;
+    }
+    .tm-table-pagination > select:open::picker-icon { transform: rotate(180deg); }
+    .tm-table-pagination > select::picker(select) {
+        border: 0;
+        border-radius: var(--mui-shape-borderRadius, 4px);
+        padding: 8px 0;
+        background-color: var(--mui-palette-background-paper, #fff);
+        background-image: var(--mui-overlays-8, none);
+        color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+        box-shadow: var(--mui-shadows-8, 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12));
+    }
+    /* MenuItem: body1, 6px 16px */
+    .tm-table-pagination > select option {
+        padding: 6px 16px;
+        font-size: 1rem;
+        line-height: 1.5;
+        letter-spacing: 0.00938em;
+        text-align: left;
+    }
+    .tm-table-pagination > select option::checkmark { display: none; }
+    .tm-table-pagination > select option:hover { background-color: var(--mui-palette-action-hover, rgba(0, 0, 0, 0.04)); }
+    .tm-table-pagination > select option:checked {
+        background-color: rgb(from var(--mui-palette-primary-main, #1976d2) r g b / var(--mui-palette-action-selectedOpacity, 0.08));
+    }
+    .tm-table-pagination > select option:focus-visible { background-color: var(--mui-palette-action-focus, rgba(0, 0, 0, 0.12)); outline: 0; }
+}
+.tm-table-pagination-actions {
+    flex-shrink: 0;
+    margin-left: 20px;
+    display: flex;
+}
+/* In a table cell (MUI's default, a <td> in the footer): the toolbar fills it */
+.tm-table > * > tr > :is(th, td):has(> .tm-table-pagination) {
+    padding: 0;
+    color: var(--mui-palette-text-primary, rgba(0, 0, 0, 0.87));
+    font-size: 0.875rem;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .tm-table-sort-label::after { transition: none; }
+}
+
+/* ---------- Windows high contrast ---------- */
+@media (forced-colors: active) {
+    /* the arrows are masks of the background color, which forced colors would replace */
+    .tm-table-sort-label::after,
+    .tm-table-pagination > select::picker-icon {
+        forced-color-adjust: none;
+        background-color: ButtonText;
+    }
+    /* the row backgrounds are gone: an outline marks a selected row */
+    .tm-table > * > tr[data-selected] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}
+
+}
