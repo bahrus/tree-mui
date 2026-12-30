@@ -1,0 +1,324 @@
+/*
+ * MUI's Tabs, Tab and TabPanel, as a stylesheet over the browser's own tab
+ * list: focusgroup="tablist" gives the arrow keys, Home and End, one tab
+ * stop, and skips disabled tabs.  No shadow root:
+ *
+ *   <div class=tm-tabs>                                          Tabs (its scroller, and the indicator)
+ *     <div role=tablist focusgroup="tablist nomemory" aria-label="basic tabs example">
+ *       <button type=button role=tab id=tab-1 aria-selected=true focusgroupstart>Item One</button>
+ *       <button type=button role=tab id=tab-2 aria-selected=false>Item Two</button>
+ *     </div>
+ *   </div>
+ *   <div class=tm-tab-panel role=tabpanel aria-labelledby=tab-1>…</div>                 TabPanel
+ *   <div class=tm-tab-panel role=tabpanel aria-labelledby=tab-2 hidden=until-found>…</div>
+ *
+ * Tabs (on .tm-tabs):
+ *   data-variant=standard|scrollable|fullWidth, data-centered,
+ *   data-text-color=primary|secondary|inherit, data-indicator-color=primary|secondary,
+ *   data-scroll-buttons=auto|true|false (scrollable only; auto by default, as in MUI),
+ *   data-allow-scroll-buttons-mobile.
+ *   Vertical: aria-orientation=vertical on the tablist, and focusgroup="tablist block".
+ * Tab (a <button role=tab>): aria-selected, disabled, data-wrapped,
+ *   data-icon-position=top|bottom|start|end with an <svg> icon, data-disable-ripple.
+ *
+ * Choosing a tab is the page's job, as MUI's value and onChange are: set
+ * aria-selected and focusgroupstart on the chosen tab, and hidden=until-found
+ * on the other panels (demo/tabs.html has the dozen lines).  The indicator
+ * follows aria-selected by itself, sliding as MUI's does.
+ *
+ * The scroll buttons are the browser's own (::scroll-button), laid out beside
+ * the tabs: give a scrollable .tm-tabs a parent of its own, which becomes a
+ * flex row (a column for vertical tabs).
+ *
+ * Colors follow MUI's CSS-variables theme names, with MUI's light-theme values
+ * as fallbacks.  In the tm cascade layer: a page's own styles win.
+ */
+@property --_tm-tab-ripple { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --_tm-tab-ripple-opacity { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --_tm-tab-focus { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --_tm-tab-pulse { syntax: '<number>'; inherits: false; initial-value: 1; }
+
+@layer tm {
+
+/* ---------- Tabs: the scroller, which holds the indicator ---------- */
+.tm-tabs {
+    position: relative;
+    min-height: 48px;
+    overflow: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    /* the selected tab's name is this tab bar's own */
+    anchor-scope: --_tm-tabs-selected;
+    /* the scroll buttons ask whether there is anything to scroll */
+    container-type: scroll-state;
+    --_tm-tabs-main: var(--mui-palette-primary-main, #1976d2);
+    --_tm-tabs-indicator: var(--mui-palette-primary-main, #1976d2);
+}
+.tm-tabs[data-variant=scrollable] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+.tm-tabs[data-variant=scrollable]::-webkit-scrollbar { display: none; }
+.tm-tabs:has(> [role=tablist][aria-orientation=vertical])[data-variant=scrollable] {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.tm-tabs[data-text-color=secondary] { --_tm-tabs-main: var(--mui-palette-secondary-main, #9c27b0); }
+.tm-tabs[data-indicator-color=secondary] { --_tm-tabs-indicator: var(--mui-palette-secondary-main, #9c27b0); }
+
+/* the list */
+.tm-tabs > [role=tablist] {
+    display: flex;
+}
+.tm-tabs[data-centered] > [role=tablist] { justify-content: center; }
+.tm-tabs > [role=tablist][aria-orientation=vertical] { flex-direction: column; }
+
+/* ---------- the indicator: 2px under the selected tab, sliding to the next ---------- */
+.tm-tabs::after {
+    content: "";
+    position: absolute;
+    position-anchor: --_tm-tabs-selected;
+    left: anchor(left);
+    right: anchor(right);
+    bottom: 0;
+    height: 2px;
+    background-color: var(--_tm-tabs-indicator);
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tm-tabs:has(> [role=tablist][aria-orientation=vertical])::after {
+    left: auto;
+    right: 0;
+    top: anchor(top);
+    bottom: anchor(bottom);
+    width: 2px;
+    height: auto;
+}
+/* no selected tab (MUI: value={false}): no indicator */
+.tm-tabs:not(:has(> [role=tablist] > [role=tab][aria-selected=true]))::after { display: none; }
+
+/* ---------- Tab ---------- */
+.tm-tabs > [role=tablist] > [role=tab] {
+    /* ButtonBase, as a native button */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background-color: transparent;
+    border: 0;
+    margin: 0;
+    border-radius: 0;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+    text-decoration: none;
+    outline: 0;
+    -webkit-tap-highlight-color: transparent;
+    /* typography.button, with Tab's line height */
+    font-family: var(--tm-font-family, "Roboto", "Helvetica", "Arial", sans-serif);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    letter-spacing: 0.02857em;
+    text-transform: uppercase;
+    /* Tab */
+    max-width: 360px;
+    min-width: 90px;
+    position: relative;
+    min-height: 48px;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    overflow: hidden;
+    white-space: normal;
+    text-align: center;
+    flex-direction: column;
+    /* textColor primary (MUI's Tabs default) */
+    color: var(--mui-palette-text-secondary, rgba(0, 0, 0, 0.6));
+    /* the ripples: the click (centered) and the keyboard focus pulse */
+    background-repeat: no-repeat;
+    background-image:
+        radial-gradient(circle farthest-corner,
+            rgb(from currentColor r g b / var(--_tm-tab-ripple-opacity)) calc(var(--_tm-tab-ripple) * 100%),
+            transparent calc(var(--_tm-tab-ripple) * 100%));
+    transition: --_tm-tab-ripple-opacity 550ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tm-tabs > [role=tablist] > [role=tab][aria-selected=true] {
+    color: var(--_tm-tabs-main);
+    anchor-name: --_tm-tabs-selected;
+}
+.tm-tabs > [role=tablist] > [role=tab]:disabled {
+    color: var(--mui-palette-text-disabled, rgba(0, 0, 0, 0.38));
+    cursor: default;
+    pointer-events: none;
+}
+/* textColor inherit: the color around it, at 60%, full when selected */
+.tm-tabs[data-text-color=inherit] > [role=tablist] > [role=tab] { color: inherit; opacity: 0.6; }
+.tm-tabs[data-text-color=inherit] > [role=tablist] > [role=tab]:is([aria-selected=true], :focus-visible) { opacity: 1; }
+.tm-tabs[data-text-color=inherit] > [role=tablist] > [role=tab]:disabled { opacity: var(--mui-palette-action-disabledOpacity, 0.38); }
+
+/* fullWidth: the tabs share the width */
+.tm-tabs[data-variant=fullWidth] > [role=tablist] > [role=tab] {
+    flex-shrink: 1;
+    flex-grow: 1;
+    flex-basis: 0;
+    max-width: none;
+}
+/* wrapped: a long label in two lines */
+.tm-tabs > [role=tablist] > [role=tab][data-wrapped] { font-size: 0.75rem; }
+
+/* icons: 24px, in the text color.  With a label as well (a tab named by its
+   text, not aria-label), MUI makes the tab 72px high and spaces the icon:
+   the gap is between the icon and the label, so an icon alone gets none. */
+.tm-tabs > [role=tablist] > [role=tab] > svg {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: currentColor;
+}
+.tm-tabs > [role=tablist] > [role=tab]:has(> svg):not([aria-label], [aria-labelledby]) {
+    min-height: 72px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    gap: 6px;
+}
+.tm-tabs > [role=tablist] > [role=tab][data-icon-position=bottom] { flex-direction: column-reverse; }
+.tm-tabs > [role=tablist] > [role=tab]:is([data-icon-position=start], [data-icon-position=end]) { flex-direction: row; }
+.tm-tabs > [role=tablist] > [role=tab][data-icon-position=end] { flex-direction: row-reverse; }
+.tm-tabs > [role=tablist] > [role=tab]:is([data-icon-position=start], [data-icon-position=end]):has(> svg):not([aria-label], [aria-labelledby]) { gap: 8px; }
+
+/* click: a ripple grows from the center at 0.3, then fades when released */
+.tm-tabs > [role=tablist] > [role=tab]:active:not(:disabled, [data-disable-ripple]) {
+    --_tm-tab-ripple-opacity: 0.3;
+    animation: tm-tab-ripple-enter 550ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes tm-tab-ripple-enter {
+    from { --_tm-tab-ripple: 0; --_tm-tab-ripple-opacity: 0.1; }
+    to { --_tm-tab-ripple: 1; --_tm-tab-ripple-opacity: 0.3; }
+}
+/* keyboard focus: MUI's focusRipple, the whole tab at 0.3, pulsating */
+.tm-tabs > [role=tablist] > [role=tab]:focus-visible:not([data-disable-ripple]) {
+    background-image:
+        radial-gradient(circle farthest-corner,
+            rgb(from currentColor r g b / var(--_tm-tab-ripple-opacity)) calc(var(--_tm-tab-ripple) * 100%),
+            transparent calc(var(--_tm-tab-ripple) * 100%)),
+        radial-gradient(circle farthest-corner,
+            rgb(from currentColor r g b / 0.3) calc(var(--_tm-tab-focus) * var(--_tm-tab-pulse) * 100%),
+            transparent calc(var(--_tm-tab-focus) * var(--_tm-tab-pulse) * 100%));
+    animation:
+        tm-tab-focus-enter 550ms cubic-bezier(0.4, 0, 0.2, 1),
+        tm-tab-pulsate 2500ms cubic-bezier(0.4, 0, 0.2, 1) 200ms infinite;
+}
+.tm-tabs > [role=tablist] > [role=tab]:focus-visible:active:not([data-disable-ripple]) {
+    animation:
+        tm-tab-ripple-enter 550ms cubic-bezier(0.4, 0, 0.2, 1),
+        tm-tab-pulsate 2500ms cubic-bezier(0.4, 0, 0.2, 1) 200ms infinite;
+}
+@keyframes tm-tab-focus-enter {
+    from { --_tm-tab-focus: 0; }
+    to { --_tm-tab-focus: 1; }
+}
+@keyframes tm-tab-pulsate {
+    0% { --_tm-tab-pulse: 1; }
+    50% { --_tm-tab-pulse: 0.92; }
+    100% { --_tm-tab-pulse: 1; }
+}
+/* MUI asks for a focus style of your own when the ripple is off */
+.tm-tabs > [role=tablist] > [role=tab][data-disable-ripple]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+/* ---------- scroll buttons: the browser's own, beside the tabs ---------- */
+:has(> .tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])) {
+    display: flex;
+}
+:has(> .tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false]) > [role=tablist][aria-orientation=vertical]) {
+    flex-direction: column;
+}
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false]) {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+}
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])::scroll-button(*) {
+    /* TabScrollButton: 40px, at 0.8, gone when there's no further to go */
+    flex-shrink: 0;
+    width: 40px;
+    opacity: 0.8;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent center / 20px no-repeat;
+    color: inherit;
+    cursor: pointer;
+}
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])::scroll-button(*):disabled { opacity: 0; cursor: default; }
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])::scroll-button(left) {
+    order: -1;
+    content: "" / "Scroll tabs left";
+    /* KeyboardArrowLeft, small */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(0,0,0,0.87)'%3E%3Cpath d='M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z'/%3E%3C/svg%3E");
+}
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])::scroll-button(right) {
+    content: "" / "Scroll tabs right";
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(0,0,0,0.87)'%3E%3Cpath d='M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z'/%3E%3C/svg%3E");
+}
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])::scroll-button(up) {
+    order: -1;
+    content: "" / "Scroll tabs up";
+    width: 100%;
+    height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(0,0,0,0.87)'%3E%3Cpath d='M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z'/%3E%3C/svg%3E");
+}
+.tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=false])::scroll-button(down) {
+    content: "" / "Scroll tabs down";
+    width: 100%;
+    height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(0,0,0,0.87)'%3E%3Cpath d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/%3E%3C/svg%3E");
+}
+/* horizontal tabs have no up and down; vertical ones no left and right */
+.tm-tabs:not(:has(> [role=tablist][aria-orientation=vertical]))::scroll-button(up),
+.tm-tabs:not(:has(> [role=tablist][aria-orientation=vertical]))::scroll-button(down),
+.tm-tabs:has(> [role=tablist][aria-orientation=vertical])::scroll-button(left),
+.tm-tabs:has(> [role=tablist][aria-orientation=vertical])::scroll-button(right) { display: none; }
+/* auto: only when the tabs overflow, and not on small screens unless allowed */
+@container not scroll-state(scrollable: inline) {
+    .tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=true], [data-scroll-buttons=false])::scroll-button(left),
+    .tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=true], [data-scroll-buttons=false])::scroll-button(right) { display: none; }
+}
+@container not scroll-state(scrollable: block) {
+    .tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=true], [data-scroll-buttons=false])::scroll-button(up),
+    .tm-tabs[data-variant=scrollable]:not([data-scroll-buttons=true], [data-scroll-buttons=false])::scroll-button(down) { display: none; }
+}
+@media (max-width: 599.95px) {
+    .tm-tabs[data-variant=scrollable]:not([data-allow-scroll-buttons-mobile])::scroll-button(*) { display: none; }
+}
+
+/* ---------- TabPanel ---------- */
+.tm-tab-panel { padding: 24px; }
+/* a hidden=until-found panel keeps its box for find-in-page: no padding, so it takes no room */
+.tm-tab-panel[hidden] { padding: 0; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .tm-tabs::after { transition: none; }
+    .tm-tabs > [role=tablist] > [role=tab] { transition: none; }
+    .tm-tabs > [role=tablist] > [role=tab]:is(:active, :focus-visible):not([data-disable-ripple]),
+    .tm-tabs > [role=tablist] > [role=tab]:focus-visible:active:not([data-disable-ripple]) { animation: none; }
+}
+
+/* ---------- Windows high contrast ---------- */
+@media (forced-colors: active) {
+    /* the indicator is a background, which forced colors would paint over */
+    .tm-tabs::after { forced-color-adjust: none; background-color: Highlight; }
+    .tm-tabs > [role=tablist] > [role=tab]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+    .tm-tabs > [role=tablist] > [role=tab]:disabled { color: GrayText; }
+    /* the arrows are dark images: system text instead */
+    .tm-tabs[data-variant=scrollable]::scroll-button(*) { background-image: none; font-size: 20px; }
+    .tm-tabs[data-variant=scrollable]::scroll-button(left) { content: "\2039" / "Scroll tabs left"; }
+    .tm-tabs[data-variant=scrollable]::scroll-button(right) { content: "\203A" / "Scroll tabs right"; }
+    .tm-tabs[data-variant=scrollable]::scroll-button(up) { content: "\2303" / "Scroll tabs up"; }
+    .tm-tabs[data-variant=scrollable]::scroll-button(down) { content: "\2304" / "Scroll tabs down"; }
+}
+
+}
