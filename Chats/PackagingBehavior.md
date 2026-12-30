@@ -130,3 +130,35 @@ After each one, the demo page drops its script for that pattern, and the existin
 4. **Existing enhancements.** Shall I read be-switched, be-bound, be-calculating and do-toggle first, to see whether any of them already covers a pattern?
 5. **Proof.** Property-based tests first, with Lean as an experiment on pagination? Or go straight to Lean?
 6. **Start.** If you agree with the order, I'd begin with selection, applied to Tabs and List.
+
+## Bruce's Response
+
+I already have a dormant repo called `be-selective` I was thinking of repurposing for this.  What are your thoughts between be-selective vs be-selecting?  Which seems more accurate?
+
+## Claude's Thoughts II
+
+### be-selective vs be-selecting
+
+I'd go with **be-selective**. Reusing your dormant repo is a bonus, but I'd pick it on accuracy alone.
+
+| | be-selective | be-selecting |
+|---|---|---|
+| Part of speech | Adjective: a standing trait | Participle: something going on now |
+| Reads as | "This list is selective": it allows one choice (or a set of choices) among its children | "This list is selecting": it is in the middle of choosing something |
+| Fits the enhancement? | Yes. The attribute gives the container a lasting capacity. Most of the time it sits idle, waiting for a click or focus | Less well. It suggests an action happening right now, or one the element performs on its own |
+| Fits the family? | Like be-clonable, be-delible, be-persistent, be-reflective, be-dismissive: traits the element gains | Like be-calculating, be-dispatching, be-observing: these really do work all the time (they recompute, re-dispatch, keep watching) |
+
+The test I used: does the element *do* this continually, or *become able* to do it? A calculating element keeps recalculating. A tablist doesn't keep selecting. It becomes a group in which one item can be chosen. That makes it a trait, so an adjective fits.
+
+There's also a small bonus in the everyday meaning. "Selective" means choosing carefully, often just one from many. That matches single selection, the main case (Tabs, List, BottomNavigation). It still stretches to multiple selection (ToggleButtonGroup without exclusive), which be-selecting would cover no better.
+
+### Two small cautions
+
+1. **The old meaning.** I can't see be-selective here; it isn't under c:\git. If it was ever published to npm with different behavior, a major version bump and a short README note would spare anyone still using the old meaning.
+2. **Confusion with `<select>`.** Someone might guess it's about the select element. A one-line README opening ("one child of a group is chosen, as in tabs or a nav list") settles that. The name itself doesn't need to change.
+
+### Your call
+
+1. **Name.** be-selective, as above?
+2. **Old content.** Repurpose the repo in place (a new major version), or archive what's there first?
+3. **The other open items** from Thoughts I still stand. Especially: should I check be-switched, be-bound, be-calculating and do-toggle before starting, and should be-selective's first targets be Tabs and List?
