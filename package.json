@@ -49,6 +49,7 @@
   "dependencies": {
     "assign-gingerly": "0.0.115",
     "be-hive": "0.1.18",
+    "be-selective": "0.0.2",
     "el-maker": "0.0.36",
     "imp-h": "0.1.1",
     "mount-observer": "0.1.53",
@@ -56,7 +57,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "be-gone": "0.0.5",
     "nested-regex-groups": "0.0.8",
     "soak-up": "0.0.9",

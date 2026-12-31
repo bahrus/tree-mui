@@ -162,3 +162,122 @@ There's also a small bonus in the everyday meaning. "Selective" means choosing c
 1. **Name.** be-selective, as above?
 2. **Old content.** Repurpose the repo in place (a new major version), or archive what's there first?
 3. **The other open items** from Thoughts I still stand. Especially: should I check be-switched, be-bound, be-calculating and do-toggle before starting, and should be-selective's first targets be Tabs and List?
+
+## Bruce's Response II
+
+Can you please create a Chats folder in the [be-selective](../../../helping/be-selective/) folder describing the enhancements requirements?  I'll switch over to that folder to actually ask Claude to implement it.
+
+## Claude's Implementation Notes I
+
+I added [be-selective/Chats/Requirements.md](../../../helping/be-selective/Chats/Requirements.md). It covers:
+
+1. **Background and how to build it:** links to this chat, NewEnhancementInstructions.md and the addendum.
+2. **The Tabs code it replaces,** quoted in full, with tests/tabs.spec.mjs as the acceptance test once tree-mui adopts it.
+3. **Fifteen requirements (R1 to R15):**
+   - roles drive the inferred state;
+   - panels are found through aria-controls or aria-labelledby;
+   - find-in-page chooses the tab;
+   - focusgroupstart moves with the selection;
+   - selection can follow focus;
+   - one change event per real change;
+   - a programmatic choice;
+   - one group can span two lists.
+4. **Don'ts:** no added roles, no changes at start, no arrow-key handling, no styling.
+5. **Test cases, plus six invariants for property-based tests** (and a later Lean model).
+6. **The List case,** which needs an item selector and a `selected` property.
+7. **Out of scope:** Bottom Navigation's native radios, multiple selection, and adopting it in tree-mui.
+8. **Five open questions** for you to settle there.
+
+Two facts I checked:
+
+- The repo holds only a README title, a LICENSE and a placeholder package.json describing the old gatekeeper idea.
+- npm has just 0.0.0 and 0.0.0-stage, so repurposing it needs no migration.
+
+## Bruce's Response III
+
+I've had Claude implement be-selective, and imported the package.  If there are gaps, we can definitely make it an iterative process, maybe temporarily adjusting the imports.html file to make it easier (no package publishing).
+
+Would I would like to see is if we can use any of the assign gingerly / roundabout capabilities to apply the behavior programmatically without requiring a mutation observer, which is what be-hive uses to discover the matching elements based on the hardcoded-ish attribute name.  If using the standard attribute name seems like the best way to search for the element(s) to apply the behavior to, that's fine, but if a more semantic natural way of applying the behavior seems better, feel feel to consider that approach.  If you see a gap in what assign-gingerly and/or roundabout offers that could make this easier, feel free to suggest doing that first.
+
+How do you propose we proceed?
+
+
+
+## Claude's Thoughts III
+
+### 1. Where things stand
+
+| Piece | What it already does | Gap for us |
+|---|---|---|
+| be-selective `def.js` | Registers the config, so `el.enh.set.beSelective…` or `el.enh.get(emc)` attaches with no attribute, and without loading be-hive or mount-observer | Something still has to *find* the groups |
+| assign-gingerly `enhanceAll(target, [{emc, matching}])` | Finds elements with any CSS selector, registers the enhancement, and spawns it on each one. No observer | 1. One pass only: content added later is missed. 2. `parse: true` (reading the withAttrs options from markup) is listed as "Phase II", so options like follows-focus would have to come from code |
+| assign-gingerly `@eachTime` | Applies something to each element as it mounts | Needs an EventTarget that fires `mount` events, which in practice is mount-observer. That's the observer we're trying to avoid |
+| be-selective's own listeners | Attached in `hydrate`, after an async `init` | If the enhancement is spawned *by* a click, that first click is over before the listener exists |
+| tree-mui imports.html | Has assign-gingerly, be-hive and mount-observer | No `be-selective/` entry yet, though package.json has 0.0.2 |
+
+### 2. How to find the groups
+
+| Approach | How it finds groups | Dynamic content | Startup cost | Semantic? |
+|---|---|---|---|---|
+| A. The attribute, via be-hive | MutationObserver | Yes | The observer, from page load on | No: a library-specific name |
+| B. `enhanceAll` with a role selector | One `querySelectorAll` | No | One query | Yes: `[role=tablist]` |
+| C. Spawn on first interaction | One listener per event type on the document (or a shadow root), which spawns on the nearest match | Yes | Almost none: nothing runs until someone clicks or focuses | Yes |
+| D. A `<tm-tabs>` element | The browser's custom element upgrade | Yes | An element definition | Partly: the tag name |
+
+**Semantic matching works for two roles, not all of them.**
+- `[role=tablist]` and `[role=listbox]:not([aria-multiselectable=true])` always need exactly this behavior. The role alone is a good trigger.
+- Nav lists with aria-current, and button rows with aria-pressed, can't be told apart from groups that shouldn't behave this way. Those still need an explicit opt-in: the attribute, or a class.
+- An opt-out is needed too, for a tablist whose page already runs its own script. For example, the selector could end in `:not([be-selective=off])`. Otherwise two scripts would fight over the same tablist.
+
+**I'd go with C, the first-interaction spawn.**
+- Everything be-selective does starts with an event: click, focusin, keydown on an option, beforematch. So waiting for the first event loses nothing.
+- That first event is the discovery. No observer is needed, and content added later is covered for free.
+- It has one requirement: the first event must not be lost (see step 3).
+- beforematch already reaches the root: be-selective listens for it on `getRootNode()`, and the tests pass. So find-in-page can also be a trigger.
+
+**D (`<tm-tabs>`) is consistent with the README rule** ("components needing script are `<tm-x>` elements"), but it's the heaviest:
+- Tabs would stop being a class.
+- The first instance needs imp-h.
+- The panels sit outside the tablist, so the element still has to reach outside itself.
+
+I'd keep D in reserve. It's also worth deciding whether the README rule should now say: "needs script → a `<tm-x>` element, *or* a class plus an enhancement".
+
+### 3. Proposed order
+
+1. **Adopt it in tree-mui as it stands, with the attribute (A).** This is the quickest test of be-selective against the real acceptance tests: tabs.spec.mjs and list.spec.mjs.
+   - Add `"be-selective/": "/node_modules/be-selective/"` to imports.html, or temporarily point it at `../../helping/be-selective/`, which needs the dev server to serve it. A symlink or `npm link` may be simpler than a path outside the root.
+   - Put `be-selective` on the tablists, and on the List demo's parent.
+   - Delete the demo scripts, and fix whatever the tests find.
+   - Doing this first separates "does the behavior work?" from "how is it found?".
+2. **In assign-gingerly: add spawn-on-event**, the gap behind C. Roughly:
+   ```js
+   enhanceOn(root, [{ emc: 'be-selective/emc.json',
+                      matching: '[role=tablist], [role=listbox]:not([aria-multiselectable=true]), [be-selective]',
+                      on: ['click', 'focusin', 'keydown', 'beforematch'] }]);
+   ```
+   - One capture-phase listener per event type on `root`.
+   - On an event, take the nearest match from `composedPath()`. If it isn't enhanced yet, spawn it and hand the event over (step 3).
+   - It's generic: any enhancement whose work starts with an event can use it.
+   - It sits beside `enhanceAll`, and would follow the same rules for loading the EMC and registering it.
+   - It would also be the right place to finish Phase II `parse: true`, so that markup options (`be-selective-follows-focus`) are still read when the enhancement is spawned without be-hive.
+3. **In be-selective: accept the first event.** Two options:
+   - make the spawn path synchronous once the module is loaded (`def.js` already imports the class up front);
+   - or keep a short queue: `enhanceOn` hands over the triggering event, and `hydrate` replays it.
+
+   The second is less invasive. One subtlety: replaying a click is safe, but replaying keydown is only safe if nothing called `preventDefault()` meanwhile. I'd queue only click, focusin and beforematch.
+4. **Switch tree-mui from A to C.** Tabs then needs no attribute at all. The List demo keeps an explicit opt-in, because aria-current navs aren't semantic enough to match. The same tests stay as they are.
+5. **Update the README rule** for "class plus enhancement" components, whatever you settle on.
+
+The order puts the risk in the right place:
+- Step 1 tests the behavior with nothing new.
+- Steps 2 and 3 add one generic capability, each step tested on its own.
+- Step 4 is a small change in markup, checked by tests that already exist.
+
+### Your call
+
+1. **Order.** Adopt with the attribute first (step 1), then build spawn-on-event? Or go straight to step 2?
+2. **Spawn-on-event in assign-gingerly.** Do you agree it belongs there (beside `enhanceAll`), rather than in be-hive or in be-selective itself?
+3. **Semantic matching.** Tablist and single-select listbox by role, with an explicit opt-in for everything else. And is `be-selective=off` the right opt-out?
+4. **Handing over the first event.** Queue and replay (click, focusin and beforematch only), or a synchronous spawn?
+5. **The README rule.** Allow "a class plus an enhancement" as a third kind of component, beside CSS-only and `<tm-x>`?
+6. **Local iteration.** Map imports.html to `/node_modules/be-selective/` and use `npm link` against your local repo, so neither a publish nor a path outside the server root is needed?
