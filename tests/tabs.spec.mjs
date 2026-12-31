@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /**
  * tm-tabs is a stylesheet (tabs/tabs.css) over the browser's own tab list
- * (focusgroup="tablist"), and the demo page's dozen lines that choose a tab.
+ * (focusgroup="tablist"), with the be-selective enhancement choosing the tabs.
  * These check MUI's look, against the values in MUI's source, the keyboard,
  * which the browser does, and what screen readers get.
  */
@@ -16,6 +16,8 @@ test.beforeEach(async ({ page }) => {
     // Roboto changes the tabs' widths, and the indicator slides to follow: let it settle
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(350);
+    // be-selective has hydrated every tab list: its one change at start is the shown panels' tab stop
+    await page.waitForFunction(() => [...document.querySelectorAll('[role=tabpanel]:not([hidden])')].every(p => p.getAttribute('tabindex') === '0'));
 });
 
 test.afterEach(async ({ page }) => {
@@ -98,7 +100,7 @@ test('a click chooses the tab: aria-selected, its panel shown, the others hidden
     await expect(one).not.toHaveAttribute('tabindex');
     // the page hears about it, as MUI's onChange
     const changed = await page.evaluate(() => new Promise(r => {
-        document.getElementById('basic').addEventListener('change', e => r(e.detail.tab.id), { once: true });
+        document.getElementById('basic').addEventListener('change', e => r(e.item.id), { once: true });
         document.getElementById('basic-tab-2').click();
     }));
     expect(changed).toBe('basic-tab-2');

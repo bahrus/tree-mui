@@ -45,11 +45,19 @@
         .ant > [role=tablist] > [role=tab][aria-selected=true] { color: #1890ff; font-weight: 500; }
         .ant > [role=tablist] > [role=tab]:focus-visible { background-color: #d1eaff; }
     </style>
+    <!-- be-selective chooses the tabs: no page script -->
+    <!-- #include virtual="/imports.html" -->
+    <be-hive>
+        <script type=emc src="be-selective/emc.json"></script>
+    </be-hive>
+    <script type=module>
+        import 'be-hive/be-hive.js';
+    </script>
 </head>
 <body>
     <main>
     <h1>tm-tabs</h1>
-    <p class=note>MUI's Tabs, Tab and TabPanel, as a stylesheet over the browser's own tab list.  The script at the end chooses tabs, which MUI leaves to the page too (<code>value</code> and <code>onChange</code>).</p>
+    <p class=note>MUI's Tabs, Tab and TabPanel, as a stylesheet over the browser's own tab list.  The <code>be-selective</code> attribute on each tab list chooses the tabs, which MUI leaves to the page (<code>value</code> and <code>onChange</code>).</p>
 
     <section>
     <h2>Basic tabs</h2>
@@ -57,7 +65,7 @@
     <div class=demo-box>
     <div class=divider-bottom>
         <div class=tm-tabs id=basic>
-            <div role=tablist focusgroup="tablist nomemory" aria-label="basic tabs example">
+            <div role=tablist focusgroup="tablist nomemory" aria-label="basic tabs example" be-selective>
                 <button type=button role=tab id=basic-tab-0 aria-selected=true focusgroupstart>Item One</button>
                 <button type=button role=tab id=basic-tab-1 aria-selected=false>Item Two</button>
                 <button type=button role=tab id=basic-tab-2 aria-selected=false>Item Three</button>
@@ -74,7 +82,7 @@
     <h2>Wrapped labels</h2>
     <div class=demo-box>
     <div class=tm-tabs id=wrapped>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="wrapped label tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="wrapped label tabs example" be-selective>
             <button type=button role=tab id=wrapped-tab-0 aria-selected=true focusgroupstart data-wrapped>New Arrivals in the Longest Text of Nonfiction that should appear in the next line</button>
             <button type=button role=tab id=wrapped-tab-1 aria-selected=false>Item Two</button>
             <button type=button role=tab id=wrapped-tab-2 aria-selected=false>Item Three</button>
@@ -87,7 +95,7 @@
     <h2>Colored tab</h2>
     <div class=demo-box>
     <div class=tm-tabs id=colored data-text-color=secondary data-indicator-color=secondary>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="secondary tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="secondary tabs example" be-selective>
             <button type=button role=tab id=colored-tab-0 aria-selected=true focusgroupstart>Item One</button>
             <button type=button role=tab id=colored-tab-1 aria-selected=false>Item Two</button>
             <button type=button role=tab id=colored-tab-2 aria-selected=false>Item Three</button>
@@ -101,7 +109,7 @@
     <p class=note>The arrow keys skip a disabled tab.</p>
     <div class=demo-box>
     <div class=tm-tabs id=disabled>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="disabled tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="disabled tabs example" be-selective>
             <button type=button role=tab id=disabled-tab-0 aria-selected=false>Active</button>
             <button type=button role=tab id=disabled-tab-1 aria-selected=false disabled>Disabled</button>
             <button type=button role=tab id=disabled-tab-2 aria-selected=true focusgroupstart>Active</button>
@@ -115,7 +123,7 @@
     <div class=demo-box style="width: 500px">
     <div class=app-bar>
         <div class=tm-tabs id=full-width data-variant=fullWidth data-text-color=inherit data-indicator-color=secondary>
-            <div role=tablist focusgroup="tablist nomemory" aria-label="full width tabs example">
+            <div role=tablist focusgroup="tablist nomemory" aria-label="full width tabs example" be-selective>
                 <button type=button role=tab id=full-width-tab-0 aria-selected=true focusgroupstart>Item One</button>
                 <button type=button role=tab id=full-width-tab-1 aria-selected=false>Item Two</button>
                 <button type=button role=tab id=full-width-tab-2 aria-selected=false>Item Three</button>
@@ -132,7 +140,7 @@
     <h2>Centered</h2>
     <div class=demo-box>
     <div class=tm-tabs id=centered data-centered>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="centered tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="centered tabs example" be-selective>
             <button type=button role=tab id=centered-tab-0 aria-selected=true focusgroupstart>Item One</button>
             <button type=button role=tab id=centered-tab-1 aria-selected=false>Item Two</button>
             <button type=button role=tab id=centered-tab-2 aria-selected=false>Item Three</button>
@@ -146,7 +154,7 @@
     <p class=note>The browser's own scroll buttons (<code>::scroll-button</code>), shown only when the tabs don't fit, and not on small screens.</p>
     <div class="demo-box scroll-demo">
     <div class=tm-tabs id=scroll-auto data-variant=scrollable>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="scrollable auto tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="scrollable auto tabs example" be-selective>
             <button type=button role=tab id=scroll-auto-tab-0 aria-selected=true focusgroupstart>Item One</button>
             <button type=button role=tab id=scroll-auto-tab-1 aria-selected=false>Item Two</button>
             <button type=button role=tab id=scroll-auto-tab-2 aria-selected=false>Item Three</button>
@@ -164,7 +172,7 @@
     <p class=note>Always shown, on small screens too.  A page style shows the disabled one at 0.3, as MUI's demo does.</p>
     <div class="demo-box scroll-demo">
     <div class=tm-tabs id=scroll-forced data-variant=scrollable data-scroll-buttons=true data-allow-scroll-buttons-mobile>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="scrollable force tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="scrollable force tabs example" be-selective>
             <button type=button role=tab id=scroll-forced-tab-0 aria-selected=true focusgroupstart>Item One</button>
             <button type=button role=tab id=scroll-forced-tab-1 aria-selected=false>Item Two</button>
             <button type=button role=tab id=scroll-forced-tab-2 aria-selected=false>Item Three</button>
@@ -182,7 +190,7 @@
     <p class=note>No buttons: scroll with a swipe, the wheel, or the arrow keys, which bring the next tab into view.</p>
     <div class="demo-box scroll-demo">
     <div class=tm-tabs id=scroll-prevent data-variant=scrollable data-scroll-buttons=false>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="scrollable prevent tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="scrollable prevent tabs example" be-selective>
             <button type=button role=tab id=scroll-prevent-tab-0 aria-selected=true focusgroupstart>Item One</button>
             <button type=button role=tab id=scroll-prevent-tab-1 aria-selected=false>Item Two</button>
             <button type=button role=tab id=scroll-prevent-tab-2 aria-selected=false>Item Three</button>
@@ -201,7 +209,7 @@
     <div class="demo-box vertical-demo">
     <div class=divider-right>
         <div class=tm-tabs id=vertical data-variant=scrollable>
-            <div role=tablist focusgroup="tablist block nomemory" aria-label="Vertical tabs example" aria-orientation=vertical>
+            <div role=tablist focusgroup="tablist block nomemory" aria-label="Vertical tabs example" aria-orientation=vertical be-selective>
                 <button type=button role=tab id=vertical-tab-0 aria-selected=true focusgroupstart>Item One</button>
                 <button type=button role=tab id=vertical-tab-1 aria-selected=false>Item Two</button>
                 <button type=button role=tab id=vertical-tab-2 aria-selected=false>Item Three</button>
@@ -226,7 +234,7 @@
     <h2>Icon tabs</h2>
     <div class=demo-box>
     <div class=tm-tabs id=icons>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="icon tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="icon tabs example" be-selective>
             <button type=button role=tab id=icons-tab-0 aria-selected=true focusgroupstart aria-label=phone><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02z"/></svg></button>
             <button type=button role=tab id=icons-tab-1 aria-selected=false aria-label=favorite><svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg></button>
             <button type=button role=tab id=icons-tab-2 aria-selected=false aria-label=person><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h4l3 3 3-3h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-7 3.3c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7S9.3 9.49 9.3 8s1.21-2.7 2.7-2.7M18 16H6v-.9c0-2 4-3.1 6-3.1s6 1.1 6 3.1z"/></svg></button>
@@ -235,7 +243,7 @@
     </div>
     <div class=demo-box>
     <div class=tm-tabs id=icon-labels>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="icon label tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="icon label tabs example" be-selective>
             <button type=button role=tab id=icon-labels-tab-0 aria-selected=true focusgroupstart><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02z"/></svg>Recents</button>
             <button type=button role=tab id=icon-labels-tab-1 aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>Favorites</button>
             <button type=button role=tab id=icon-labels-tab-2 aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><path d="M19 2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h4l3 3 3-3h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m-7 3.3c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7S9.3 9.49 9.3 8s1.21-2.7 2.7-2.7M18 16H6v-.9c0-2 4-3.1 6-3.1s6 1.1 6 3.1z"/></svg>Nearby</button>
@@ -248,7 +256,7 @@
     <h2>Icon position</h2>
     <div class=demo-box>
     <div class=tm-tabs id=icon-position>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="icon position tabs example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="icon position tabs example" be-selective>
             <button type=button role=tab id=icon-position-tab-0 aria-selected=true focusgroupstart><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02z"/></svg>top</button>
             <button type=button role=tab id=icon-position-tab-1 aria-selected=false data-icon-position=start><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6.5 5.5 12 11l7-7-1-1-6 6-4.5-4.5H11V3H5v6h1.5zm17.21 11.17C20.66 13.78 16.54 12 12 12 7.46 12 3.34 13.78.29 16.67c-.18.18-.29.43-.29.71s.11.53.29.71l2.48 2.48c.18.18.43.29.71.29.27 0 .52-.1.7-.28.79-.74 1.69-1.36 2.66-1.85.33-.16.56-.5.56-.9v-3.1c1.45-.48 3-.73 4.6-.73s3.15.25 4.6.72v3.1c0 .39.23.74.56.9.98.49 1.87 1.12 2.67 1.85.18.18.43.28.7.28.28 0 .53-.11.71-.29l2.48-2.48c.18-.18.29-.43.29-.71s-.12-.52-.3-.7"/></svg>start</button>
             <button type=button role=tab id=icon-position-tab-2 aria-selected=false data-icon-position=end><svg viewBox="0 0 24 24" aria-hidden=true><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>end</button>
@@ -263,7 +271,7 @@
     <p class=note>A page's own styles win over the stylesheet's: MUI's "Ant Design" tabs, and the indicator's color through <code>::after</code>.</p>
     <div class=demo-box>
     <div class="tm-tabs ant" id=ant>
-        <div role=tablist focusgroup="tablist nomemory" aria-label="ant example">
+        <div role=tablist focusgroup="tablist nomemory" aria-label="ant example" be-selective>
             <button type=button role=tab id=ant-tab-0 aria-selected=true focusgroupstart>Tab 1</button>
             <button type=button role=tab id=ant-tab-1 aria-selected=false>Tab 2</button>
             <button type=button role=tab id=ant-tab-2 aria-selected=false>Tab 3</button>
@@ -278,8 +286,8 @@
     <p class=note>MUI's <code>selectionFollowsFocus</code>: the arrow keys choose the tab as they move to it.  Without it (MUI's default, and the other demos), they only move the focus, and Enter or Space chooses.</p>
     <div class=demo-box>
     <div class=divider-bottom>
-        <div class=tm-tabs id=follows data-selection-follows-focus>
-            <div role=tablist focusgroup="tablist nomemory" aria-label="tabs where selection follows focus">
+        <div class=tm-tabs id=follows>
+            <div role=tablist focusgroup="tablist nomemory" aria-label="tabs where selection follows focus" be-selective be-selective-follows-focus>
                 <button type=button role=tab id=follows-tab-0 aria-selected=true focusgroupstart>Item One</button>
                 <button type=button role=tab id=follows-tab-1 aria-selected=false>Item Two</button>
                 <button type=button role=tab id=follows-tab-2 aria-selected=false>Item Three</button>
@@ -293,46 +301,5 @@
     </section>
     </main>
 
-    <script type=module>
-        /**
-         * Chooses tabs, as MUI's value and onChange do in a page.  The browser
-         * does the rest: focusgroup moves the focus, and the stylesheet moves
-         * the indicator.
-         */
-        const focusable = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
-        for (const tabs of document.querySelectorAll('.tm-tabs')) {
-            const list = tabs.querySelector('[role=tablist]');
-            const all = () => [...list.querySelectorAll('[role=tab]')];
-            const panelOf = tab => document.querySelector(`[role=tabpanel][aria-labelledby="${tab.id}"]`);
-            function select(tab) {
-                if (tab.disabled || tab.getAttribute('aria-selected') === 'true') return;
-                for (const t of all()) {
-                    const on = t === tab;
-                    t.setAttribute('aria-selected', String(on));
-                    // where the focus lands when it comes back to the list
-                    t.toggleAttribute('focusgroupstart', on);
-                    const panel = panelOf(t);
-                    if (!panel) continue;
-                    // hidden until found: find-in-page can still reach it, and chooses its tab
-                    if (on) panel.removeAttribute('hidden'); else panel.hidden = 'until-found';
-                    // a panel with nothing to focus is a tab stop itself (the ARIA pattern)
-                    if (on && !panel.querySelector(focusable)) panel.tabIndex = 0; else panel.removeAttribute('tabindex');
-                }
-                // MUI scrolls the chosen tab into view, in the tab bar only
-                tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
-                tabs.dispatchEvent(new CustomEvent('change', { detail: { tab }, bubbles: true }));
-            }
-            list.addEventListener('click', e => { const tab = e.target.closest('[role=tab]'); if (tab) select(tab); });
-            if (tabs.hasAttribute('data-selection-follows-focus')) {
-                list.addEventListener('focusin', e => { if (e.target.matches('[role=tab]')) select(e.target); });
-            }
-            for (const tab of all()) {
-                const panel = panelOf(tab);
-                if (!panel) continue;
-                panel.addEventListener('beforematch', () => select(tab));
-                if (tab.getAttribute('aria-selected') === 'true' && !panel.querySelector(focusable)) panel.tabIndex = 0;
-            }
-        }
-    </script>
 </body>
 </html>

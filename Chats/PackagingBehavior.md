@@ -281,3 +281,60 @@ The order puts the risk in the right place:
 4. **Handing over the first event.** Queue and replay (click, focusin and beforematch only), or a synchronous spawn?
 5. **The README rule.** Allow "a class plus an enhancement" as a third kind of component, beside CSS-only and `<tm-x>`?
 6. **Local iteration.** Map imports.html to `/node_modules/be-selective/` and use `npm link` against your local repo, so neither a publish nor a path outside the server root is needed?
+
+## Bruce's Response IV
+
+Let's go with C, it sounds intriguing and more performant (lazy load).
+
+Can you please add a chat document to [assign-gingerly](../../../beGingerly/assign-gingerly/docs/Chats/) and I will shift over there to implement it. Please show clear examples of how this would look with JSON serializable configuration.
+
+But please also follow your order and test it out with solution 1, with the attribute.
+
+
+
+## Claude's Implementation Notes II
+
+### 1. Step 1 done: be-selective adopted with the attribute
+
+| File | Change |
+|---|---|
+| imports.html | `"be-selective/": "/node_modules/be-selective/"`. The published 0.0.2 matches your local repo, apart from dev files |
+| demo/tabs.html | `be-selective` on all 15 tablists, and `be-selective-follows-focus` on the follows-focus one (`data-selection-follows-focus` is gone from its wrapper). Added the import map include and `<be-hive>` with be-selective's emc. **The 40-line page script is deleted.** The intro note now names the attribute |
+| demo/list.html | `be-selective be-selective-items=tm-list-item-button be-selective-state=aria-current be-selective-item-prop=selected` on the box around both navs, plus the emc in `<be-hive>`. **The selected-item script is deleted.** The nested-list and interactive scripts stay: they're disclosure and page logic |
+| tests/tabs.spec.mjs | Two changes. The change event's detail: `e.detail.tab.id` → `e.item.id`, be-selective's `ItemChangeEvent`. And `beforeEach` waits until every shown panel has its tab stop, which is be-selective's one change at start, so no test runs before it hydrates |
+| README.md | The Tabs row says that be-selective chooses the tabs |
+
+tests/list.spec.mjs is unchanged.
+
+**Results**
+
+| Check | Result |
+|---|---|
+| Tabs and List tests | 34 of 34 passed, on the first run |
+| The same, ×5 | 170 of 170 passed |
+| axe (tabs, list) | Passed |
+| Full suite (2 workers) | 524 passed, 16 skipped: the same totals as before |
+
+One environment note: your package update moved Playwright to a version whose Chromium wasn't downloaded. I ran `npx playwright install chromium`, which installed Chrome Headless Shell 161.
+
+### 2. The assign-gingerly chat
+
+I added [docs/Chats/Enhancements/EnhanceOnEvent.md](../../../beGingerly/assign-gingerly/docs/Chats/Enhancements/EnhanceOnEvent.md). It covers:
+
+1. **Two gaps in `enhanceAll`, found by testing.** On a throwaway page, `enhanceAll(document.body, [{emc: 'be-selective/emc.json', matching: '[role=tablist]'}])` resolved, but be-selective never hydrated, and clicks did nothing. After `defBeSelective()` registered the config first, the same call worked. The cause is that `resolveAndRegister` drops the EMC's `customData`. The second gap is that `parse: true` is still Phase II.
+2. **`enhanceOn`, with JSON examples:** a standalone call; EMC defaults (`matching`, plus a new `spawnOn` with `events`, `handOff` and `preload`); page overrides; an `enhanceOn` option for assignGingerly and assignFrom; and an optional `<script type=enhance-on>` form.
+3. **Behavior:**
+   - Capture-phase listeners.
+   - `closest` on the retargeted target, which keeps the match in the root's scope.
+   - A `byIdrefs` strategy for beforematch, since the panel is outside the group.
+   - Records captured at once (after dispatch, `composedPath()` is empty), queued per element until the instance resolves, and then handed over, never re-dispatched.
+   - keydown isn't used as a trigger.
+4. **Twelve test cases, be-selective's side of the change, and five open questions.**
+
+One thing for step 4 here: with a lazy spawn, be-selective won't set the shown panel's tab stop until the first interaction. tabs.html should then render `tabindex=0` on those panels itself, and the test's `beforeEach` wait would change to match.
+
+### Your call
+
+1. **Commit.** The tree-mui changes are ready (imports.html, tabs.html, list.html, tabs.spec.mjs, README.md and this chat). Nothing is committed in tree-mui or in assign-gingerly.
+2. **Gaps first.** Fix `enhanceAll`'s customData and parse gaps as their own change, before `enhanceOn`? That's what I'd suggest in assign-gingerly.
+3. **The open questions** at the end of EnhanceOnEvent.md: names, where `spawnOn` lives, `locate` strategies, and the declarative script form.
